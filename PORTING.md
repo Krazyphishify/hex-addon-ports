@@ -8,14 +8,24 @@ The original MIT license (LICENSE, Copyright (c) 2026 Miyu) applies unchanged to
 Please report port-specific bugs to the port, not to the original author.
 
 ## Targets
-- Minecraft 1.21.1, NeoForge 21.1.172
+- Minecraft 1.21.1, NeoForge 21.1.230+ (MoreIotas port needs 21.1.230)
 - Hex Casting 0.12.0-devel-pre-68 (Jenkins build, see `libs/README.md`)
 - MoreIotas: c-Caelum's NeoForge 1.21.1 port, patched for Hex Casting pre-68
 
 ## Status
 - [x] Build setup (ModDevGradle, Kotlin for Forge, neoforge.mods.toml, access transformer)
-- [ ] Yarn -> Mojmap in source and mixins
-- [ ] Fabric API / entrypoint -> NeoForge (`@Mod`, registries)
-- [ ] Item NBT -> data components
-- [ ] Hex Casting 0.11 -> 0.12 API changes
-- [ ] First successful build and in-game test
+- [x] Yarn -> Mojmap in source and mixins
+- [x] Fabric entrypoint -> NeoForge `@Mod`, RegisterEvent, ServerChatEvent
+- [x] Item NBT -> data components
+- [x] Hex Casting 0.11 -> 0.12 API (codecs, entity iotas by UUID, TreeList, sounds)
+- [x] Builds; dedicated server starts with no errors or pattern conflicts
+- [ ] In-game test of the patterns (not done yet)
+
+## Behaviour differences from the Fabric 1.20.1 version
+- `env_media` is gone: Hex Casting 0.12 has the identical pattern built in as `hexcasting:get_media`.
+- The mixin extending Hex Casting's "readable" check to item stacks is gone: 0.12 removed that pattern.
+- Chat log timestamps are the time the server received the message (NeoForge has no signed-message time).
+- `get_saturation` still returns the saturation *modifier*; 1.21 only stores the final value, so it is derived.
+- `is_meat` uses the `#minecraft:meat` item tag; `is_snack` means "eats faster than the default 1.6 s".
+- Display iotas: the old 32000-character save cap is replaced by Hex Casting's own size limits.
+- Entity patterns now mishap with "entity not found" if the entity has unloaded (Hex 0.12 stores entities by UUID).
