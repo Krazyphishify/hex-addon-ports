@@ -14,7 +14,7 @@ class RootHandler(private val n: Int) : SpecialHandler {
 	class Factory : SpecialHandler.Factory<RootHandler> {
 		override fun tryMatch(pattern: HexPattern, env: CastingEnvironment): RootHandler? {
 			val prefix = "awe"
-			val sig = pattern.anglesSignature()
+			val sig = pattern.signature.toAnglesString()
 			if (sig.startsWith(prefix)) {
 				val suffix = sig.substring(prefix.length)
 				if (suffix.all { it == 'w' })

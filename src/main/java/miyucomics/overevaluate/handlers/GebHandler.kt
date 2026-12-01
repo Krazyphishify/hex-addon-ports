@@ -13,7 +13,7 @@ class GebHandler(private val amount: Int) : SpecialHandler {
 
 	class Factory : SpecialHandler.Factory<GebHandler> {
 		override fun tryMatch(pattern: HexPattern, env: CastingEnvironment): GebHandler? {
-			val sig = pattern.anglesSignature()
+			val sig = pattern.signature.toAnglesString()
 			if (sig.startsWith("aaeaad")) {
 				var amount = 1
 				sig.substring(6).forEach { char ->

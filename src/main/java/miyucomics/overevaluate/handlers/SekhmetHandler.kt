@@ -13,7 +13,7 @@ class SekhmetHandler(private val perserve: Int) : SpecialHandler {
 
 	class Factory : SpecialHandler.Factory<SekhmetHandler> {
 		override fun tryMatch(pattern: HexPattern, env: CastingEnvironment): SekhmetHandler? {
-			val sig = pattern.anglesSignature()
+			val sig = pattern.signature.toAnglesString()
 			if (sig.startsWith("qaqdd")) {
 				var perserve = 0
 				sig.substring(5).forEachIndexed { index, char ->

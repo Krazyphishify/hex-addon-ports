@@ -1,5 +1,6 @@
 package miyucomics.overevaluate.actions.metaevals
 
+import at.petrak.hexcasting.api.utils.TreeList
 import at.petrak.hexcasting.api.casting.castables.Action
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.eval.OperationResult
@@ -18,12 +19,12 @@ object OpAthena : Action {
 		stack.removeAt(stack.lastIndex)
 
 		return OperationResult(
-			image.withUsedOp().copy(stack = stack),
+			image.withUsedOp().copy(stack = TreeList.from(stack)),
 			listOf(),
 			continuation
 				.pushFrame(AthenaFrame)
 				.pushFrame(FrameEvaluate(instructions, true)),
-			HexEvalSounds.HERMES
+			HexEvalSounds.HERMES.get()
 		)
 	}
 }

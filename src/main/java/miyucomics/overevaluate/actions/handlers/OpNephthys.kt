@@ -1,6 +1,7 @@
 package miyucomics.overevaluate.actions.handlers
 
-import at.petrak.hexcasting.api.casting.SpellList
+import at.petrak.hexcasting.api.casting.getEvaluatable
+import at.petrak.hexcasting.api.utils.TreeList
 import at.petrak.hexcasting.api.casting.castables.Action
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.eval.OperationResult
@@ -8,7 +9,6 @@ import at.petrak.hexcasting.api.casting.eval.vm.CastingImage
 import at.petrak.hexcasting.api.casting.eval.vm.FrameEvaluate
 import at.petrak.hexcasting.api.casting.eval.vm.FrameFinishEval
 import at.petrak.hexcasting.api.casting.eval.vm.SpellContinuation
-import at.petrak.hexcasting.api.casting.evaluatable
 import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.mishaps.MishapNotEnoughArgs
 import at.petrak.hexcasting.common.lib.hex.HexEvalSounds
@@ -20,17 +20,17 @@ class OpNephthys(private val depth: Int) : Action {
 		if (stack.size < depth + 1)
 			throw MishapNotEnoughArgs(depth + 1, stack.size)
 
-		val instructions = evaluatable(stack[stack.lastIndex], 0).map({ SpellList.LList(0, listOf(it)) }, { it })
+		val instructions = stack.getEvaluatable(stack.lastIndex, stack.size).map({ TreeList.from(listOf(it)) }, { it })
 		stack.removeAt(stack.lastIndex)
 		val toRestore = stack.popStack(depth)
 
 		return OperationResult(
-			image.withUsedOp().copy(stack = stack), listOf(),
+			image.withUsedOp().copy(stack = TreeList.from(stack)), listOf(),
 			continuation
-				.pushFrame(NephthysFrame(toRestore))
+				.pushFrame(NephthysFrame(TreeList.from(toRestore)))
 				.pushFrame(FrameFinishEval)
 				.pushFrame(FrameEvaluate(instructions, true)),
-			HexEvalSounds.HERMES
+			HexEvalSounds.HERMES.get()
 		)
 	}
 

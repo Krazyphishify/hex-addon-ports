@@ -1,5 +1,6 @@
 package miyucomics.overevaluate.actions.metaevals
 
+import at.petrak.hexcasting.api.utils.TreeList
 import at.petrak.hexcasting.api.casting.castables.Action
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.eval.OperationResult
@@ -18,9 +19,9 @@ object OpSisyphus : Action {
 		val code = stack.getList(stack.lastIndex)
 		stack.removeAt(stack.lastIndex)
 
-		if (code.nonEmpty)
-			return OperationResult(image.withUsedOp().copy(stack = stack), listOf(), continuation.pushFrame(SisyphusFrame(code)), HexEvalSounds.THOTH)
+		if (!code.isEmpty())
+			return OperationResult(image.withUsedOp().copy(stack = TreeList.from(stack)), listOf(), continuation.pushFrame(SisyphusFrame(code)), HexEvalSounds.THOTH.get())
 
-		return OperationResult(image.withUsedOp(), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE)
+		return OperationResult(image.withUsedOp(), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE.get())
 	}
 }

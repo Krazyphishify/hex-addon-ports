@@ -13,7 +13,7 @@ class PlutoHandler(private val frameCount: Int) : SpecialHandler {
 
 	class Factory : SpecialHandler.Factory<PlutoHandler> {
 		override fun tryMatch(pattern: HexPattern, env: CastingEnvironment): PlutoHandler? {
-			val sig = pattern.anglesSignature()
+			val sig = pattern.signature.toAnglesString()
 			if (sig.startsWith("aqdeea")) {
 				var frameCount = 1
 				sig.substring(6).forEachIndexed { index, char ->

@@ -13,7 +13,7 @@ class NutHandler(private val amount: Int) : SpecialHandler {
 
 	class Factory : SpecialHandler.Factory<NutHandler> {
 		override fun tryMatch(pattern: HexPattern, env: CastingEnvironment): NutHandler? {
-			val sig = pattern.anglesSignature()
+			val sig = pattern.signature.toAnglesString()
 			if (sig.startsWith("aawdde")) {
 				var amount = 1
 				sig.substring(6).forEach { char ->

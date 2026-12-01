@@ -1,5 +1,6 @@
 package miyucomics.overevaluate.actions.metaevals
 
+import at.petrak.hexcasting.api.utils.TreeList
 import at.petrak.hexcasting.api.casting.castables.Action
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.eval.OperationResult
@@ -39,6 +40,6 @@ abstract class OpModifyThoth : Action {
 		while (callStack.isNotEmpty())
 			newContinuation = newContinuation.pushFrame(callStack.removeLastOrNull()!!)
 
-		return OperationResult(image.withUsedOp().copy(stack = newStack), listOf(), newContinuation, HexEvalSounds.SPELL)
+		return OperationResult(image.withUsedOp().copy(stack = TreeList.from(newStack)), listOf(), newContinuation, HexEvalSounds.SPELL.get())
 	}
 }

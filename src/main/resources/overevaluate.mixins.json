@@ -6,8 +6,7 @@
 	"mixins": [
 		"ArithmeticEngineMixin",
 		"CastingVMMixin",
-		"ConstMediaActionMixin",
-		"SpellActionMixin"
+		"PatternIotaMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

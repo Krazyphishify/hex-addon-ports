@@ -1,5 +1,6 @@
 package miyucomics.overevaluate.actions.handlers
 
+import at.petrak.hexcasting.api.utils.TreeList
 import at.petrak.hexcasting.api.casting.castables.Action
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.eval.OperationResult
@@ -16,6 +17,6 @@ class OpNut(private val amount: Int) : Action {
 		val newStack = stack.toMutableList()
 		val copy = newStack.removeLastOrNull()
 		newStack.add(stack.size - amount - 1, copy!!)
-		return OperationResult(image.withUsedOp().copy(stack = newStack), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE)
+		return OperationResult(image.withUsedOp().copy(stack = TreeList.from(newStack)), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE.get())
 	}
 }

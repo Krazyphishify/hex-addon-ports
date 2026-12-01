@@ -9,5 +9,5 @@ import at.petrak.hexcasting.common.lib.hex.HexEvalSounds
 
 object OpJanus : Action {
 	override fun operate(env: CastingEnvironment, image: CastingImage, continuation: SpellContinuation): OperationResult =
-		OperationResult(image.withUsedOp(), listOf(), SpellContinuation.Done, HexEvalSounds.SPELL)
+		OperationResult(image.withUsedOp(), listOf(), SpellContinuation.Done, HexEvalSounds.SPELL.get())
 }

@@ -1,29 +1,45 @@
 package miyucomics.overevaluate
 
-import at.petrak.hexcasting.api.casting.eval.vm.ContinuationFrame
-import at.petrak.hexcasting.common.lib.hex.HexIotaTypes
-import at.petrak.hexcasting.xplat.IXplatAbstractions
+import at.petrak.hexcasting.common.lib.HexRegistries
 import miyucomics.overevaluate.actions.jumble.JumbleIota
 import miyucomics.overevaluate.frames.*
-import net.fabricmc.api.ModInitializer
-import net.minecraft.registry.Registry
-import net.minecraft.util.Identifier
+import miyucomics.overevaluate.utils.UserData
+import net.minecraft.resources.ResourceLocation
+import net.neoforged.fml.ModContainer
+import net.neoforged.fml.common.Mod
+import net.neoforged.neoforge.registries.RegisterEvent
 
-class OverevaluateMain : ModInitializer {
-	val continuationRegistry: Registry<ContinuationFrame.Type<*>> = IXplatAbstractions.INSTANCE.continuationTypeRegistry
-
-	override fun onInitialize() {
-		OverevaluateActions.init()
-		Registry.register(continuationRegistry, id("apep"), ApepFrame.TYPE)
-		Registry.register(continuationRegistry, id("athena"), AthenaFrame.TYPE)
-		Registry.register(continuationRegistry, id("nephthys"), NephthysFrame.TYPE)
-		Registry.register(continuationRegistry, id("sisyphus"), SisyphusFrame.TYPE)
-		Registry.register(continuationRegistry, id("themis"), ThemisFrame.TYPE)
-		Registry.register(HexIotaTypes.REGISTRY, id("jumble"), JumbleIota.TYPE)
+@Mod(OverevaluateMain.MOD_ID)
+class OverevaluateMain(container: ModContainer) {
+	init {
+		container.eventBus!!.addListener { event: RegisterEvent ->
+			event.register(HexRegistries.ACTION) { helper ->
+				OverevaluateActions.init()
+				OverevaluateActions.actions.forEach { (id, entry) -> helper.register(id, entry) }
+			}
+			event.register(HexRegistries.SPECIAL_HANDLER) { helper ->
+				OverevaluateActions.init()
+				OverevaluateActions.specialHandlers.forEach { (id, factory) -> helper.register(id, factory) }
+			}
+			event.register(HexRegistries.CONTINUATION_TYPE) { helper ->
+				helper.register(id("apep"), ApepFrame.TYPE)
+				helper.register(id("athena"), AthenaFrame.TYPE)
+				helper.register(id("nephthys"), NephthysFrame.TYPE)
+				helper.register(id("sisyphus"), SisyphusFrame.TYPE)
+				helper.register(id("themis"), ThemisFrame.TYPE)
+			}
+			event.register(HexRegistries.IOTA_TYPE) { helper ->
+				helper.register(id("jumble"), JumbleIota.TYPE)
+			}
+			// Hex Casting 0.12: replaces CastingImage.userData (see utils/UserData.kt)
+			event.register(HexRegistries.IMAGE_COMPONENT) { helper ->
+				helper.register(id("user_data"), UserData.TYPE)
+			}
+		}
 	}
 
 	companion object {
 		const val MOD_ID: String = "overevaluate"
-		fun id(string: String) = Identifier(MOD_ID, string)
+		fun id(string: String): ResourceLocation = ResourceLocation.fromNamespaceAndPath(MOD_ID, string)
 	}
 }

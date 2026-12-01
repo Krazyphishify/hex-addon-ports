@@ -13,7 +13,7 @@ class NephthysHandler(private val depth: Int) : SpecialHandler {
 
 	class Factory : SpecialHandler.Factory<NephthysHandler> {
 		override fun tryMatch(pattern: HexPattern, env: CastingEnvironment): NephthysHandler? {
-			val sig = pattern.anglesSignature()
+			val sig = pattern.signature.toAnglesString()
 			if (sig.startsWith("deaqqd")) {
 				var depth = 1
 				sig.substring(6).forEachIndexed { index, char ->

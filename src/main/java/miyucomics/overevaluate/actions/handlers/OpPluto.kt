@@ -1,5 +1,6 @@
 package miyucomics.overevaluate.actions.handlers
 
+import at.petrak.hexcasting.api.utils.TreeList
 import at.petrak.hexcasting.api.casting.castables.Action
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.eval.OperationResult
@@ -9,7 +10,7 @@ import at.petrak.hexcasting.common.lib.hex.HexEvalSounds
 
 class OpPluto(private val frameCount: Int) : Action {
 	override fun operate(env: CastingEnvironment, image: CastingImage, continuation: SpellContinuation): OperationResult {
-		var stack = image.stack.toList()
+		var stack = image.stack
 
 		for (i in 0..frameCount) {
 			var done = false
@@ -23,9 +24,9 @@ class OpPluto(private val frameCount: Int) : Action {
 			}
 
 			if (!done)
-				return OperationResult(image.withUsedOp().copy(stack = listOf()), listOf(), continuation, HexEvalSounds.SPELL)
+				return OperationResult(image.withUsedOp().copy(stack = TreeList.empty()), listOf(), continuation, HexEvalSounds.SPELL.get())
 		}
 
-		return OperationResult(image.withUsedOp().copy(stack = stack), listOf(), continuation, HexEvalSounds.SPELL)
+		return OperationResult(image.withUsedOp().copy(stack = TreeList.from(stack)), listOf(), continuation, HexEvalSounds.SPELL.get())
 	}
 }

@@ -1,5 +1,6 @@
 package miyucomics.overevaluate.actions.handlers
 
+import at.petrak.hexcasting.api.utils.TreeList
 import at.petrak.hexcasting.api.casting.castables.Action
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.eval.OperationResult
@@ -25,6 +26,6 @@ class OpRoot(private val n: Int) : Action {
 			throw MishapInvalidIota.of(x, 0, "double.positive")
 
 		stack.add(DoubleIota(x.double.pow(1 / n.toDouble())))
-		return OperationResult(image.withUsedOp().copy(stack = stack), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE)
+		return OperationResult(image.withUsedOp().copy(stack = TreeList.from(stack)), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE.get())
 	}
 }

@@ -1,5 +1,6 @@
 package miyucomics.overevaluate.actions
 
+import at.petrak.hexcasting.api.utils.TreeList
 import at.petrak.hexcasting.api.casting.castables.Action
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.eval.OperationResult
@@ -18,6 +19,6 @@ object OpDioscuriII : Action {
 		stack.removeAt(stack.lastIndex)
 		for (iota in stack.takeLast(count))
 			stack.add(iota)
-		return OperationResult(image.withUsedOp().copy(stack = stack), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE)
+		return OperationResult(image.withUsedOp().copy(stack = TreeList.from(stack)), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE.get())
 	}
 }

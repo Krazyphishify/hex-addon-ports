@@ -6,8 +6,6 @@ import at.petrak.hexcasting.api.casting.castables.SpecialHandler
 import at.petrak.hexcasting.api.casting.math.HexDir
 import at.petrak.hexcasting.api.casting.math.HexPattern
 import at.petrak.hexcasting.common.casting.actions.stack.OpTwiddling
-import at.petrak.hexcasting.common.lib.hex.HexActions
-import at.petrak.hexcasting.xplat.IXplatAbstractions
 import miyucomics.overevaluate.actions.OpDioscuriII
 import miyucomics.overevaluate.actions.jumble.OpCreateJumble
 import miyucomics.overevaluate.actions.jumble.OpDissolveJumble
@@ -21,10 +19,15 @@ import miyucomics.overevaluate.actions.soroban.OpSorobanPop
 import miyucomics.overevaluate.actions.soroban.OpSorobanPush
 import miyucomics.overevaluate.actions.soroban.OpSorobanRetrieve
 import miyucomics.overevaluate.handlers.*
-import net.minecraft.registry.Registry
+import net.minecraft.resources.ResourceLocation
 
 object OverevaluateActions {
+	// NeoForge: collected here and registered by OverevaluateMain inside RegisterEvent
+	val actions = linkedMapOf<ResourceLocation, ActionRegistryEntry>()
+	val specialHandlers = linkedMapOf<ResourceLocation, SpecialHandler.Factory<*>>()
+
 	fun init() {
+		if (actions.isNotEmpty()) return
 		register("ponder", "ddq", HexDir.NORTH_WEST, OpKeepArguments)
 
 		register("athena", "dweaqqw", HexDir.SOUTH_EAST, OpAthena)
@@ -65,8 +68,10 @@ object OverevaluateActions {
 		register("dup_many", "waadadaa", HexDir.EAST, OpDioscuriII)
 	}
 
-	private fun register(name: String, signature: String, startDir: HexDir, action: Action) =
-		Registry.register(HexActions.REGISTRY, OverevaluateMain.id(name), ActionRegistryEntry(HexPattern.fromAngles(signature, startDir), action))
-	private fun <T : SpecialHandler> registerSpecialHandler(name: String, handler: SpecialHandler.Factory<T>) =
-		Registry.register(IXplatAbstractions.INSTANCE.specialHandlerRegistry, OverevaluateMain.id(name), handler)
+	private fun register(name: String, signature: String, startDir: HexDir, action: Action) {
+		actions[OverevaluateMain.id(name)] = ActionRegistryEntry(HexPattern.fromAngleString(signature, startDir), action)
+	}
+	private fun <T : SpecialHandler> registerSpecialHandler(name: String, handler: SpecialHandler.Factory<T>) {
+		specialHandlers[OverevaluateMain.id(name)] = handler
+	}
 }

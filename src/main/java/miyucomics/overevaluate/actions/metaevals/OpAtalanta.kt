@@ -1,5 +1,6 @@
 package miyucomics.overevaluate.actions.metaevals
 
+import at.petrak.hexcasting.api.utils.TreeList
 import at.petrak.hexcasting.api.casting.castables.Action
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.eval.OperationResult
@@ -17,10 +18,10 @@ object OpAtalanta : Action {
 		val stack = image.stack.toMutableList()
 		val shouldContinue = stack.getBool(stack.lastIndex, stack.size)
 		stack.removeAt(stack.lastIndex)
-		val newImage = image.copy(stack = stack).withUsedOp()
+		val newImage = image.copy(stack = TreeList.from(stack)).withUsedOp()
 
 		if (!shouldContinue)
-			return OperationResult(newImage, listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE)
+			return OperationResult(newImage, listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE.get())
 
 		var newContinuation = continuation
 
@@ -36,6 +37,6 @@ object OpAtalanta : Action {
 			}
 		}
 
-		return OperationResult(newImage, listOf(), newContinuation, HexEvalSounds.NORMAL_EXECUTE)
+		return OperationResult(newImage, listOf(), newContinuation, HexEvalSounds.NORMAL_EXECUTE.get())
 	}
 }

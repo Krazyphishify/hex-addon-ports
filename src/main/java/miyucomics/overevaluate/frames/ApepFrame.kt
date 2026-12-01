@@ -1,6 +1,5 @@
 package miyucomics.overevaluate.frames
 
-import at.petrak.hexcasting.api.casting.SpellList
 import at.petrak.hexcasting.api.casting.eval.CastResult
 import at.petrak.hexcasting.api.casting.eval.ResolvedPatternType
 import at.petrak.hexcasting.api.casting.eval.vm.CastingVM
@@ -11,77 +10,75 @@ import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.iota.IotaType
 import at.petrak.hexcasting.api.casting.iota.ListIota
 import at.petrak.hexcasting.api.casting.iota.NullIota
-import at.petrak.hexcasting.api.utils.getList
-import at.petrak.hexcasting.api.utils.hasList
-import at.petrak.hexcasting.api.utils.serializeToNBT
+import at.petrak.hexcasting.api.utils.TreeList
 import at.petrak.hexcasting.common.lib.hex.HexEvalSounds
-import at.petrak.hexcasting.common.lib.hex.HexIotaTypes
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.server.world.ServerWorld
+import com.mojang.serialization.Codec
+import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
+import net.minecraft.network.RegistryFriendlyByteBuf
+import net.minecraft.network.codec.ByteBufCodecs
+import net.minecraft.network.codec.StreamCodec
+import net.minecraft.server.level.ServerLevel
+import java.util.Optional
 
-data class ApepFrame(val data: SpellList, val code: SpellList, var acc: Iota, val baseStack: List<Iota>?) : ContinuationFrame {
+data class ApepFrame(val data: TreeList<Iota>, val code: TreeList<Iota>, var acc: Iota, val baseStack: TreeList<Iota>?) : ContinuationFrame {
 	override val type: ContinuationFrame.Type<*> = TYPE
 
-	override fun breakDownwards(stack: List<Iota>): Pair<Boolean, List<Iota>> {
-		val newStack = baseStack?.toMutableList() ?: mutableListOf()
+	override fun breakDownwards(stack: TreeList<Iota>): Pair<Boolean, TreeList<Iota>> {
 		acc = stack.lastOrNull() ?: NullIota()
-		newStack.add(acc)
-		return true to newStack
+		return true to (baseStack ?: TreeList.empty()).appended(acc)
 	}
 
-	override fun evaluate(continuation: SpellContinuation, level: ServerWorld, vm: CastingVM): CastResult {
+	override fun evaluate(continuation: SpellContinuation, level: ServerLevel, harness: CastingVM): CastResult {
 		val stack = if (baseStack == null) {
-			vm.image.stack.toList()
+			harness.image.stack
 		} else {
-			acc = vm.image.stack.lastOrNull() ?: NullIota()
+			acc = harness.image.stack.lastOrNull() ?: NullIota()
 			baseStack
 		}
 
-		val newStack = stack.toMutableList()
-		val (newImage, newCont) = if (data.nonEmpty) {
-			newStack.add(acc)
-			newStack.add(data.car)
-			Pair(vm.image.withUsedOp(), continuation
-				.pushFrame(ApepFrame(data.cdr, code, acc, stack))
+		val (newStack, newImage, newCont) = if (!data.isEmpty()) {
+			Triple(stack.appended(acc).appended(data.head()), harness.image.withUsedOp(), continuation
+				.pushFrame(ApepFrame(data.tail(), code, acc, stack))
 				.pushFrame(FrameEvaluate(code, true)))
 		} else {
-			newStack.add(acc)
-			Pair(vm.image, continuation)
+			Triple(stack.appended(acc), harness.image, continuation)
 		}
 
 		return CastResult(
 			ListIota(code),
 			newCont,
-			newImage.withResetEscape().copy(stack = newStack),
+			newImage.withResetEscape().copy(stack = TreeList.from(newStack)),
 			listOf(),
 			ResolvedPatternType.EVALUATED,
-			HexEvalSounds.THOTH,
+			HexEvalSounds.THOTH.get(),
 		)
 	}
 
-	override fun serializeToNBT(): NbtCompound {
-		val compound = NbtCompound()
-		compound.put("data", data.serializeToNBT())
-		compound.put("code", code.serializeToNBT())
-		compound.put("acc", IotaType.serialize(acc))
-		if (baseStack != null)
-			compound.put("base", baseStack.serializeToNBT())
-		return compound
-	}
-
-	override fun size() = data.size() + code.size() + acc.size() + (baseStack?.size ?: 0)
+	override fun size() = data.size + code.size + acc.size() + (baseStack?.size ?: 0)
 
 	companion object {
+		private val IOTAS = TreeList.codecOf(IotaType.TYPED_CODEC)
+		private val IOTAS_STREAM = IotaType.TYPED_STREAM_CODEC.apply(TreeList.streamCodecOp())
+
 		@JvmField
 		val TYPE: ContinuationFrame.Type<ApepFrame> = object : ContinuationFrame.Type<ApepFrame> {
-			override fun deserializeFromNBT(tag: NbtCompound, world: ServerWorld): ApepFrame {
-				return ApepFrame(
-					HexIotaTypes.LIST.deserialize(tag.getList("data", NbtCompound.COMPOUND_TYPE), world)!!.list,
-					HexIotaTypes.LIST.deserialize(tag.getList("code", NbtCompound.COMPOUND_TYPE), world)!!.list,
-					IotaType.deserialize(tag.getCompound("acc"), world),
-					if (tag.hasList("base", NbtCompound.COMPOUND_TYPE)) HexIotaTypes.LIST.deserialize(tag.getList("base", NbtCompound.COMPOUND_TYPE), world)!!.list.toList() else null
-				)
+			val CODEC: MapCodec<ApepFrame> = RecordCodecBuilder.mapCodec { inst ->
+				inst.group(
+					IOTAS.fieldOf("data").forGetter { it.data },
+					IOTAS.fieldOf("code").forGetter { it.code },
+					IotaType.TYPED_CODEC.fieldOf("acc").forGetter { it.acc },
+					IOTAS.optionalFieldOf("base").forGetter { Optional.ofNullable(it.baseStack) }
+				).apply(inst) { data, code, acc, base -> ApepFrame(data, code, acc, base.orElse(null)) }
 			}
+			val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, ApepFrame> = StreamCodec.composite(
+				IOTAS_STREAM, ApepFrame::data,
+				IOTAS_STREAM, ApepFrame::code,
+				IotaType.TYPED_STREAM_CODEC, ApepFrame::acc,
+				ByteBufCodecs.optional(IOTAS_STREAM), { Optional.ofNullable(it.baseStack) }
+			) { data, code, acc, base -> ApepFrame(data, code, acc, base.orElse(null)) }
+			override fun codec() = CODEC
+			override fun streamCodec() = STREAM_CODEC
 		}
 	}
 }

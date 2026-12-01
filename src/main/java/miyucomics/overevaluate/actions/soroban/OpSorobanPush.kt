@@ -1,5 +1,7 @@
 package miyucomics.overevaluate.actions.soroban
 
+import miyucomics.overevaluate.utils.withUserData
+import miyucomics.overevaluate.utils.userData
 import at.petrak.hexcasting.api.casting.castables.Action
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.eval.OperationResult
@@ -21,8 +23,9 @@ object OpSorobanPush : Action {
 		if (x !is DoubleIota || (x.double - x.double.toInt()) > DoubleIota.TOLERANCE)
 			throw MishapInvalidIota.of(x, 0, "int")
 
-		val soroban = (image.userData.getIntArray("soroban") ?: intArrayOf()).toMutableList()
+		val soroban = image.userData.getIntArray("soroban").toMutableList()
 		soroban.add(x.double.toInt())
-		return OperationResult(image.withUsedOp().also { it.userData.putIntArray("soroban", soroban) }, listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE)
+		// NOTE: as in the original, the popped number is not removed from the returned stack
+		return OperationResult(image.withUsedOp().withUserData { putIntArray("soroban", soroban) }, listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE.get())
 	}
 }
