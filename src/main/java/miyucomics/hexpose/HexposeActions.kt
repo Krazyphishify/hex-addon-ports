@@ -245,13 +245,8 @@ object HexposeActions {
 		register("book_sources", "eaedweew", HexDir.EAST, OpBookSources)
 		register("item_rarity", "wqqed", HexDir.NORTH_EAST, OpGetItemStackData { stack -> stack.rarity.ordinal.asActionResult })
 
-		register("env_media", "dde", HexDir.WEST,
-			OpGetEnvData { env ->
-				((Long.MAX_VALUE - env.extractMedia(
-					Long.MAX_VALUE,
-					true
-				)).toDouble() / MediaConstants.DUST_UNIT.toDouble()).asActionResult
-			})
+		// "env_media" (dde, WEST) is now built into Hex Casting 0.12 as hexcasting:get_media with identical
+		// behaviour, so it is no longer registered here (it would override Hex Casting's own pattern).
 		register("get_media", "ddew", HexDir.WEST, OpGetMedia)
 		register("get_max_media", "ddea", HexDir.EAST, OpGetMaxMedia)
 

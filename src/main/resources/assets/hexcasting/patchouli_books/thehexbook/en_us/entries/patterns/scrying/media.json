@@ -6,14 +6,6 @@
 	"pages": [
 		{
 			"type": "hexcasting:pattern",
-			"op_id": "hexpose:env_media",
-			"anchor": "hexpose:env_media",
-			"input": "",
-			"output": "number",
-			"text": "hexpose.page.env_media.summary"
-		},
-		{
-			"type": "hexcasting:pattern",
 			"op_id": "hexpose:get_media",
 			"anchor": "hexpose:get_media",
 			"input": "any",
