@@ -6,7 +6,7 @@ import at.petrak.hexcasting.api.casting.getPositiveInt
 import at.petrak.hexcasting.api.casting.iota.Iota
 import miyucomics.hexpose.iotas.getItemType
 import miyucomics.hexpose.utils.coerceItemType
-import net.minecraft.item.ItemStack
+import net.minecraft.world.item.ItemStack
 import ram.talia.moreiotas.api.asActionResult
 
 object OpCreateStack : ConstMediaAction {

@@ -13,7 +13,7 @@ import at.petrak.hexcasting.api.casting.iota.NullIota
 import at.petrak.hexcasting.api.casting.iota.Vec3Iota
 import at.petrak.hexcasting.api.misc.MediaConstants
 import at.petrak.hexcasting.xplat.IXplatAbstractions
-import net.minecraft.entity.ItemEntity
+import net.minecraft.world.entity.item.ItemEntity
 import ram.talia.moreiotas.api.casting.iota.ItemStackIota
 import ram.talia.moreiotas.api.getItemStack
 
@@ -22,11 +22,11 @@ object OpGetMaxMedia : ConstMediaAction {
 	override fun execute(args: List<Iota>, env: CastingEnvironment): List<Iota> {
 		val maxMedia = when (args[0]) {
 			is EntityIota -> {
-				val entity = args.getEntity(0, argc)
+				val entity = args.getEntity(env.world, 0, argc)
 				env.assertEntityInRange(entity)
 				when (entity) {
 					is ADMediaHolder -> entity.maxMedia
-					is ItemEntity -> IXplatAbstractions.INSTANCE.findMediaHolder(entity.stack)?.maxMedia
+					is ItemEntity -> IXplatAbstractions.INSTANCE.findMediaHolder(entity.item)?.maxMedia
 					else -> null
 				}
 			}

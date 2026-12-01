@@ -1,5 +1,6 @@
 package miyucomics.hexpose.actions.display.formatting
 
+import at.petrak.hexcasting.api.utils.TreeList
 import at.petrak.hexcasting.api.casting.castables.Action
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.eval.OperationResult
@@ -11,8 +12,8 @@ import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
 import at.petrak.hexcasting.api.casting.mishaps.MishapNotEnoughArgs
 import at.petrak.hexcasting.common.lib.hex.HexEvalSounds
 import miyucomics.hexpose.iotas.DisplayIota
-import net.minecraft.text.TextColor
-import net.minecraft.util.math.Vec3d
+import net.minecraft.network.chat.TextColor
+import net.minecraft.world.phys.Vec3
 
 object OpDisplayColor : Action {
 	override fun operate(env: CastingEnvironment, image: CastingImage, continuation: SpellContinuation): OperationResult {
@@ -24,14 +25,14 @@ object OpDisplayColor : Action {
 		if (top is DisplayIota) {
 			stack.removeAt(stack.lastIndex)
 			val color = top.text.style.color?.let {
-				val r = ((it.rgb shr 16) and 0xFF) / 255.0
-				val g = ((it.rgb shr 8) and 0xFF) / 255.0
-				val b = (it.rgb and 0xFF) / 255.0
-				Vec3Iota(Vec3d(r, g, b))
+				val r = ((it.value shr 16) and 0xFF) / 255.0
+				val g = ((it.value shr 8) and 0xFF) / 255.0
+				val b = (it.value and 0xFF) / 255.0
+				Vec3Iota(Vec3(r, g, b))
 			} ?: NullIota()
 
 			stack.add(color)
-			return OperationResult(image.copy(stack = stack).withUsedOp(), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE)
+			return OperationResult(image.copy(stack = TreeList.from(stack)).withUsedOp(), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE.get())
 		}
 
 		if (stack.size == 1)
@@ -54,6 +55,6 @@ object OpDisplayColor : Action {
 		stack.removeAt(stack.lastIndex)
 		stack.removeAt(stack.lastIndex)
 		stack.add(DisplayIota.createSanitized(display.text.copy().setStyle(display.text.style.withColor(color))))
-		return OperationResult(image.copy(stack = stack).withUsedOp(), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE)
+		return OperationResult(image.copy(stack = TreeList.from(stack)).withUsedOp(), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE.get())
 	}
 }

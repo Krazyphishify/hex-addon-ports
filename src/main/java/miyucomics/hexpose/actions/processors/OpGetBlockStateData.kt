@@ -4,7 +4,7 @@ import at.petrak.hexcasting.api.casting.castables.ConstMediaAction
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.getBlockPos
 import at.petrak.hexcasting.api.casting.iota.Iota
-import net.minecraft.block.BlockState
+import net.minecraft.world.level.block.state.BlockState
 
 class OpGetBlockStateData(private val process: (BlockState) -> List<Iota>) : ConstMediaAction {
 	override val argc = 1

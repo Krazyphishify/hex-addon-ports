@@ -5,8 +5,8 @@ import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.getEntity
 import at.petrak.hexcasting.api.casting.iota.Iota
 import miyucomics.hexpose.utils.coerceEntityType
-import net.minecraft.entity.Entity
-import net.minecraft.entity.EntityType
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.EntityType
 
 class OpGetEntityTypeData(private val process: (EntityType<*>) -> List<Iota>) : ConstMediaAction {
 	override val argc = 1

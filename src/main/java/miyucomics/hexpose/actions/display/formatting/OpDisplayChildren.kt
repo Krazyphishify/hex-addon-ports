@@ -1,5 +1,6 @@
 package miyucomics.hexpose.actions.display.formatting
 
+import at.petrak.hexcasting.api.utils.TreeList
 import at.petrak.hexcasting.api.casting.castables.Action
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.eval.OperationResult
@@ -20,7 +21,7 @@ object OpDisplayChildren : Action {
 		val top = stack.removeAt(stack.lastIndex)
 		if (top is DisplayIota) {
 			stack.add(ListIota(top.text.siblings.map(DisplayIota::createSanitized)))
-			return OperationResult(image.copy(stack = stack).withUsedOp(), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE)
+			return OperationResult(image.copy(stack = TreeList.from(stack)).withUsedOp(), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE.get())
 		}
 
 		if (top !is ListIota)
@@ -33,6 +34,6 @@ object OpDisplayChildren : Action {
 			throw MishapInvalidIota.ofType(display, 1, "display")
 
 		stack.add(DisplayIota.createSanitized(display.getWithNewChildren(top.list.map { (it as DisplayIota).text })))
-		return OperationResult(image.copy(stack = stack).withUsedOp(), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE)
+		return OperationResult(image.copy(stack = TreeList.from(stack)).withUsedOp(), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE.get())
 	}
 }

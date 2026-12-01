@@ -1,5 +1,6 @@
 package miyucomics.hexpose.actions.display.formatting
 
+import at.petrak.hexcasting.api.utils.TreeList
 import at.petrak.hexcasting.api.casting.castables.Action
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.eval.OperationResult
@@ -11,7 +12,7 @@ import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
 import at.petrak.hexcasting.api.casting.mishaps.MishapNotEnoughArgs
 import at.petrak.hexcasting.common.lib.hex.HexEvalSounds
 import miyucomics.hexpose.iotas.DisplayIota
-import net.minecraft.text.Style
+import net.minecraft.network.chat.Style
 
 class OpDisplayBoolean(val getter: (Style) -> Boolean?, val setter: Style.(Boolean?) -> Style) : Action {
 	override fun operate(env: CastingEnvironment, image: CastingImage, continuation: SpellContinuation): OperationResult {
@@ -28,8 +29,8 @@ class OpDisplayBoolean(val getter: (Style) -> Boolean?, val setter: Style.(Boole
                 false -> stack.add(BooleanIota(false))
                 null -> stack.add(NullIota())
             }
-			val newImage = image.copy(stack = stack, opsConsumed = image.opsConsumed + 1)
-			return OperationResult(newImage, listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE)
+			val newImage = image.copy(stack = TreeList.from(stack), opsConsumed = image.opsConsumed + 1)
+			return OperationResult(newImage, listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE.get())
 		}
 
 		if (stack.size == 1)
@@ -48,6 +49,6 @@ class OpDisplayBoolean(val getter: (Style) -> Boolean?, val setter: Style.(Boole
 		stack.removeAt(stack.lastIndex)
 		stack.removeAt(stack.lastIndex)
 		stack.add(DisplayIota.createSanitized(display.text.copy().setStyle(display.text.style.setter(arg))))
-		return OperationResult(image.copy(stack = stack).withUsedOp(), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE)
+		return OperationResult(image.copy(stack = TreeList.from(stack)).withUsedOp(), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE.get())
 	}
 }

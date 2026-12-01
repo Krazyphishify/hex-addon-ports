@@ -9,8 +9,8 @@ import ram.talia.moreiotas.api.asActionResult
 object OpItemIota : ConstMediaAction {
 	override val argc = 1
 	override fun execute(args: List<Iota>, env: CastingEnvironment): List<Iota> {
-		val item = args.getItemEntity(0, argc)
+		val item = args.getItemEntity(env.world, 0, argc)
 		env.assertEntityInRange(item)
-		return item.stack.asActionResult
+		return item.item.asActionResult
 	}
 }

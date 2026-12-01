@@ -6,8 +6,8 @@ import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.getBlockPos
 import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.iota.NullIota
-import net.minecraft.block.entity.LecternBlockEntity
-import net.minecraft.inventory.Inventory
+import net.minecraft.world.level.block.entity.LecternBlockEntity
+import net.minecraft.world.Container
 import ram.talia.moreiotas.api.casting.iota.ItemStackIota
 
 object OpGetContainer : ConstMediaAction {
@@ -18,8 +18,8 @@ object OpGetContainer : ConstMediaAction {
 		val inventory = env.world.getBlockEntity(pos)
 		if (inventory is LecternBlockEntity)
 			return listOf(ItemStackIota.createFiltered(inventory.book))
-		if (inventory == null || inventory !is Inventory)
+		if (inventory == null || inventory !is Container)
 			return listOf(NullIota())
-		return (0 until inventory.size()).map { ItemStackIota.createFiltered(inventory.getStack(it)) }.asActionResult
+		return (0 until inventory.containerSize).map { ItemStackIota.createFiltered(inventory.getItem(it)) }.asActionResult
 	}
 }

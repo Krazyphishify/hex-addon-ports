@@ -1,26 +1,36 @@
 package miyucomics.hexpose
 
-import at.petrak.hexcasting.common.lib.hex.HexIotaTypes
+import at.petrak.hexcasting.common.lib.HexRegistries
 import miyucomics.hexpose.iotas.*
 import miyucomics.hexpose.utils.ChatHandler
-import net.fabricmc.api.ModInitializer
-import net.minecraft.registry.Registry
-import net.minecraft.util.Identifier
+import net.minecraft.resources.ResourceLocation
+import net.neoforged.fml.ModContainer
+import net.neoforged.fml.common.Mod
+import net.neoforged.neoforge.common.NeoForge
+import net.neoforged.neoforge.registries.RegisterEvent
 
-class HexposeMain : ModInitializer {
-	override fun onInitialize() {
-		Registry.register(HexIotaTypes.REGISTRY, id("biome"), BiomeIota.TYPE)
-		Registry.register(HexIotaTypes.REGISTRY, id("dimension"), DimensionIota.TYPE)
-		Registry.register(HexIotaTypes.REGISTRY, id("display"), DisplayIota.TYPE)
-		Registry.register(HexIotaTypes.REGISTRY, id("enchantment"), EnchantmentIota.TYPE)
-		Registry.register(HexIotaTypes.REGISTRY, id("status_effect"), StatusEffectIota.TYPE)
-		Registry.register(HexIotaTypes.REGISTRY, id("tag"), TagIota.TYPE)
-
-		ChatHandler.init()
-		HexposeActions.init()
+@Mod(HexposeMain.MOD_ID)
+class HexposeMain(container: ModContainer) {
+	init {
+		val modBus = container.eventBus!!
+		modBus.addListener { event: RegisterEvent ->
+			event.register(HexRegistries.IOTA_TYPE) { helper ->
+				helper.register(id("biome"), BiomeIota.TYPE)
+				helper.register(id("dimension"), DimensionIota.TYPE)
+				helper.register(id("display"), DisplayIota.TYPE)
+				helper.register(id("enchantment"), EnchantmentIota.TYPE)
+				helper.register(id("status_effect"), StatusEffectIota.TYPE)
+				helper.register(id("tag"), TagIota.TYPE)
+			}
+			event.register(HexRegistries.ACTION) { helper ->
+				HexposeActions.init { name, entry -> helper.register(name, entry) }
+			}
+		}
+		NeoForge.EVENT_BUS.addListener(ChatHandler::onChat)
 	}
 
 	companion object {
-		fun id(string: String) = Identifier("hexpose", string)
+		const val MOD_ID = "hexpose"
+		fun id(string: String): ResourceLocation = ResourceLocation.fromNamespaceAndPath(MOD_ID, string)
 	}
 }

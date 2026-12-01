@@ -5,7 +5,7 @@ import at.petrak.hexcasting.api.casting.castables.ConstMediaAction
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.iota.Iota
 import miyucomics.hexpose.iotas.getEnchantment
-import net.minecraft.enchantment.EnchantmentHelper
+import net.minecraft.world.item.enchantment.EnchantmentHelper
 import ram.talia.moreiotas.api.getItemStack
 
 object OpGetEnchantmentStrength : ConstMediaAction {
@@ -13,9 +13,7 @@ object OpGetEnchantmentStrength : ConstMediaAction {
 	override fun execute(args: List<Iota>, env: CastingEnvironment): List<Iota> {
 		val stack = args.getItemStack(0, argc)
 		val enchantment = args.getEnchantment(1, argc)
-		val data = EnchantmentHelper.get(stack)
-		if (!data.containsKey(enchantment))
-			return (0).asActionResult
-		return data.getValue(enchantment).asActionResult
+		// getEnchantmentsForCrafting = stored enchantments for books, normal ones otherwise (like Yarn's EnchantmentHelper.get)
+		return EnchantmentHelper.getEnchantmentsForCrafting(stack).getLevel(enchantment).asActionResult
 	}
 }

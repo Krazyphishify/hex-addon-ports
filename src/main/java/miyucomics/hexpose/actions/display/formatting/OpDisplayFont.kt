@@ -1,5 +1,6 @@
 package miyucomics.hexpose.actions.display.formatting
 
+import at.petrak.hexcasting.api.utils.TreeList
 import at.petrak.hexcasting.api.casting.castables.Action
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.eval.OperationResult
@@ -11,14 +12,14 @@ import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
 import at.petrak.hexcasting.api.casting.mishaps.MishapNotEnoughArgs
 import at.petrak.hexcasting.common.lib.hex.HexEvalSounds
 import miyucomics.hexpose.iotas.DisplayIota
-import net.minecraft.util.Identifier
+import net.minecraft.resources.ResourceLocation
 import kotlin.math.roundToInt
 
 object OpDisplayFont : Action {
 	val INT_TO_FONT = mapOf(
-		0 to Identifier("default"),
-		1 to Identifier("alt"),
-		2 to Identifier("illageralt")
+		0 to ResourceLocation.withDefaultNamespace("default"),
+		1 to ResourceLocation.withDefaultNamespace("alt"),
+		2 to ResourceLocation.withDefaultNamespace("illageralt")
 	)
 	val FONT_TO_INT = INT_TO_FONT.keys.associateBy(INT_TO_FONT::get)
 
@@ -31,7 +32,7 @@ object OpDisplayFont : Action {
 		if (top is DisplayIota) {
 			stack.removeAt(stack.lastIndex)
 			stack.add(DoubleIota(FONT_TO_INT[top.text.style.font]!!.toDouble()))
-			return OperationResult(image.copy(stack = stack).withUsedOp(), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE)
+			return OperationResult(image.copy(stack = TreeList.from(stack)).withUsedOp(), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE.get())
 		}
 
 		if (stack.size == 1)
@@ -54,6 +55,6 @@ object OpDisplayFont : Action {
 		stack.removeAt(stack.lastIndex)
 		stack.removeAt(stack.lastIndex)
 		stack.add(DisplayIota.createSanitized(display.text.copy().setStyle(display.text.style.withFont(font))))
-		return OperationResult(image.copy(stack = stack).withUsedOp(), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE)
+		return OperationResult(image.copy(stack = TreeList.from(stack)).withUsedOp(), listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE.get())
 	}
 }

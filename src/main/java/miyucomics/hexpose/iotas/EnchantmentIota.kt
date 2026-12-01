@@ -1,35 +1,42 @@
 package miyucomics.hexpose.iotas
 
+import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.iota.IotaType
 import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
 import at.petrak.hexcasting.api.casting.mishaps.MishapNotEnoughArgs
-import at.petrak.hexcasting.api.utils.asTranslatedComponent
-import net.minecraft.enchantment.Enchantment
-import net.minecraft.nbt.NbtElement
-import net.minecraft.nbt.NbtString
-import net.minecraft.registry.Registries
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.util.Formatting
-import net.minecraft.util.Identifier
+import com.mojang.serialization.MapCodec
+import net.minecraft.ChatFormatting
+import net.minecraft.core.Holder
+import net.minecraft.network.RegistryFriendlyByteBuf
+import net.minecraft.network.chat.Component
+import net.minecraft.network.codec.StreamCodec
+import net.minecraft.world.item.enchantment.Enchantment
+import java.util.function.Supplier
 
-class EnchantmentIota(val enchantment: Enchantment) : Iota(TYPE, enchantment) {
-	override fun isTruthy() = true
+// 1.21: enchantments are data-driven (a dynamic registry), so this holds a Holder instead of the object
+class EnchantmentIota(val enchantment: Holder<Enchantment>) : Iota(Supplier { TYPE }) {
+	override fun isTruthy(env: CastingEnvironment?) = true
 	override fun toleratesOther(that: Iota) = that is EnchantmentIota && this.enchantment == that.enchantment
-	override fun serialize(): NbtElement = NbtString.of(Registries.ENCHANTMENT.getId(this.enchantment).toString())
+	override fun display(): Component = enchantment.value().description().copy().withStyle(ChatFormatting.BLUE)
+	override fun hashCode() = enchantment.hashCode()
 
 	companion object {
+		@JvmField
 		val TYPE: IotaType<EnchantmentIota> = object : IotaType<EnchantmentIota>() {
+			private val CODEC: MapCodec<EnchantmentIota> = Enchantment.CODEC.xmap(::EnchantmentIota, EnchantmentIota::enchantment).fieldOf("enchantment")
+			private val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, EnchantmentIota> =
+				Enchantment.STREAM_CODEC.map(::EnchantmentIota, EnchantmentIota::enchantment)
+			override fun codec() = CODEC
+			override fun streamCodec() = STREAM_CODEC
 			override fun color() = 0xff_db3f30.toInt()
-			override fun display(tag: NbtElement) = Registries.ENCHANTMENT.get(Identifier(tag.asString()))!!.translationKey.asTranslatedComponent.formatted(Formatting.BLUE)
-			override fun deserialize(tag: NbtElement, world: ServerWorld) = EnchantmentIota(Registries.ENCHANTMENT.get(Identifier(tag.asString()))!!)
 		}
 	}
 }
 
-inline val Enchantment.asActionResult get() = listOf(EnchantmentIota(this))
+inline val Holder<Enchantment>.asActionResult get() = listOf(EnchantmentIota(this))
 
-fun List<Iota>.getEnchantment(idx: Int, argc: Int = 0): Enchantment {
+fun List<Iota>.getEnchantment(idx: Int, argc: Int = 0): Holder<Enchantment> {
 	val x = this.getOrElse(idx) { throw MishapNotEnoughArgs(idx + 1, this.size) }
 	if (x is EnchantmentIota)
 		return x.enchantment

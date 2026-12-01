@@ -1,59 +1,52 @@
 package miyucomics.hexpose.iotas
 
+import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.iota.IotaType
 import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
 import at.petrak.hexcasting.api.casting.mishaps.MishapNotEnoughArgs
-import at.petrak.hexcasting.api.utils.asCompound
+import com.mojang.serialization.MapCodec
+import miyucomics.hexpose.utils.cleanName
 import miyucomics.hexpose.utils.makeIndependent
-import miyucomics.hexpose.utils.sanitize
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.nbt.NbtElement
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.text.Text
-import net.minecraft.util.Formatting
+import net.minecraft.network.RegistryFriendlyByteBuf
+import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.ComponentSerialization
+import net.minecraft.network.codec.StreamCodec
+import java.util.function.Supplier
 
-class DisplayIota(val text: Text) : Iota(TYPE, text) {
-	override fun isTruthy() = true
+// The Fabric version refused to save text whose JSON was over 32000 chars and showed an obfuscated
+// placeholder instead. With codecs, Hex Casting's own size limits (isTooLargeToSerialize) apply instead.
+class DisplayIota(val text: Component) : Iota(Supplier { TYPE }) {
+	override fun isTruthy(env: CastingEnvironment?) = true
 	override fun toleratesOther(that: Iota) = that is DisplayIota && this.text == that.text
+	override fun display(): Component = text.makeIndependent()
+	override fun hashCode() = text.hashCode()
 
-	fun getWithNewChildren(children: List<Text>): Text {
+	fun getWithNewChildren(children: List<Component>): Component {
 		return this.text.copy().also {
 			it.siblings.clear()
 			it.siblings.addAll(children)
 		}
 	}
 
-	override fun serialize(): NbtElement {
-		val serialized = Text.Serializer.toJson(text)
-		if (serialized.length > 32000)
-			return NbtCompound()
-		return NbtCompound().also { it.putString("text", serialized) }
-	}
-
 	companion object {
+		@JvmField
 		val TYPE: IotaType<DisplayIota> = object : IotaType<DisplayIota>() {
+			private val CODEC: MapCodec<DisplayIota> = ComponentSerialization.CODEC.xmap(::DisplayIota, DisplayIota::text).fieldOf("text")
+			private val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, DisplayIota> =
+				ComponentSerialization.STREAM_CODEC.map(::DisplayIota, DisplayIota::text)
+			override fun codec() = CODEC
+			override fun streamCodec() = STREAM_CODEC
 			override fun color() = 0xff_db3f30.toInt()
-			override fun display(tag: NbtElement): Text {
-				if (!tag.asCompound.contains("text"))
-					return Text.literal("arimfexendrapuse").formatted(Formatting.DARK_GRAY, Formatting.OBFUSCATED).makeIndependent()
-				return Text.Serializer.fromJson((tag as NbtCompound).getString("text"))!!.makeIndependent()
-			}
-
-			override fun deserialize(tag: NbtElement, world: ServerWorld): DisplayIota? {
-				if (!tag.asCompound.contains("text"))
-					return null
-				return DisplayIota(Text.Serializer.fromJson((tag as NbtCompound).getString("text"))!!)
-			}
 		}
 
-		fun createSanitized(text: Text) = DisplayIota(text.sanitize())
+		fun createSanitized(text: Component) = DisplayIota(text.cleanName())
 	}
 }
 
-inline val Text.asActionResult get() = listOf(DisplayIota.createSanitized(this))
+inline val Component.asActionResult get() = listOf(DisplayIota.createSanitized(this))
 
-fun List<Iota>.getDisplay(idx: Int, argc: Int = 0): Text {
+fun List<Iota>.getDisplay(idx: Int, argc: Int = 0): Component {
 	val x = this.getOrElse(idx) { throw MishapNotEnoughArgs(idx + 1, this.size) }
 	if (x is DisplayIota)
 		return x.text

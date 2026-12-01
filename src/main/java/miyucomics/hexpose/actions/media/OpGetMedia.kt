@@ -14,10 +14,10 @@ import at.petrak.hexcasting.api.casting.iota.NullIota
 import at.petrak.hexcasting.api.casting.iota.Vec3Iota
 import at.petrak.hexcasting.api.misc.MediaConstants
 import at.petrak.hexcasting.xplat.IXplatAbstractions
-import net.minecraft.entity.ItemEntity
-import net.minecraft.entity.passive.AllayEntity
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.util.Hand
+import net.minecraft.world.entity.item.ItemEntity
+import net.minecraft.world.entity.animal.allay.Allay
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.InteractionHand
 import ram.talia.moreiotas.api.casting.iota.ItemStackIota
 import ram.talia.moreiotas.api.getItemStack
 
@@ -26,13 +26,13 @@ object OpGetMedia : ConstMediaAction {
 	override fun execute(args: List<Iota>, env: CastingEnvironment): List<Iota> {
 		val media = when (args[0]) {
 			is EntityIota -> {
-				val entity = args.getEntity(0, argc)
+				val entity = args.getEntity(env.world, 0, argc)
 				env.assertEntityInRange(entity)
 				when (entity) {
 					is ADMediaHolder -> entity.media
-					is AllayEntity -> 100 * MediaConstants.DUST_UNIT
-					is ItemEntity -> IXplatAbstractions.INSTANCE.findMediaHolder(entity.stack)?.media
-					is ServerPlayerEntity -> (Long.MAX_VALUE - StaffCastEnv(entity, Hand.MAIN_HAND).extractMedia(Long.MAX_VALUE, true))
+					is Allay -> 100 * MediaConstants.DUST_UNIT
+					is ItemEntity -> IXplatAbstractions.INSTANCE.findMediaHolder(entity.item)?.media
+					is ServerPlayer -> (Long.MAX_VALUE - StaffCastEnv(entity, InteractionHand.MAIN_HAND).extractMedia(Long.MAX_VALUE, true))
 					else -> null
 				}
 			}

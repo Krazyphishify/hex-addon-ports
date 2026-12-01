@@ -10,15 +10,15 @@ import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
 import miyucomics.hexpose.iotas.TagIota
 import miyucomics.hexpose.iotas.getBlockType
 import miyucomics.hexpose.utils.coerceBlockType
-import net.minecraft.entity.ItemEntity
-import net.minecraft.item.BlockItem
-import net.minecraft.registry.Registries
-import net.minecraft.util.math.BlockPos
+import net.minecraft.world.entity.item.ItemEntity
+import net.minecraft.world.item.BlockItem
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.core.BlockPos
 import ram.talia.moreiotas.api.casting.iota.ItemStackIota
 import ram.talia.moreiotas.api.casting.iota.ItemTypeIota
 
 object OpBlockTags : ConstMediaAction {
 	override val argc: Int = 1
 	override fun execute(args: List<Iota>, env: CastingEnvironment): List<Iota> =
-		Registries.BLOCK.getEntry(args.coerceBlockType(0, env, argc)).streamTags().map(::TagIota).toList().asActionResult
+		BuiltInRegistries.BLOCK.wrapAsHolder(args.coerceBlockType(0, env, argc)).tags().map(::TagIota).toList().asActionResult
 }

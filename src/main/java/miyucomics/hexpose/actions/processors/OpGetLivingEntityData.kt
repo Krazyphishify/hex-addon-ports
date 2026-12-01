@@ -1,11 +1,12 @@
 package miyucomics.hexpose.actions.processors
 
+import at.petrak.hexcasting.api.casting.mishaps.MishapEntityNotFound
 import at.petrak.hexcasting.api.casting.castables.ConstMediaAction
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.iota.EntityIota
 import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
-import net.minecraft.entity.LivingEntity
+import net.minecraft.world.entity.LivingEntity
 
 class OpGetLivingEntityData(private val process: (LivingEntity) -> List<Iota>) : ConstMediaAction {
 	override val argc = 1
@@ -13,7 +14,7 @@ class OpGetLivingEntityData(private val process: (LivingEntity) -> List<Iota>) :
 		val iota = args[0]
 		if (iota !is EntityIota)
 			throw MishapInvalidIota.of(iota, 0, "lenient_living")
-		val entity = iota.entity
+		val entity = iota.getEntity(env.world) ?: throw MishapEntityNotFound.of(iota)
 		env.assertEntityInRange(entity)
 		if (entity !is LivingEntity)
 			throw MishapInvalidIota.of(iota, 0, "lenient_living")

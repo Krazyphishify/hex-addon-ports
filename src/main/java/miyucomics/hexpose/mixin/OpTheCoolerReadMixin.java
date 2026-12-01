@@ -24,7 +24,7 @@ public abstract class OpTheCoolerReadMixin implements ConstMediaAction {
             ADIotaHolder holder = IXplatAbstractions.INSTANCE.findDataHolder(stack.getItemStack());
             if (holder == null)
                 return;
-            Iota iota = holder.readIota(env.getWorld());
+            Iota iota = holder.readIota(); // 0.12: no world argument
             cir.setReturnValue(List.of(Objects.requireNonNullElseGet(iota, NullIota::new)));
         }
     }
