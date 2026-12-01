@@ -6,7 +6,7 @@ import at.petrak.hexcasting.api.casting.iota.IotaType
 import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
 import at.petrak.hexcasting.api.casting.mishaps.MishapNotEnoughArgs
 import com.mojang.serialization.MapCodec
-import miyucomics.hexpose.utils.cleanName
+import miyucomics.hexpose.utils.sanitize
 import miyucomics.hexpose.utils.makeIndependent
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.chat.Component
@@ -40,7 +40,7 @@ class DisplayIota(val text: Component) : Iota(Supplier { TYPE }) {
 			override fun color() = 0xff_db3f30.toInt()
 		}
 
-		fun createSanitized(text: Component) = DisplayIota(text.cleanName())
+		fun createSanitized(text: Component) = DisplayIota(text.sanitize())
 	}
 }
 

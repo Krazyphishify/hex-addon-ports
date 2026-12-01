@@ -45,14 +45,14 @@ fun Component.makeIndependent(): Component {
 }
 
 // nice little function that recursively explores and flattens Text into English literals
-fun Component.cleanName(): Component {
+fun Component.sanitize(): Component {
 	val sanitizedRoot: MutableComponent = when (val content = this.contents) {
 		is PlainTextContents.LiteralContents -> Component.literal(content.text())
 		is TranslatableContents -> {
 			val pattern = Language.getInstance().getOrDefault(content.key)
 			val args = content.args.map { arg ->
 				when (arg) {
-					is Component -> arg.cleanName().string
+					is Component -> arg.sanitize().string
 					else -> arg.toString()
 				}
 			}.toTypedArray()
@@ -67,7 +67,7 @@ fun Component.cleanName(): Component {
 		.withInsertion(null))
 
 	for (child in this.siblings)
-		sanitizedRoot.append(child.cleanName())
+		sanitizedRoot.append(child.sanitize())
 
 	return sanitizedRoot
 }
