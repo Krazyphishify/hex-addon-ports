@@ -15,15 +15,15 @@ import dev.tizu.hexcessible.Hexcessible;
 import dev.tizu.hexcessible.Utils;
 import dev.tizu.hexcessible.accessor.CastRef;
 import dev.tizu.hexcessible.entries.PatternEntries;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.util.math.Vec2f;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.phys.Vec2;
 
 public final class Idling extends DrawState {
 
     private @Nullable HexPattern hoveredOver;
     private @Nullable PatternEntries.Entry hoveredOverEntry;
     private long hoveredOverStart = 0;
-    private Vec2f mousePos = new Vec2f(0, 0);
+    private Vec2 mousePos = new Vec2(0, 0);
 
     public Idling(CastRef castref) {
         super(castref);
@@ -57,8 +57,8 @@ public final class Idling extends DrawState {
     }
 
     @Override
-    public void onRender(DrawContext ctx, int mx, int my) {
-        mousePos = new Vec2f((float) mx, (float) my);
+    public void onRender(GuiGraphics ctx, int mx, int my) {
+        mousePos = new Vec2((float) mx, (float) my);
         var hovered = castref.getPatternAt(mx, my);
         if (hovered == null) {
             hoveredOver = null;
@@ -79,15 +79,15 @@ public final class Idling extends DrawState {
 
     /*
      * @Override
-     * public void onRender(DrawContext ctx, int mx, int my) {
+     * public void onRender(GuiGraphics ctx, int mx, int my) {
      * var allDrawMethodsDisabled = !Hexcessible.cfg().keyboardDraw.allow
      * && !Hexcessible.cfg().mouseDraw.allow
      * && !Hexcessible.cfg().autoComplete.allow;
      * var tr = MinecraftClient.getInstance().textRenderer;
      * if (allDrawMethodsDisabled)
-     * ctx.drawCenteredTextWithShadow(tr,
+     * ctx.drawCenteredString(tr,
      * Text.translatable("hexcessible.no_draw_methods"),
-     * ctx.getScaledWindowWidth() / 2, ctx.getScaledWindowHeight() / 2, 16733525);
+     * ctx.guiWidth() / 2, ctx.guiHeight() / 2, 16733525);
      * }
      */
 

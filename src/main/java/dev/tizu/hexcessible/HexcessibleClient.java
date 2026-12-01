@@ -1,36 +1,48 @@
 package dev.tizu.hexcessible;
 
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.minecraft.text.ClickEvent;
-import net.minecraft.text.Style;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import me.shedaniel.autoconfig.AutoConfig;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.common.NeoForge;
 
-public class HexcessibleClient implements ClientModInitializer {
+// NeoForge: replaces the Fabric ClientModInitializer and the Mod Menu integration
+// (the settings screen is now the "Config" button in the Mods list).
+@Mod(value = Hexcessible.MOD_ID, dist = Dist.CLIENT)
+public class HexcessibleClient {
 
-	@Override
-	public void onInitializeClient() {
-		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+	public HexcessibleClient(ModContainer container) {
+		container.registerExtensionPoint(IConfigScreenFactory.class, (modContainer, parent) -> {
+			Hexcessible.cfg();
+			return AutoConfig.getConfigScreen(HexcessibleConfig.class, parent).get();
+		});
+
+		NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> {
 			var url = "https://g.tizu.dev/hexcessible/@issues";
-			client.player.sendMessage(
-				Text.empty()
+			event.getPlayer().displayClientMessage(
+				Component.empty()
 					.append(
-						Text.literal("[!] ").setStyle(
-							Style.EMPTY.withColor(Formatting.RED)
+						Component.literal("[!] ").setStyle(
+							Style.EMPTY.withColor(ChatFormatting.RED)
 						)
 					)
 					.append("This is an experimental build of ")
 					.append(
-						Text.literal("Hexcessible").setStyle(
-							Style.EMPTY.withColor(Formatting.LIGHT_PURPLE)
+						Component.literal("Hexcessible").setStyle(
+							Style.EMPTY.withColor(ChatFormatting.LIGHT_PURPLE)
 						)
 					)
 					.append(". Please report any issues you encounter ")
 					.append(
-						Text.literal("here").setStyle(
-							Style.EMPTY.withColor(Formatting.BLUE)
-								.withUnderline(true)
+						Component.literal("here").setStyle(
+							Style.EMPTY.withColor(ChatFormatting.BLUE)
+								.withUnderlined(true)
 								.withClickEvent(
 									new ClickEvent(
 										ClickEvent.Action.OPEN_URL,
@@ -39,7 +51,7 @@ public class HexcessibleClient implements ClientModInitializer {
 								)
 						)
 					)
-					.append(Text.literal(".")),
+					.append(Component.literal(".")),
 				false
 			);
 		});

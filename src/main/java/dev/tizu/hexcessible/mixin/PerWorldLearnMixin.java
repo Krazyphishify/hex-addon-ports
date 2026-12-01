@@ -9,7 +9,7 @@ import at.petrak.hexcasting.common.lib.HexItems;
 import dev.tizu.hexcessible.Hexcessible;
 import dev.tizu.hexcessible.entries.PatternEntries;
 import java.util.ArrayList;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,8 +21,8 @@ public class PerWorldLearnMixin {
 	@Inject(at = @At("HEAD"), method = "init")
 	private void init(CallbackInfo info) {
 		Hexcessible.LOGGER.debug("PerWorldLearnMixin.init");
-		var stack = MinecraftClient.getInstance().player.getOffHandStack();
-		var scrollInOffhand = stack.isOf(HexItems.SCROLL_LARGE.get());
+		var stack = Minecraft.getInstance().player.getOffhandItem();
+		var scrollInOffhand = stack.is(HexItems.SCROLL_LARGE.get());
 		if (!scrollInOffhand) return;
 
 		var scrollData = stack.get(HexDataComponents.PATTERN.get());
@@ -36,7 +36,7 @@ public class PerWorldLearnMixin {
 		var pat = PatternEntries.INSTANCE.get()
 			.stream()
 			.filter(e ->
-				e.id().toString().equals(scrollAction.getValue().toString())
+				e.id().toString().equals(scrollAction.location().toString())
 			)
 			.findFirst()
 			.orElse(null);

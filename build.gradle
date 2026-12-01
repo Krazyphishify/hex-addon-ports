@@ -15,6 +15,10 @@ java {
 	withSourcesJar()
 }
 
+tasks.withType(JavaCompile).configureEach {
+	options.compilerArgs += ['-Xmaxerrs', '1000']
+}
+
 neoForge {
 	version = neoforge_version
 
@@ -63,6 +67,9 @@ dependencies {
 	implementation "me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}"
 	// Hexcessible reads the Patchouli book for pattern docs
 	implementation "vazkii.patchouli:Patchouli:${minecraft_version}-${patchouli_version}-NEOFORGE-SNAPSHOT"
+
+	// kotlin.Pair is used in DrawState; at runtime Kotlin comes from Kotlin for Forge (a Hex Casting requirement)
+	compileOnly "org.jetbrains.kotlin:kotlin-stdlib:2.2.21"
 
 	// Hex Casting's own runtime requirements
 	runtimeOnly "thedarkcolour:kotlinforforge-neoforge:${kotlinforforge_version}"
