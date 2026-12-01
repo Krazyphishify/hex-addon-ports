@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 // (pondering) behaviour is applied where PatternIota calls the action instead.
 @Mixin(value = PatternIota.class, remap = false)
 public class PatternIotaMixin {
-	@WrapOperation(method = "execute", at = @At(value = "INVOKE", target = "Lat/petrak/hexcasting/api/casting/castables/Action;operate(Lat/petrak/hexcasting/api/casting/eval/CastingEnvironment;Lat/petrak/hexcasting/api/casting/eval/vm/CastingImage;Lat/petrak/hexcasting/api/casting/eval/vm/SpellContinuation;)Lat/petrak/hexcasting/api/casting/eval/OperationResult;"))
+	@WrapOperation(method = "lookupAndOperate", at = @At(value = "INVOKE", target = "Lat/petrak/hexcasting/api/casting/castables/Action;operate(Lat/petrak/hexcasting/api/casting/eval/CastingEnvironment;Lat/petrak/hexcasting/api/casting/eval/vm/CastingImage;Lat/petrak/hexcasting/api/casting/eval/vm/SpellContinuation;)Lat/petrak/hexcasting/api/casting/eval/OperationResult;"))
 	private OperationResult dontEatArguments(Action action, CastingEnvironment env, CastingImage image, SpellContinuation continuation, Operation<OperationResult> original) {
 		OperationResult result = original.call(action, env, image, continuation);
 		if (!OpKeepArguments.shouldKeepArguments(image))
