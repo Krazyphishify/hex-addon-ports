@@ -1,5 +1,7 @@
 package ram.talia.moreiotas.api.casting.iota;
 
+import org.jetbrains.annotations.Nullable;
+import at.petrak.hexcasting.api.casting.eval.CastingEnvironment;
 import at.petrak.hexcasting.api.casting.iota.Iota;
 import at.petrak.hexcasting.api.casting.iota.IotaType;
 import com.mojang.serialization.MapCodec;
@@ -37,7 +39,7 @@ public class EntityTypeIota extends Iota {
     }
 
     @Override
-    public boolean isTruthy() {
+    public boolean isTruthy(@Nullable CastingEnvironment env) {
         return true;
     }
 

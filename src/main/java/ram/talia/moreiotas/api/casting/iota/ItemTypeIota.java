@@ -1,5 +1,6 @@
 package ram.talia.moreiotas.api.casting.iota;
 
+import at.petrak.hexcasting.api.casting.eval.CastingEnvironment;
 import at.petrak.hexcasting.api.casting.iota.Iota;
 import at.petrak.hexcasting.api.casting.iota.IotaType;
 import com.mojang.datafixers.util.Either;
@@ -77,7 +78,7 @@ public class ItemTypeIota extends Iota {
     }
 
     @Override
-    public boolean isTruthy() {
+    public boolean isTruthy(@Nullable CastingEnvironment env) {
         return this.getEither().map(
                 item -> !item.equals(Items.AIR),
                 block -> !block.defaultBlockState().isAir()
