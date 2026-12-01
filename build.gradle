@@ -309,3 +309,8 @@ idea {
 kotlin {
     jvmToolchain(21)
 }
+
+// Original MoreIotas license (Talia-12, MIT), shipped with the jar
+jar {
+    from('LICENSE_MoreIotas.txt')
+}
