@@ -117,3 +117,8 @@ publishing {
 		maven { url = "file://${project.projectDir}/repo" }
 	}
 }
+
+// MIT: ship the original license with the jar
+jar {
+	from('LICENSE') { rename { 'LICENSE_hexpose' } }
+}
