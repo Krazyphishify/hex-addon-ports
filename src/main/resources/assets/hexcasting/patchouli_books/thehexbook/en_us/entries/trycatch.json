@@ -1,6 +1,6 @@
 {
 	"name": "overevaluate.page.trycatch.title",
-	"icon": "minecraft:leash",
+	"icon": "minecraft:lead",
 	"category": "hexcasting:patterns",
 	"advancement": "hexcasting:root",
 	"sortnum": 0,
