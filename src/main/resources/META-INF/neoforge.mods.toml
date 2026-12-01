@@ -40,7 +40,7 @@ side = "BOTH"
 [[dependencies.hexpose]]
 modId = "moreiotas"
 type = "required"
-versionRange = "[0.1.2,)"
+versionRange = "[0.1.1,)"
 ordering = "AFTER"
 side = "BOTH"
 

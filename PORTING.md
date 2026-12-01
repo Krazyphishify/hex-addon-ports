@@ -10,7 +10,7 @@ Please report port-specific bugs to the port, not to the original author.
 ## Targets
 - Minecraft 1.21.1, NeoForge 21.1.172
 - Hex Casting 0.12.0-devel-pre-68 (Jenkins build, see `libs/README.md`)
-- MoreIotas, NeoForge 1.21.1 port (required, not available yet)
+- MoreIotas: c-Caelum's NeoForge 1.21.1 port, patched for Hex Casting pre-68
 
 ## Status
 - [x] Build setup (ModDevGradle, Kotlin for Forge, neoforge.mods.toml, access transformer)

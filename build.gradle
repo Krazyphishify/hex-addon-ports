@@ -84,7 +84,7 @@ dependencies {
 
 	// MoreIotas: Hexpose uses ItemStackIota, ItemTypeIota, EntityTypeIota, StringIota
 	// and mixins into ItemStackIota. Needs our NeoForge 1.21.1 port of MoreIotas in libs/.
-	implementation fileTree(dir: 'libs', include: 'moreiotas-neoforge-*.jar')
+	implementation fileTree(dir: 'libs', include: 'moreiotas-*.jar')
 
 	// Hex Casting's own required deps (same coordinates as its 1.21 branch Neoforge/build.gradle)
 	implementation "at.petra-k:paucal:${paucal_version}+${minecraft_version}-neoforge"
