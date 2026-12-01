@@ -188,3 +188,8 @@ dmypy.json
 
 # Cython debug symbols
 cython_debug/
+
+# NeoForge port: hand-placed jars
+libs/*.jar
+repo/
+runs/
