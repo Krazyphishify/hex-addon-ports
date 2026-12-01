@@ -39,3 +39,10 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# NeoForge port
+libs/*.jar
+repo/
+runs/
+run/
+.kotlin/
