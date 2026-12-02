@@ -51,7 +51,7 @@ public class Utils {
             var builder = new HexSignature.Builder(true);
             for (var a : pattern.getSignature()) builder.addAngle(a);
             var fd = finalDir(pattern);
-            var needed = fd.angleFrom(nextDir);
+            var needed = nextDir.angleFrom(fd); // port fix: upstream had fd.angleFrom(nextDir), the mirrored turn
             builder.addAngle(needed);
             builder.build();
             return true;

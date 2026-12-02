@@ -22,5 +22,8 @@ Please report port-specific bugs to the port, not to the original author.
 
 ## Differences from the Fabric version
 - Settings are under Mods -> Hexcessible -> Config (there is no Mod Menu on NeoForge).
+- Fixed a bug that is also in the original: keyboard drawing checked each new stroke as its mirror image
+  (`Utils.canAppendDir` used `finalDir.angleFrom(nextDir)` instead of `nextDir.angleFrom(finalDir)`), so it
+  refused valid strokes, e.g. the `a` in `edeaqq...`, and could allow overlapping ones.
 - Fixed a crash that is also in the original: drawing a shape that looks like Bookkeeper's Gambit passed a
   StringBuilder as a translation argument, which Minecraft 1.21 rejects.
