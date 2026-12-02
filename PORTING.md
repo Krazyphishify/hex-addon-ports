@@ -11,3 +11,16 @@ Please report port-specific bugs to the port, not to the original author.
 - Minecraft 1.21.1, NeoForge 21.1.230+, client only
 - Hex Casting 0.12.0-devel-pre-68 (Jenkins build, jar in `libs/`)
 - Cloth Config 15 (settings screen)
+
+## Status
+- [x] Build setup (ModDevGradle, client-only neoforge.mods.toml, Gradle 8.12.1 wrapper)
+- [x] Fabric client entrypoint -> `@Mod(dist = CLIENT)`; join message via `ClientPlayerNetworkEvent.LoggingIn`
+- [x] Mod Menu -> NeoForge config button (same Cloth AutoConfig screen)
+- [x] Yarn -> Mojang names, including mixin target strings (`setPressed` -> `setDown`, `close` -> `onClose`)
+- [x] Tested in a real 1.21.1 client: casting screen hints, keyboard drawing, casting patterns from
+      Hex Casting, Hexpose and Overevaluate by keyboard
+
+## Differences from the Fabric version
+- Settings are under Mods -> Hexcessible -> Config (there is no Mod Menu on NeoForge).
+- Fixed a crash that is also in the original: drawing a shape that looks like Bookkeeper's Gambit passed a
+  StringBuilder as a translation argument, which Minecraft 1.21 rejects.
