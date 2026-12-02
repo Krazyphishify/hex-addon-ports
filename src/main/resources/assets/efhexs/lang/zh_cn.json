@@ -1,14 +1,12 @@
 {
 	"hexcasting.mishap.invalid_value.entity_list": "一个实体列表",
 	"hexcasting.mishap.invalid_value.particle_id": "一个粒子类型标识",
-	"hexcasting.mishap.invalid_value.sound_id":	"一个声音类型标识",
+	"hexcasting.mishap.invalid_value.sound_id": "一个声音类型标识",
 	"hexcasting.mishap.invalid_value.simple_particle_id": "一个简单粒子类型的标识",
-
 	"efhexs.page.targetted.title": "萦音",
 	"efhexs.page.targetted.0": "我发现了制造$(l:patterns/spells/particles)粒子$()和$(l:patterns/spells/sounds)声音$()的法术，但刚开始时它们造出的东西所有人都能看见听见。要是我只给自己制造效果，或是只让效果呈现给某个玩家，会怎么样呢？这就是这个图案的用武之地了。这条法术之后，便只有我指定的玩家能看见我制造的粒子和听见我制造的声音。",
 	"hexcasting.action.efhexs:set_target": "萦音",
 	"efhexs.page.set_target.summary": "只让玩家列表内的玩家受我制造的特殊效果影响。若传入 $(l:casting/influences)$(thing)Null$()，可让所有人都能感受到我的效果。",
-
 	"efhexs.page.particles.title": "粒子",
 	"efhexs.page.particles.0": "若是我身旁出现了一次粒子效果，我就能在$(hex)咒术$()中使用，可以拿来给它们加点风味，而且还几乎无需消耗！$(br2)$(o)所有这些时刻终会在时光中消失，就像泪水消失在雨中。$()",
 	"hexcasting.action.efhexs:get_particles": "粒子之精思",
@@ -32,7 +30,6 @@
 	"efhexs.page.play_potion_effect.summary": "构筑一团螺旋状的烟雾，和我在药水效果影响下散发出的粒子一样。需要一个颜色。",
 	"hexcasting.action.efhexs:play_item_pickup": "构筑物形",
 	"efhexs.page.play_item_pickup.summary": "在所给位置构筑所给物品 iota 的幻象。幻象在消失前会飞向所给实体，就好像该实体捡起了物品一样。",
-
 	"efhexs.page.sounds.title": "声音",
 	"efhexs.page.sounds.0": "我可以听见我周围的声音。此后可重放它们，给$(hex)咒术$()加些好玩的音效。$(br2)$(o)如果森林里有棵树倒了，但附近没人听见，那它还算是发出了声音吗？$()",
 	"hexcasting.action.efhexs:get_sounds": "音频之精思",

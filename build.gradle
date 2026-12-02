@@ -31,7 +31,6 @@ neoForge {
 	version = neoforge_version
 
 	// Replaces the Fabric access widener (Particle position/velocity/age)
-	accessTransformers = files('src/main/resources/META-INF/accesstransformer.cfg')
 
 	runs {
 		client {
@@ -81,6 +80,10 @@ dependencies {
 
 	// Hex Casting 1.21 dev build #68 from ci.blamejared.com (not Modrinth)
 	implementation files("libs/hexcasting-neoforge-${minecraft_version}-${hexcasting_version}.jar")
+
+	// MoreIotas (c-Caelum's NeoForge port, rebuilt for Hex #68): string iotas for particle/sound ids and
+	// item stack iotas. Upstream used Hexpose 1.x for these; Hexpose 3 gets them from MoreIotas.
+	implementation files("libs/moreiotas-0.1.1-1.21.1-devel-pre-4-hex68.jar")
 
 
 	// Hex Casting's own required deps (same coordinates as its 1.21 branch Neoforge/build.gradle)

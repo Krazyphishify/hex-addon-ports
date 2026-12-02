@@ -21,6 +21,10 @@ class EfhexsMain(container: ModContainer) {
 			event.register(HexRegistries.IOTA_TYPE) { helper ->
 				helper.register(id("sound"), SoundIota.TYPE)
 			}
+			// Haunt's target list (upstream: CastingImage.userData "efhexs_targets")
+			event.register(HexRegistries.IMAGE_COMPONENT) { helper ->
+				helper.register(id("targets"), miyucomics.efhexs.misc.Targets.TYPE)
+			}
 		}
 		bus.addListener(EfhexsNetworking::register)
 	}

@@ -15,7 +15,7 @@ public class ParticleManagerMixin {
 		Particle x = original.call(particleEffect, d, e, f, g, h, i);
 		// createParticle returns null when there is no provider; the original would have crashed here
 		if (x != null)
-			ClientState.pushParticle(particleEffect, x);
+			ClientState.pushParticle(particleEffect);
 		return x;
 	}
 }

@@ -1,9 +1,9 @@
 package miyucomics.efhexs.misc
 
-import miyucomics.efhexs.c2s.ParticleC2S
+import net.minecraft.resources.ResourceLocation
 import miyucomics.efhexs.c2s.SoundC2S
 
 interface PlayerEntityMinterface {
-	fun getParticles(): ArrayList<ParticleC2S>
+	fun getParticles(): ArrayList<ResourceLocation>
 	fun getSounds(): ArrayList<SoundC2S>
 }
