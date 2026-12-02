@@ -26,6 +26,15 @@ as `LICENSE_hextended`).
   in a recipe list, and the `livingwood_staff` icon → `staff/livingwood`).
 - Removed: the mixin that only logged "player overcasted!", the empty example mixin and datagen stub.
 
+## Botania staves
+Upstream registers ten Botania-material staves (livingwood, manasteel, terrasteel, dreamwood and
+elementium, each normal and extended) and ships their textures, but has no item models or English
+names for them, so they showed the missing texture. The port adds the 10 models, using the existing
+textures and the same parents as the other staves (`item/handheld_rod` and
+`staff/long/extended_staff`). It also adds English names that follow the existing naming pattern,
+e.g. "Livingwood Staff" and "Extended Livingwood Staff"; those names are the port's own wording.
+The staves still have no recipes, as upstream.
+
 ## Kept as upstream (worth knowing)
 - **Unfinished upstream:** the bound spellbook and the charged amethyst diadem
   have no item models or names yet, so they show the missing texture and a raw name. The
