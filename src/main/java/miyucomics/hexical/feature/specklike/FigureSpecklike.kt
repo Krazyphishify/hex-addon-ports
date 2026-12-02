@@ -53,8 +53,8 @@ abstract class FigureSpecklike(entityType: EntityType<out FigureSpecklike>, worl
 	abstract fun processShape(shape: CompoundTag)
 
 	companion object {
-		val shapeDataTracker: EntityDataAccessor<CompoundTag> = SynchedEntityData.defineId(BaseSpecklike::class.java, EntityDataSerializers.COMPOUND_TAG)
-		private val pigmentDataTracker: EntityDataAccessor<CompoundTag> = SynchedEntityData.defineId(BaseSpecklike::class.java, EntityDataSerializers.COMPOUND_TAG)
-		private val thicknessDataTracker: EntityDataAccessor<Float> = SynchedEntityData.defineId(BaseSpecklike::class.java, EntityDataSerializers.FLOAT)
+		val shapeDataTracker: EntityDataAccessor<CompoundTag> = SynchedEntityData.defineId(FigureSpecklike::class.java, EntityDataSerializers.COMPOUND_TAG)
+		private val pigmentDataTracker: EntityDataAccessor<CompoundTag> = SynchedEntityData.defineId(FigureSpecklike::class.java, EntityDataSerializers.COMPOUND_TAG)
+		private val thicknessDataTracker: EntityDataAccessor<Float> = SynchedEntityData.defineId(FigureSpecklike::class.java, EntityDataSerializers.FLOAT)
 	}
 }

@@ -72,10 +72,17 @@ Small behaviour notes (choices I made where the old API had no direct equivalent
   port; upstream had none.
 
 ## Known issues
-- **Pattern clash with Hexpose**: Hexical's "absorb arm" (`aaqqadaqwqa`, WEST) has the same signature as
-  Hexpose's "enchantment compatibility". This is in the upstream versions ported; Hex Casting keeps the one
-  registered last (Hexpose), so absorb arm can't be cast while Hexpose is installed. Not changed by the port.
-- Speck entities log a harmless `defineId called for ...` warning (upstream defines a data key on the wrong class).
+- None known. (The absorb arm / Hexpose clash was fixed by giving Hexpose's pattern a new shape;
+  see Hexpose's `PORTING.md`.)
+
+## Fixes beyond upstream
+- **Speck, strand and mesh synced data:** upstream registered the subclasses' synced values under
+  `BaseSpecklike`. On 1.21 that shares one slot counter, so after the first strand or mesh was
+  created, new or loaded specks and meshes failed with "has not defined synched data value" (and the
+  other way round). Each value is now registered under the class that owns it, which also removes the
+  `defineId called for ...` warning.
+- A speck saved or summoned without text keeps its empty default instead of failing to load.
+- Added the missing English name for the strand entity ("Strand", the port's wording).
 
 ## Tested (dedicated server + client, 1.21.1 NeoForge)
 Mod loads on both sides. No mixin errors at startup or when opening the casting GUI, summoning a sniffer,

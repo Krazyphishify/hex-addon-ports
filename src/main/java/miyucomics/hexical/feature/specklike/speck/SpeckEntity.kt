@@ -15,7 +15,9 @@ class SpeckEntity(entityType: EntityType<out SpeckEntity>, world: Level) : BaseS
 
 	override fun readAdditionalSaveData(nbt: CompoundTag) {
 		super.readAdditionalSaveData(nbt)
-		entityData.set(textDataTracker, Component.Serializer.fromJson(nbt.getString("text"), level().registryAccess()))
+		// port: a speck saved or summoned without text keeps its default instead of failing to load
+		if (nbt.contains("text"))
+			Component.Serializer.fromJson(nbt.getString("text"), level().registryAccess())?.let { entityData.set(textDataTracker, it) }
 	}
 
 	override fun addAdditionalSaveData(nbt: CompoundTag) {
@@ -33,6 +35,6 @@ class SpeckEntity(entityType: EntityType<out SpeckEntity>, world: Level) : BaseS
 	}
 
 	companion object {
-		val textDataTracker: EntityDataAccessor<Component> = SynchedEntityData.defineId(BaseSpecklike::class.java, EntityDataSerializers.COMPONENT)
+		val textDataTracker: EntityDataAccessor<Component> = SynchedEntityData.defineId(SpeckEntity::class.java, EntityDataSerializers.COMPONENT)
 	}
 }
