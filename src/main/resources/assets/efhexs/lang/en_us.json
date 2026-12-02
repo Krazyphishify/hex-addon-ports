@@ -38,5 +38,7 @@
 	"efhexs.page.play_sound.summary": "Plays a sound at a particular location, volume, and pitch. Costs about a sixteenth of an $(l:items/amethyst)$(item)Amethyst Dust$().",
 	"efhexs.page.play_sound.description": "Volume and pitch are all numbers that range between 0 and 2. Volume controls both loudness and distance that sound can be heard. Meanwhile, pitch controls the \"speed\" the sound is played.$(br2)The sound is entirely disembodied to any body or event. It seems that the spell essentially uses tiny bits of _media manipulation to vibrate the air precisely into a given sound.",
 	"subtitle.efhex.sound_iota": "%s V%s D%s %s",
-	"hexcasting.mishap.invalid_value.block_id": "a string naming a block"
+	"hexcasting.mishap.invalid_value.block_id": "a string naming a block",
+	"hexcasting.iota.efhexs:sound": "Sound",
+	"hexcasting.iota.efhexs:sound.desc": "a sound"
 }
