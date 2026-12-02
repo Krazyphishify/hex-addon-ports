@@ -1,7 +1,6 @@
 {
 	"format_version": "1.9.0",
 	"credit": "Made with Blockbench",
-	"parent": "hydra_staff",
 	"texture_size": [64, 64],
 	"textures": {
 		"2": "manifestation:item/staffs",

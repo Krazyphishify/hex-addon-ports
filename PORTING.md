@@ -73,3 +73,6 @@ Rather than rewriting ~27k lines, small shims replace the Fabric/1.20 APIs upstr
 
 Not tested: intent relay, mind vault (storing villagers / flaying), memory crystals, hex trail, equation hex cloud,
 permanent threshold frames, grid/radial menus, every menu input widget.
+
+## Staff model fix
+The 14 staff item models (`assets/manifestation/models/item/*_staff.json`) had a leftover Blockbench line `"parent": "<own name>"`. Minecraft read it as `minecraft:<name>_staff`, which doesn't exist, and logged an "Unable to load model" warning for each one. The line is also in upstream. The models define all their own elements, textures and display transforms, so the line has been removed.
