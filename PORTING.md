@@ -10,3 +10,20 @@ Please report port-specific bugs to the port, not to the original author.
 ## Targets
 - Minecraft 1.21.1, NeoForge 21.1.230+
 - Hex Casting 0.12.0-devel-pre-68 (Jenkins build, jar in `libs/`)
+
+## Status
+- [x] Build setup, `@Mod` entry points (common + client)
+- [x] Networking: Fabric channel -> NeoForge payloads
+- [x] Builds; tested in a real 1.21.1 client: `get_sounds` casts (returned an empty list on a machine
+      without an audio device, so the contents of sound iotas are not tested yet)
+- [ ] Test with sound in-game
+
+## Behaviour differences from the Fabric 1.20.1 version
+- Particles and sounds are sent as two packets, only when they changed (the original sent one packet
+  every tick, which could pass the 32 KiB client->server limit in busy scenes).
+- The original's packet wrote the counts as ints but read them as var-ints, so the server most likely
+  never got the real lists. That is gone with the shared NeoForge codec.
+- The sound iota type is registered (`efhexs:sound`); it was missing upstream.
+- The pitch field carries the real pitch (the original sent the volume twice).
+- `subtitle.efhex.sound_iota` uses `%s` instead of `%d`, which Minecraft's translations don't support.
+- A particle that fails to spawn (no provider) no longer crashes the client.
