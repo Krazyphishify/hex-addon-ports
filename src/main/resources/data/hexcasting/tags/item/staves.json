@@ -36,6 +36,16 @@
     "hextended:staff/obsidian",
     "hextended:staff/purpur",
     "hextended:staff/long/obsidian",
-    "hextended:staff/long/purpur"
+    "hextended:staff/long/purpur",
+    "hextended:staff/livingwood",
+    "hextended:staff/manasteel",
+    "hextended:staff/terrasteel",
+    "hextended:staff/dreamwood",
+    "hextended:staff/elementium",
+    "hextended:staff/long/livingwood",
+    "hextended:staff/long/manasteel",
+    "hextended:staff/long/terrasteel",
+    "hextended:staff/long/dreamwood",
+    "hextended:staff/long/elementium"
   ]
 }

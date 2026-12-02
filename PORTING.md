@@ -34,6 +34,8 @@ textures and the same parents as the other staves (`item/handheld_rod` and
 `staff/long/extended_staff`). It also adds English names that follow the existing naming pattern,
 e.g. "Livingwood Staff" and "Extended Livingwood Staff"; those names are the port's own wording.
 Upstream has no recipes for them; the port adds them (see below).
+They are also added to the `hexcasting:staves` item tag. Without it, Hex Casting's casting screen
+closes itself straight away, because it only stays open while a staff from that tag is held.
 
 ### Botania staff recipes (new in the port)
 These follow the shape of the mod's other staff recipes. The materials are the port's own choice.
