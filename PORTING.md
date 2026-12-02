@@ -19,7 +19,8 @@ Please report port-specific bugs to the port, not to the original author.
 - [x] `CastingImage.userData` -> a registered image component holding the same NBT (`utils/UserData.kt`)
 - [x] Mixins rewritten for 0.12; all three apply (checked by force-loading their targets)
 - [x] Builds; dedicated server starts with no errors and no pattern conflicts
-- [ ] In-game test of the patterns (not done yet)
+- [x] Client test: Soroban retrieve, and Ponder + subtraction (arguments kept, in order) cast correctly
+- [ ] Test the remaining patterns in-game
 
 ## Behaviour differences from the Fabric 1.20.1 version
 - Keep-arguments (Ponder) is applied after an action runs instead of inside it: Hex Casting 0.12 has
