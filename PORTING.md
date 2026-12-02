@@ -21,8 +21,15 @@ Upstream's `Common`, `Fabric` and `Forge` modules are merged into one NeoForge m
 mod (the small public debugger API, `gay.object.hexdebug.core.api`) is still a separate `@Mod` inside
 the same jar, so other addons that depend on `hexdebug_core` keep working.
 
-Removed: Fabric/Forge entry points, datagen (generated files are committed instead), the EMI plugin,
-and the Hexical interop (Hexical is not ported yet).
+Removed: Fabric/Forge entry points, datagen (generated files are committed instead) and the EMI plugin.
+
+### Hexical interop
+The splicing table's Hexical telepathy forwarding is back, rewritten against the Hexical NeoForge port
+(`interop/HexDebugHexicalInterop.kt`, compiled against `libs/hexical-neoforge-1.21.1-2.0.0+neoforge-1.21.1.jar`,
+`compileOnly`). It only runs when Hexical is installed; if a different Hexical build is installed whose classes don't
+match, it logs one error and turns itself off. Upstream's "open the hex book" keybind handling is left out because
+the Hexical version that was ported has no such keybind. Tested: loads with and without Hexical; the key forwarding
+itself was not exercised in-game.
 
 ## What changed and why
 
