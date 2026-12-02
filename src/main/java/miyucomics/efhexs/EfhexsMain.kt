@@ -1,39 +1,32 @@
 package miyucomics.efhexs
 
-import miyucomics.efhexs.c2s.ParticleC2S
-import miyucomics.efhexs.c2s.SoundC2S
-import miyucomics.efhexs.misc.PlayerEntityMinterface
-import net.fabricmc.api.ModInitializer
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
-import net.minecraft.util.Identifier
+import at.petrak.hexcasting.common.lib.HexRegistries
+import miyucomics.efhexs.iotas.SoundIota
+import miyucomics.efhexs.network.EfhexsNetworking
+import net.minecraft.resources.ResourceLocation
+import net.neoforged.fml.ModContainer
+import net.neoforged.fml.common.Mod
+import net.neoforged.neoforge.registries.RegisterEvent
 
-class EfhexsMain : ModInitializer {
-	override fun onInitialize() {
-		EfhexsActions.init()
-
-		ServerPlayNetworking.registerGlobalReceiver(C2S_CHANNEL) { server, player, _, buf, _ ->
-			val particleCount = buf.readVarInt()
-			val outerParticles = ArrayList<ParticleC2S>(particleCount)
-			repeat(particleCount) { outerParticles.add(ParticleC2S.read(buf)) }
-
-			val soundCount = buf.readVarInt()
-			val outerSounds = ArrayList<SoundC2S>(soundCount)
-			repeat(soundCount) { outerSounds.add(SoundC2S.read(buf)) }
-
-			server.execute {
-				val particles = (player as PlayerEntityMinterface).getParticles()
-				particles.clear()
-				outerParticles.forEach(particles::add)
-
-				val sounds = (player as PlayerEntityMinterface).getSounds()
-				sounds.clear()
-				outerSounds.forEach(sounds::add)
+@Mod(EfhexsMain.MOD_ID)
+class EfhexsMain(container: ModContainer) {
+	init {
+		val bus = container.eventBus!!
+		bus.addListener { event: RegisterEvent ->
+			event.register(HexRegistries.ACTION) { helper ->
+				EfhexsActions.init { id, entry -> helper.register(id, entry) }
+			}
+			// Not registered in the Fabric original; Hex Casting 0.12 needs every iota type registered
+			// to sync the stack to the client
+			event.register(HexRegistries.IOTA_TYPE) { helper ->
+				helper.register(id("sound"), SoundIota.TYPE)
 			}
 		}
+		bus.addListener(EfhexsNetworking::register)
 	}
 
 	companion object {
-		fun id(string: String) = Identifier("efhexs", string)
-		val C2S_CHANNEL = id("c2s")
+		const val MOD_ID = "efhexs"
+		fun id(string: String): ResourceLocation = ResourceLocation.fromNamespaceAndPath(MOD_ID, string)
 	}
 }

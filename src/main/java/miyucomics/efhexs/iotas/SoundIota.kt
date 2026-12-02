@@ -1,24 +1,31 @@
 package miyucomics.efhexs.iotas
 
+import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.iota.IotaType
 import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
 import at.petrak.hexcasting.api.casting.mishaps.MishapNotEnoughArgs
+import com.mojang.serialization.MapCodec
 import miyucomics.efhexs.c2s.SoundC2S
-import net.minecraft.nbt.NbtElement
-import net.minecraft.nbt.NbtOps
-import net.minecraft.server.world.ServerWorld
+import net.minecraft.network.RegistryFriendlyByteBuf
+import net.minecraft.network.chat.Component
+import net.minecraft.network.codec.StreamCodec
+import java.util.function.Supplier
 
-class SoundIota(val sound: SoundC2S) : Iota(TYPE, sound) {
-	override fun isTruthy() = true
+class SoundIota(val sound: SoundC2S) : Iota(Supplier { TYPE }) {
+	override fun isTruthy(env: CastingEnvironment?) = true
 	override fun toleratesOther(that: Iota) = (typesMatch(this, that) && that is SoundIota) && this.sound == that.sound
-	override fun serialize(): NbtElement = SoundC2S.CODEC.encodeStart(NbtOps.INSTANCE, sound).get().orThrow()
+	override fun display(): Component = sound.subtitle
+	override fun hashCode() = sound.hashCode()
 
 	companion object {
+		@JvmField
 		val TYPE: IotaType<SoundIota> = object : IotaType<SoundIota>() {
+			private val CODEC: MapCodec<SoundIota> = SoundC2S.CODEC.fieldOf("sound").xmap(::SoundIota, SoundIota::sound)
+			private val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, SoundIota> = SoundC2S.STREAM_CODEC.map(::SoundIota, SoundIota::sound)
+			override fun codec() = CODEC
+			override fun streamCodec() = STREAM_CODEC
 			override fun color() = -1
-			override fun deserialize(tag: NbtElement, world: ServerWorld) = SoundIota(SoundC2S.CODEC.parse(NbtOps.INSTANCE, tag).get().orThrow())
-			override fun display(tag: NbtElement) = SoundC2S.CODEC.parse(NbtOps.INSTANCE, tag).get().orThrow().subtitle
 		}
 	}
 }

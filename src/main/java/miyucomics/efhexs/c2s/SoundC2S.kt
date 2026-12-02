@@ -1,47 +1,48 @@
 package miyucomics.efhexs.c2s
 
 import com.mojang.serialization.Codec
-import com.mojang.serialization.DataResult
 import com.mojang.serialization.codecs.RecordCodecBuilder
-import net.minecraft.network.PacketByteBuf
-import net.minecraft.sound.SoundCategory
-import net.minecraft.text.Text
-import net.minecraft.util.Identifier
-import net.minecraft.util.math.Vec3d
+import net.minecraft.network.RegistryFriendlyByteBuf
+import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.ComponentSerialization
+import net.minecraft.network.codec.StreamCodec
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.sounds.SoundSource
+import net.minecraft.world.phys.Vec3
 
-data class SoundC2S(val type: Identifier, val category: SoundCategory, val position: Vec3d, val volume: Double, val pitch: Double, val subtitle: Text) {
-	fun write(buf: PacketByteBuf) {
-		buf.writeIdentifier(type)
-		buf.writeVarInt(category.ordinal)
-		buf.writeDouble(position.x)
-		buf.writeDouble(position.y)
-		buf.writeDouble(position.z)
-		buf.writeDouble(volume)
-		buf.writeDouble(pitch)
-		buf.writeText(subtitle)
-	}
-
+data class SoundC2S(val type: ResourceLocation, val category: SoundSource, val position: Vec3, val volume: Double, val pitch: Double, val subtitle: Component) {
 	companion object {
+		// Used to save the sound iota (the subtitle used to be stored as a JSON string)
 		val CODEC: Codec<SoundC2S> = RecordCodecBuilder.create { instance ->
 			instance.group(
-				Identifier.CODEC.fieldOf("type").forGetter(SoundC2S::type),
-				Codec.STRING.fieldOf("category").xmap(SoundCategory::valueOf, SoundCategory::name).forGetter(SoundC2S::category),
-				Vec3d.CODEC.fieldOf("position").forGetter(SoundC2S::position),
+				ResourceLocation.CODEC.fieldOf("type").forGetter(SoundC2S::type),
+				Codec.STRING.fieldOf("category").xmap(SoundSource::valueOf, SoundSource::name).forGetter(SoundC2S::category),
+				Vec3.CODEC.fieldOf("position").forGetter(SoundC2S::position),
 				Codec.DOUBLE.fieldOf("volume").forGetter(SoundC2S::volume),
 				Codec.DOUBLE.fieldOf("pitch").forGetter(SoundC2S::pitch),
-				textCodec().fieldOf("subtitle").forGetter(SoundC2S::subtitle)
+				ComponentSerialization.CODEC.fieldOf("subtitle").forGetter(SoundC2S::subtitle)
 			).apply(instance, ::SoundC2S)
 		}
 
-		fun read(buf: PacketByteBuf): SoundC2S = SoundC2S(
-			type = buf.readIdentifier(),
-			category = SoundCategory.entries[buf.readVarInt()],
-			position = Vec3d(buf.readDouble(), buf.readDouble(), buf.readDouble()),
-			volume = buf.readDouble(),
-			pitch = buf.readDouble(),
-			subtitle = buf.readText()
+		val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, SoundC2S> = StreamCodec.of(
+			{ buf, s ->
+				buf.writeResourceLocation(s.type)
+				buf.writeVarInt(s.category.ordinal)
+				buf.writeDouble(s.position.x); buf.writeDouble(s.position.y); buf.writeDouble(s.position.z)
+				buf.writeDouble(s.volume)
+				buf.writeDouble(s.pitch)
+				ComponentSerialization.STREAM_CODEC.encode(buf, s.subtitle)
+			},
+			{ buf ->
+				SoundC2S(
+					buf.readResourceLocation(),
+					SoundSource.entries[buf.readVarInt()],
+					Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()),
+					buf.readDouble(),
+					buf.readDouble(),
+					ComponentSerialization.STREAM_CODEC.decode(buf)
+				)
+			}
 		)
-
-		private fun textCodec(): Codec<Text> = Codec.STRING.comapFlatMap({ DataResult.success(Text.Serializer.fromJson(it)!!) }, Text.Serializer::toJson)
 	}
 }

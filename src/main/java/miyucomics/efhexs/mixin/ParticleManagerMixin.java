@@ -2,18 +2,20 @@ package miyucomics.efhexs.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import miyucomics.efhexs.ClientState;
+import miyucomics.efhexs.client.ClientState;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.ParticleManager;
-import net.minecraft.particle.ParticleEffect;
+import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.core.particles.ParticleOptions;
 import org.spongepowered.asm.mixin.Mixin;
 
-@Mixin(ParticleManager.class)
+@Mixin(ParticleEngine.class)
 public class ParticleManagerMixin {
 	@WrapMethod(method = "createParticle")
-	private <T extends ParticleEffect> Particle onCreateParticle(T particleEffect, double d, double e, double f, double g, double h, double i, Operation<Particle> original) {
+	private Particle onCreateParticle(ParticleOptions particleEffect, double d, double e, double f, double g, double h, double i, Operation<Particle> original) {
 		Particle x = original.call(particleEffect, d, e, f, g, h, i);
-		ClientState.pushParticle(particleEffect, x);
+		// createParticle returns null when there is no provider; the original would have crashed here
+		if (x != null)
+			ClientState.pushParticle(particleEffect, x);
 		return x;
 	}
 }
