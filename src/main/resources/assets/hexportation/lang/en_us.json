@@ -29,5 +29,9 @@
   "hexportation.energyname": "Energy",
   "hexcasting.mishap.invalid_value.invalid_conduit": "a valid conduit",
   "hexcasting.mishap.invalid_value.unit_vector": "a unit vector along one axis",
-  "hexcasting.mishap.invalid_value.non_int_list": "a list of integers"
+  "hexcasting.mishap.invalid_value.non_int_list": "a list of integers",
+  "hexcasting.iota.hexportation:conduit": "Conduit",
+  "hexcasting.iota.hexportation:conduit.desc": "a conduit",
+  "hexcasting.iota.hexportation:storageview": "View",
+  "hexcasting.iota.hexportation:storageview.desc": "a view"
 }
