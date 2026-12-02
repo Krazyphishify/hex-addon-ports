@@ -69,6 +69,8 @@ open class SplinterCastEnv(
         override fun removeXp(amount: Int) {}
 
         override fun blind(ticks: Int) {}
+
+        override fun nauseate(ticks: Int) {}
     }
 }
 
@@ -111,7 +113,7 @@ class CircleSplinterCastEnv(
 
         val impetus = world.getBlockEntity(impetusPos) as? BlockEntityAbstractImpetus
         val state = impetus?.executionState
-        return state?.bounds?.contains(vec) == true
+        return state?.bounds?.aabb()?.contains(vec) == true
     }
 
     override fun extractMediaEnvironment(cost: Long, simulate: Boolean): Long {

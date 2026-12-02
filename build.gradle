@@ -1,120 +1,122 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
-    id 'fabric-loom' version '1.9-SNAPSHOT'
-    id 'org.jetbrains.kotlin.jvm' version '2.2.21'
-    id 'java'
+	id 'java-library'
+	id 'maven-publish'
+	id 'net.neoforged.moddev' version "${moddevgradle_version}"
+	id 'org.jetbrains.kotlin.jvm' version "${kotlin_version}"
 }
 
-version = project.mod_version
-group = project.maven_group
+version = mod_version
+group = maven_group
 
 base {
-    archivesName = project.archives_base_name
-}
-
-repositories {
-    mavenLocal()
-    maven {
-        name = "Modrinth"
-        url = "https://api.modrinth.com/maven"
-    }
-    maven {
-        name = "Kosmx"
-        url = "https://maven.kosmx.dev/"
-    }
-    maven {
-        name = "Shedaniel"
-        url = "https://maven.shedaniel.me/"
-    }
-    maven {
-        name = "Ladysnake"
-        url = "https://maven.ladysnake.org/releases"
-    }
-    maven {
-        name = "DevsOS"
-        url = "https://mvn.devos.one/snapshots/"
-    }
-    maven {
-        name = "Hex Casting"
-        url = "https://maven.blamejared.com"
-    }
-    maven {
-        name = "Hexxy"
-        url = "https://maven.hexxy.media"
-    }
-    maven {
-        name = "Terraformers"
-        url = "https://maven.terraformersmc.com/"
-    }
-    maven {
-        name = "Pool"
-        url = "https://maven.pool.net.eu.org"
-    }
-    mavenCentral()
-}
-
-dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-
-    modImplementation "net.fabricmc:fabric-language-kotlin:${project.fabric_kotlin_version}"
-    modImplementation "maven.modrinth:moreiotas:${project.moreiotas_modrinth_version}"
-
-    // Hex Casting must be present in dev runtime for runClient.
-    modImplementation "at.petra-k.hexcasting:hexcasting-fabric-${project.minecraft_version}:${project.hexcasting_version}"
-
-    // Explicit dev runtime companions required by Fabric mod metadata.
-    modLocalRuntime "dev.onyxstudios.cardinal-components-api:cardinal-components-base:${project.cardinal_components_version}"
-    modLocalRuntime "dev.onyxstudios.cardinal-components-api:cardinal-components-entity:${project.cardinal_components_version}"
-    modLocalRuntime "dev.onyxstudios.cardinal-components-api:cardinal-components-item:${project.cardinal_components_version}"
-    modLocalRuntime "dev.onyxstudios.cardinal-components-api:cardinal-components-block:${project.cardinal_components_version}"
-    modLocalRuntime "at.petra-k.paucal:paucal-fabric-${project.minecraft_version}:${project.paucal_version}"
-    modLocalRuntime "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
-    modLocalRuntime "vazkii.patchouli:Patchouli:${project.minecraft_version}-${project.patchouli_version}-FABRIC"
-    modLocalRuntime "com.samsthenerd.inline:inline-fabric:${project.minecraft_version}-${project.inline_version}"
-    modLocalRuntime "miyucomics.hexpose:hexpose:${project.hexpose_version}"
-    modLocalRuntime "io.github.tropheusj:serialization-hooks:${project.serialization_hooks_version}"
-    modLocalRuntime "dev.kosmx.player-anim:player-animation-lib-fabric:${project.player_animator_version}"
-
-    // I've made hexical local as I couldn't find a published artifact
-    modCompileOnly "miyucomics.hexical:hexical:${project.hexical_maven_local_version}"
-    modLocalRuntime "miyucomics.hexical:hexical:${project.hexical_maven_local_version}"
-
-    testImplementation "org.jetbrains.kotlin:kotlin-test"
-    testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
-}
-
-tasks.test {
-    useJUnitPlatform()
-}
-
-processResources {
-    inputs.property "version", project.version
-    exclude "assets/manifestation/textures/block/old/**"
-    filesMatching("fabric.mod.json") {
-        expand "version": project.version
-    }
-}
-
-tasks.withType(JavaCompile).configureEach {
-    it.options.release = 17
-}
-
-tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+	archivesName = archives_base_name
 }
 
 java {
-    withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+	toolchain.languageVersion = JavaLanguageVersion.of(21)
+	withSourcesJar()
 }
 
-jar {
-    from("LICENSE") {
-        rename { "${it}_${project.base.archivesName.get()}" }
-    }
+kotlin {
+	jvmToolchain(21)
+	compilerOptions.jvmTarget = JvmTarget.JVM_21
 }
+
+// Original Fabric source lives in src/main/java (Kotlin + Java mixed), keep that layout
+sourceSets.main.kotlin.srcDirs += 'src/main/java'
+
+neoForge {
+	version = neoforge_version
+
+
+	runs {
+		client {
+			client()
+		}
+		server {
+			server()
+		}
+		configureEach {
+			systemProperty 'forge.logging.markers', 'REGISTRIES'
+			logLevel = org.slf4j.event.Level.DEBUG
+		}
+	}
+
+	mods {
+		"${mod_id}" {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+repositories {
+	mavenCentral()
+	maven { url = 'https://maven.neoforged.net/releases' }
+	// PAUCAL, Patchouli, Inline
+	maven { url = 'https://maven.blamejared.com' }
+	// Caelus
+	maven { url = 'https://maven.theillusivec4.top/' }
+	// Cloth Config, Architectury
+	maven { url = 'https://maven.shedaniel.me/' }
+	maven { url = 'https://maven.architectury.dev/' }
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Kotlin for Forge'
+				url = 'https://thedarkcolour.github.io/KotlinForForge/'
+			}
+		}
+		filter { includeGroup 'thedarkcolour' }
+	}
+	// Jars that aren't on any maven (Jenkins dev builds, our own ports)
+	flatDir { dirs 'libs' }
+}
+
+dependencies {
+	implementation "thedarkcolour:kotlinforforge-neoforge:${kotlinforforge_version}"
+
+	// Hex Casting 1.21 dev build #68 from ci.blamejared.com (not Modrinth)
+	implementation files("libs/hexcasting-neoforge-${minecraft_version}-${hexcasting_version}.jar")
+
+	// MoreIotas (c-Caelum's NeoForge port, rebuilt for Hex #68), required by HexIntent like upstream
+	implementation files("libs/moreiotas-0.1.1-1.21.1-devel-pre-4-hex68.jar")
+
+
+	// Hex Casting's own required deps (same coordinates as its 1.21 branch Neoforge/build.gradle)
+	implementation "at.petra-k:paucal:${paucal_version}+${minecraft_version}-neoforge"
+	implementation "vazkii.patchouli:Patchouli:${minecraft_version}-${patchouli_version}-NEOFORGE-SNAPSHOT"
+	implementation "com.illusivesoulworks.caelus:caelus-neoforge:${caelus_version}"
+	implementation "com.samsthenerd.inline:inline-neoforge:${minecraft_version}-${inline_version}"
+
+	// Needed at runtime by Inline
+	runtimeOnly "me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}"
+	runtimeOnly "dev.architectury:architectury-neoforge:${architectury_version}"
+}
+
+processResources {
+	def props = [version: version, minecraft_version: minecraft_version, neoforge_version: neoforge_version,
+	             hexcasting_version: hexcasting_version, kotlinforforge_version: kotlinforforge_version]
+	inputs.properties props
+	filesMatching('META-INF/neoforge.mods.toml') {
+		expand props
+	}
+}
+
+publishing {
+	publications {
+		register('mavenJava', MavenPublication) {
+			artifactId base.archivesName.get()
+			from components.java
+		}
+	}
+	repositories {
+		maven { url = "file://${project.projectDir}/repo" }
+	}
+}
+
+// Upstream declares MIT in its mod metadata but has no LICENSE file, so there is none to ship.
+
+// Upstream's unit tests target the Fabric 1.20.1 APIs and aren't ported
+tasks.matching { it.name in ['compileTestKotlin', 'compileTestJava', 'test'] }.configureEach { enabled = false }

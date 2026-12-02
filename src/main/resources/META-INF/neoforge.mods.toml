@@ -1,0 +1,47 @@
+modLoader = "kotlinforforge"
+loaderVersion = "[5,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/withgallantry/HexIntent/issues"
+
+[[mods]]
+modId = "manifestation"
+version = "${version}"
+displayName = "HexIntent"
+authors = "withgallantry (original); unofficial NeoForge 1.21.1 port"
+description = '''
+HexIntent is a companion mod for Hex Casting focused on interactive menus and delegated casting. Stack up a menu definition, cast CREATE_LIST_MENU or CREATE_GRID_MENU, and an interactive HUD opens so each choice can dispatch stored patterns as a normal Hex.
+
+Unofficial NeoForge 1.21.1 port of the Fabric 1.20.1 mod. All credit to the original author.
+'''
+logoFile = "assets/manifestation/icon.png"
+
+[[mixins]]
+config = "manifestation.mixins.json"
+
+[[dependencies.manifestation]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.230,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.manifestation]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.manifestation]]
+modId = "hexcasting"
+type = "required"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.manifestation]]
+modId = "moreiotas"
+type = "required"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"

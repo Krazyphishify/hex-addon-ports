@@ -30,7 +30,19 @@ public abstract class ItemInHandRendererStaffRechargeMixin {
             || previous.getCount() != current.getCount()) {
             return false;
         }
-        return normalize(previous.getTag()).equals(normalize(current.getTag()));
+        // 1.21: compare every component, with the staff's battery keys stripped from custom data
+        return ItemStack.isSameItemSameComponents(stripBattery(previous), stripBattery(current));
+    }
+
+    private static ItemStack stripBattery(ItemStack stack) {
+        ItemStack copy = stack.copy();
+        CompoundTag tag = normalize(com.bluup.manifestation.compat.StackNbt.getTag(copy));
+        if (tag.isEmpty()) {
+            copy.remove(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        } else {
+            copy.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+        }
+        return copy;
     }
 
     private static CompoundTag normalize(CompoundTag tag) {

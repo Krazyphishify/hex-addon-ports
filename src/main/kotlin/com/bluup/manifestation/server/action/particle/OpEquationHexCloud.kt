@@ -72,7 +72,7 @@ object OpEquationHexCloud : Action {
 
         val follow = when (anchorOrOffsetIota) {
             is EntityIota -> {
-                val entity = anchorOrOffsetIota.entity
+                val entity = anchorOrOffsetIota.getEntity(env.world)
                 env.assertEntityInRange(entity)
                 // I might get rid of offset. Got this weird bug where the cloud render jumps. I suspect it's offset related but it's hard to properly debug. 
                 // so more defensive codign it is!
@@ -192,8 +192,8 @@ object OpEquationHexCloud : Action {
             follow.offset
         )
 
-        val image2 = image.withUsedOp().copy(stack = stack)
-        return OperationResult(image2, listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE)
+        val image2 = image.withUsedOp().copy(stack = at.petrak.hexcasting.api.utils.TreeList.from(stack))
+        return OperationResult(image2, listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE.get())
     }
 
     private data class FollowBinding(

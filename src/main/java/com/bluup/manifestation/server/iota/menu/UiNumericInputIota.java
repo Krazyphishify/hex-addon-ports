@@ -10,7 +10,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public final class UiNumericInputIota extends Iota {
+public final class UiNumericInputIota extends Iota implements com.bluup.manifestation.compat.NbtIota {
     private final Iota label;
     private final boolean hasCurrent;
     private final double current;
@@ -18,10 +18,7 @@ public final class UiNumericInputIota extends Iota {
     private final int size;
 
     public UiNumericInputIota(Iota label, Double current) {
-        super(
-            ManifestationUiIotaTypes.UI_NUMERIC_INPUT,
-            List.of(label, current != null, current != null ? current : 0.0)
-        );
+        super(() -> ManifestationUiIotaTypes.UI_NUMERIC_INPUT);
         this.label = label;
         this.hasCurrent = current != null;
         this.current = current != null ? current : 0.0;
@@ -42,7 +39,7 @@ public final class UiNumericInputIota extends Iota {
     }
 
     @Override
-    public boolean isTruthy() {
+    public boolean isTruthy(@org.jetbrains.annotations.Nullable at.petrak.hexcasting.api.casting.eval.CastingEnvironment env) {
         return true;
     }
 
@@ -59,7 +56,7 @@ public final class UiNumericInputIota extends Iota {
     @Override
     public @NotNull Tag serialize() {
         CompoundTag out = new CompoundTag();
-        NBTHelper.put(out, "label", IotaType.serialize(label));
+        NBTHelper.put(out, "label", com.bluup.manifestation.compat.IotaNbt.serialize(label));
         NBTHelper.putBoolean(out, "has_current", hasCurrent);
         if (hasCurrent) {
             NBTHelper.putDouble(out, "current", current);
@@ -80,5 +77,16 @@ public final class UiNumericInputIota extends Iota {
     @Override
     public int depth() {
         return depth;
+    }
+
+    // NeoForge port: Hex 0.12 moved display and hashing onto the iota
+    @Override
+    public net.minecraft.network.chat.Component display() {
+        return ManifestationUiIotaTypes.UI_NUMERIC_INPUT.display(serialize());
+    }
+
+    @Override
+    public int hashCode() {
+        return serialize().hashCode();
     }
 }

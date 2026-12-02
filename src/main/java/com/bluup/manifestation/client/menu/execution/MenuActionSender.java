@@ -4,8 +4,6 @@ import com.bluup.manifestation.Manifestation;
 import com.bluup.manifestation.common.ManifestationNetworking;
 import com.bluup.manifestation.common.menu.MenuEntry;
 import com.bluup.manifestation.common.menu.StoredIota;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.List;
@@ -83,7 +81,7 @@ public final class MenuActionSender {
             "MenuActionSender: dispatching entry '{}' ({} iotas)",
             entry.label().getString(), actions.size());
 
-        FriendlyByteBuf buf = PacketByteBufs.create();
+        FriendlyByteBuf buf = com.bluup.manifestation.compat.Net.create();
         buf.writeUUID(sessionToken);
         buf.writeVarInt(inputs.size());
         for (InputDatum input : inputs) {
@@ -100,7 +98,7 @@ public final class MenuActionSender {
         // StoredIota.write puts a single CompoundTag on the wire.
         buf.writeCollection(actions, (packetBuf, stored) -> stored.write(packetBuf));
 
-        ClientPlayNetworking.send(
+        com.bluup.manifestation.client.compat.ClientNet.send(
                 ManifestationNetworking.DISPATCH_ACTION_C2S,
                 buf
         );

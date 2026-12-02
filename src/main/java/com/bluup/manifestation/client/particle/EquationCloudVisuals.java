@@ -8,9 +8,6 @@ import com.bluup.manifestation.client.ManifestationClientLimits;
 import com.bluup.manifestation.server.ManifestationConfig;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -43,7 +40,7 @@ public final class EquationCloudVisuals {
     private static final float GLOW_SCALE = 1.9f;
 
     public static void register() {
-        ClientPlayNetworking.registerGlobalReceiver(
+        com.bluup.manifestation.client.compat.ClientNet.registerGlobalReceiver(
             ManifestationNetworking.EQUATION_CLOUD_S2C,
             (client, handler, buf, responseSender) -> {
                 String dimensionId = buf.readUtf();
@@ -95,8 +92,8 @@ public final class EquationCloudVisuals {
             }
         );
 
-        ClientTickEvents.END_CLIENT_TICK.register(EquationCloudVisuals::tick);
-        WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> render(Minecraft.getInstance(), context.matrixStack()));
+        com.bluup.manifestation.client.compat.ClientEvents.endClientTick(EquationCloudVisuals::tick);
+        com.bluup.manifestation.client.compat.ClientEvents.afterTranslucent(poseStack -> render(Minecraft.getInstance(), poseStack));
     }
 
     private static void tick(Minecraft mc) {
@@ -115,14 +112,14 @@ public final class EquationCloudVisuals {
 
         String currentDimension = mc.level.dimension().location().toString();
         long now = mc.level.getGameTime();
-        float animTime = now + mc.getFrameTime();
+        float animTime = now + mc.getTimer().getGameTimeDeltaPartialTick(false);
 
         Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
         Camera mainCamera = mc.gameRenderer.getMainCamera();
         Quaternionf cameraRotation = mainCamera.rotation();
 
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        VertexConsumer sparkBuffer = buffers.getBuffer(RenderType.lightning());
+        VertexConsumer sparkBuffer = com.bluup.manifestation.client.compat.LazyVertexConsumer.of(buffers, RenderType.lightning());
 
         poseStack.pushPose();
         poseStack.translate(-camera.x, -camera.y, -camera.z);
@@ -136,7 +133,7 @@ public final class EquationCloudVisuals {
                     continue;
                 }
 
-                Vec3 origin = state.currentOrigin(now, mc, mc.getFrameTime());
+                Vec3 origin = state.currentOrigin(now, mc, mc.getTimer().getGameTimeDeltaPartialTick(false));
                 double dist = origin.distanceTo(camera);
                 List<EquationParticleGenerator.GeneratedPoint> points = state.points;
                 if (state.timeDependent && state.config != null) {
@@ -368,31 +365,23 @@ public final class EquationCloudVisuals {
         float y3 = y - right.y + up.y;
         float z3 = z - right.z + up.z;
 
-        vc.vertex(mat, x0, y0, z0)
-            .color(r, g, b, alpha)
-            .endVertex();
-        vc.vertex(mat, x1, y1, z1)
-            .color(r, g, b, alpha)
-            .endVertex();
-        vc.vertex(mat, x2, y2, z2)
-            .color(r, g, b, alpha)
-            .endVertex();
-        vc.vertex(mat, x3, y3, z3)
-            .color(r, g, b, alpha)
-            .endVertex();
+        vc.addVertex(mat, x0, y0, z0)
+            .setColor(r, g, b, alpha);
+        vc.addVertex(mat, x1, y1, z1)
+            .setColor(r, g, b, alpha);
+        vc.addVertex(mat, x2, y2, z2)
+            .setColor(r, g, b, alpha);
+        vc.addVertex(mat, x3, y3, z3)
+            .setColor(r, g, b, alpha);
 
-        vc.vertex(mat, x3, y3, z3)
-            .color(r, g, b, alpha)
-            .endVertex();
-        vc.vertex(mat, x2, y2, z2)
-            .color(r, g, b, alpha)
-            .endVertex();
-        vc.vertex(mat, x1, y1, z1)
-            .color(r, g, b, alpha)
-            .endVertex();
-        vc.vertex(mat, x0, y0, z0)
-            .color(r, g, b, alpha)
-            .endVertex();
+        vc.addVertex(mat, x3, y3, z3)
+            .setColor(r, g, b, alpha);
+        vc.addVertex(mat, x2, y2, z2)
+            .setColor(r, g, b, alpha);
+        vc.addVertex(mat, x1, y1, z1)
+            .setColor(r, g, b, alpha);
+        vc.addVertex(mat, x0, y0, z0)
+            .setColor(r, g, b, alpha);
     }
 
     private static final class CloudState {

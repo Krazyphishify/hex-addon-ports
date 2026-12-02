@@ -40,7 +40,7 @@ public final class StoredIota {
      * time — the source iota can be mutated or garbage-collected after.
      */
     public static StoredIota of(Iota iota) {
-        return new StoredIota(IotaType.serialize(iota));
+        return new StoredIota(com.bluup.manifestation.compat.IotaNbt.serialize(iota));
     }
 
     /** The raw NBT — mostly useful for the networking layer. */
@@ -55,7 +55,7 @@ public final class StoredIota {
      * convention for irrecoverable iotas.
      */
     public Iota toIota(ServerLevel world) {
-        return IotaType.deserialize(tag.copy(), world);
+        return com.bluup.manifestation.compat.IotaNbt.deserialize(tag.copy(), world);
     }
 
     public void write(FriendlyByteBuf buf) {

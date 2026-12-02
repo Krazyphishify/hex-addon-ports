@@ -61,7 +61,7 @@ object OpUiSelectList : Action {
             throw MishapInvalidIota.ofType(optionsIota, 2, "list")
         }
 
-        if (!optionsIota.list.nonEmpty) {
+        if (!optionsIota.list.isNotEmpty()) {
             stack.add(optionsIota)
             stack.add(maxRowsIota)
             stack.add(label)
@@ -76,7 +76,7 @@ object OpUiSelectList : Action {
         val maxRowsClamped = maxRows.coerceIn(1, 12)
         stack.add(UiSelectListIota(label, optionsIota.list.toList(), maxRowsClamped, multiSelect))
 
-        val image2 = image.withUsedOp().copy(stack = stack)
-        return OperationResult(image2, listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE)
+        val image2 = image.withUsedOp().copy(stack = at.petrak.hexcasting.api.utils.TreeList.from(stack))
+        return OperationResult(image2, listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE.get())
     }
 }

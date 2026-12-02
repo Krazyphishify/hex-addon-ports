@@ -27,7 +27,7 @@ object OpExitIfInteracting : Action {
 
         val image2 = image.withUsedOp()
         val newContinuation = if (shouldExit) SpellContinuation.Done else continuation
-        return OperationResult(image2, listOf(), newContinuation, HexEvalSounds.MUTE)
+        return OperationResult(image2, listOf(), newContinuation, HexEvalSounds.MUTE.get())
     }
 
     private fun aimedBlockHit(player: ServerPlayer): BlockHitResult? {
@@ -48,7 +48,15 @@ object OpExitIfInteracting : Action {
             return false
         }
 
-        val result = state.use(level, player, hand, blockHit)
-        return result.consumesAction()
+        // 1.21 split BlockState.use into useItemOn/useWithoutItem
+        val stack = player.getItemInHand(hand)
+        val itemResult = state.useItemOn(stack, level, player, hand, blockHit)
+        if (itemResult.consumesAction()) {
+            return true
+        }
+        if (itemResult == net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION && hand == net.minecraft.world.InteractionHand.MAIN_HAND) {
+            return state.useWithoutItem(level, player, blockHit).consumesAction()
+        }
+        return false
     }
 }

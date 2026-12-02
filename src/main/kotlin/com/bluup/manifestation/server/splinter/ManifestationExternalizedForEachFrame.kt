@@ -6,7 +6,7 @@ import at.petrak.hexcasting.api.casting.eval.vm.ContinuationFrame
 import at.petrak.hexcasting.api.casting.eval.vm.CastingVM
 import at.petrak.hexcasting.api.casting.eval.vm.FrameEvaluate
 import at.petrak.hexcasting.api.casting.eval.vm.SpellContinuation
-import at.petrak.hexcasting.api.casting.SpellList
+import at.petrak.hexcasting.api.utils.TreeList
 import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.iota.IotaType
 import at.petrak.hexcasting.api.casting.iota.ListIota
@@ -25,7 +25,10 @@ data class ManifestationExternalizedForEachFrame(
     var cursor: Int,
     val totalCount: Int,
     val bodyCodeTags: MutableList<CompoundTag>,
-    var baseStackTags: MutableList<CompoundTag>?,
+    // NeoForge port: Hex 0.12's Thoth gives each iteration a context stack and restores a separate stashed stack
+    // at the end (1.20 used one "base stack" for both).
+    val contextStackTags: MutableList<CompoundTag>,
+    val stashedStackTags: MutableList<CompoundTag>,
     var accumulatorListId: UUID
 ) : ContinuationFrame {
     override fun evaluate(
@@ -50,24 +53,22 @@ data class ManifestationExternalizedForEachFrame(
         val bodyCode = deserializeTagListToIotasOrNull(bodyCodeTags, level, context.ownerPlayer)
             ?: throw IllegalStateException("manifestation_externalized_foreach_frame_body_decode_failed")
 
-        val firstStep = baseStackTags == null
-        val baseStack = if (firstStep) {
-            harness.image.stack.toList()
-        } else {
-            deserializeTagListToIotasOrNull(baseStackTags!!, level, context.ownerPlayer)
-                ?: throw IllegalStateException("manifestation_externalized_foreach_frame_base_stack_decode_failed")
-        }
+        val contextStack = deserializeTagListToIotasOrNull(contextStackTags, level, context.ownerPlayer)
+            ?: throw IllegalStateException("manifestation_externalized_foreach_frame_base_stack_decode_failed")
+        val stashedStack = deserializeTagListToIotasOrNull(stashedStackTags, level, context.ownerPlayer)
+            ?: throw IllegalStateException("manifestation_externalized_foreach_frame_base_stack_decode_failed")
+        val firstStep = harness.image.stack.isEmpty()
 
-        if (firstStep) {
-            baseStackTags = serializeIotasOrNull(baseStack, context.ownerPlayer)
-                ?: throw IllegalStateException("manifestation_externalized_foreach_frame_base_stack_serialize_failed")
-        } else {
+        // Like Hex 0.12's FrameForEach: the stack left by the previous iteration is added to the accumulator
+        // (it is empty on the first iteration)
+        if (!firstStep) {
             val completedBodyStackTags = serializeIotasOrNull(harness.image.stack.toList(), context.ownerPlayer)
                 ?: throw IllegalStateException("manifestation_externalized_foreach_frame_body_stack_serialize_failed")
             if (!store.appendLargeListItems(accumulatorListId, completedBodyStackTags, level.gameTime)) {
                 throw IllegalStateException("manifestation_externalized_foreach_frame_accumulator_append_failed")
             }
         }
+        val baseStack = contextStack
 
         return if (cursor < totalCount) {
             val datum = readLargeListItemAsIotaOrNull(
@@ -81,11 +82,12 @@ data class ManifestationExternalizedForEachFrame(
 
             val nextFrame = copy(
                 cursor = cursor + 1,
-                baseStackTags = copyCompoundTagListOrNull(baseStackTags)
+                contextStackTags = copyCompoundTagListOrNull(contextStackTags)!!,
+                stashedStackTags = copyCompoundTagListOrNull(stashedStackTags)!!
             )
             val newContinuation = continuation
                 .pushFrame(nextFrame)
-                .pushFrame(FrameEvaluate(SpellList.LList(bodyCode), true))
+                .pushFrame(FrameEvaluate(TreeList.from(bodyCode), true))
 
             val nextStack = baseStack.toMutableList()
             nextStack.add(datum)
@@ -104,12 +106,12 @@ data class ManifestationExternalizedForEachFrame(
             }
 
             CastResult(
-                ListIota(SpellList.LList(bodyCode)),
+                ListIota((bodyCode)),
                 newContinuation,
-                harness.image.withUsedOp().withResetEscape().copy(stack = nextStack),
+                harness.image.withUsedOp().withResetEscape().copy(stack = at.petrak.hexcasting.api.utils.TreeList.from(nextStack)),
                 emptyList(),
                 ResolvedPatternType.EVALUATED,
-                HexEvalSounds.THOTH
+                HexEvalSounds.THOTH.get()
             )
         } else {
             val accumulatorEntry = store.getLargeListEntry(accumulatorListId)
@@ -134,8 +136,8 @@ data class ManifestationExternalizedForEachFrame(
                 accessGameTime = level.gameTime
             ) ?: throw IllegalStateException("manifestation_externalized_foreach_frame_accumulator_load_failed")
 
-            val finalStack = baseStack.toMutableList()
-            finalStack.add(ListIota(SpellList.LList(accumulator)))
+            val finalStack = stashedStack.toMutableList()
+            finalStack.add(ListIota((accumulator)))
 
             store.deleteLargeList(inputListId)
             store.deleteLargeList(accumulatorListId)
@@ -151,17 +153,17 @@ data class ManifestationExternalizedForEachFrame(
             }
 
             CastResult(
-                ListIota(SpellList.LList(bodyCode)),
+                ListIota((bodyCode)),
                 continuation,
-                harness.image.withResetEscape().copy(stack = finalStack),
+                harness.image.withResetEscape().copy(stack = at.petrak.hexcasting.api.utils.TreeList.from(finalStack)),
                 emptyList(),
                 ResolvedPatternType.EVALUATED,
-                HexEvalSounds.THOTH
+                HexEvalSounds.THOTH.get()
             )
         }
     }
 
-    override fun breakDownwards(stack: List<Iota>): Pair<Boolean, List<Iota>> {
+    override fun breakDownwards(stack: TreeList<Iota>): Pair<Boolean, TreeList<Iota>> {
         val context = ManifestationSplinterFrameContext.requireCurrent()
         if (context.splinterId != sourceSplinterId || context.ownerId != owner) {
             throw IllegalStateException("manifestation_externalized_foreach_frame_context_mismatch")
@@ -169,22 +171,9 @@ data class ManifestationExternalizedForEachFrame(
 
         val level = context.level
         val store = context.state
-        val baseStack = when (val tags = baseStackTags) {
-            null -> {
-                if (context.debugTelemetry) {
-                    Manifestation.LOGGER.warn(
-                        "Manifestation externalized foreach break without base stack: splinter={}, cursor={}, total={}",
-                        sourceSplinterId,
-                        cursor,
-                        totalCount
-                    )
-                }
-                emptyList()
-            }
-
-            else -> deserializeTagListToIotasOrNull(tags, level, context.ownerPlayer)
-                ?: throw IllegalStateException("manifestation_externalized_foreach_frame_break_base_stack_decode_failed")
-        }
+        // Hex 0.12 breaks out of Thoth onto the stashed stack
+        val baseStack = deserializeTagListToIotasOrNull(stashedStackTags, level, context.ownerPlayer)
+            ?: throw IllegalStateException("manifestation_externalized_foreach_frame_break_base_stack_decode_failed")
 
         val accumulatorEntry = store.getLargeListEntry(accumulatorListId)
             ?: throw IllegalStateException("manifestation_externalized_foreach_frame_break_missing_accumulator_list")
@@ -199,7 +188,7 @@ data class ManifestationExternalizedForEachFrame(
         ) ?: throw IllegalStateException("manifestation_externalized_foreach_frame_break_accumulator_load_failed")
 
         val out = baseStack.toMutableList()
-        out.add(ListIota(SpellList.LList(accumulator + stack)))
+        out.add(ListIota((accumulator + stack)))
 
         store.deleteLargeList(inputListId)
         store.deleteLargeList(accumulatorListId)
@@ -217,10 +206,10 @@ data class ManifestationExternalizedForEachFrame(
             )
         }
 
-        return true to out
+        return true to TreeList.from(out)
     }
 
-    override fun serializeToNBT(): CompoundTag {
+    fun serializeToNBT(): CompoundTag {
         return CompoundTag().apply {
             putUUID(OWNER_KEY, owner)
             putUUID(SOURCE_SPLINTER_ID_KEY, sourceSplinterId)
@@ -228,7 +217,8 @@ data class ManifestationExternalizedForEachFrame(
             putInt(CURSOR_KEY, cursor)
             putInt(TOTAL_COUNT_KEY, totalCount)
             put(BODY_CODE_KEY, copyToListTag(bodyCodeTags))
-            baseStackTags?.let { put(BASE_STACK_KEY, copyToListTag(it)) }
+            put(CONTEXT_STACK_KEY, copyToListTag(contextStackTags))
+            put(STASHED_STACK_KEY, copyToListTag(stashedStackTags))
             putUUID(ACCUMULATOR_LIST_ID_KEY, accumulatorListId)
         }
     }
@@ -247,14 +237,29 @@ data class ManifestationExternalizedForEachFrame(
         const val CURSOR_KEY = "cursor"
         const val TOTAL_COUNT_KEY = "total_count"
         const val BODY_CODE_KEY = "body_code"
-        const val BASE_STACK_KEY = "base_stack"
+        const val CONTEXT_STACK_KEY = "context_stack"
+        const val STASHED_STACK_KEY = "stashed_stack"
         const val ACCUMULATOR_LIST_ID_KEY = "accumulator_list_id"
 
         val TYPE: ContinuationFrame.Type<ManifestationExternalizedForEachFrame> =
+            // NeoForge port: Hex 0.12 frame types are codec based; this keeps upstream's NBT layout under "data"
             object : ContinuationFrame.Type<ManifestationExternalizedForEachFrame> {
-                override fun deserializeFromNBT(tag: CompoundTag, world: ServerLevel): ManifestationExternalizedForEachFrame {
-                    return deserializeData(tag)
-                }
+                private val codec: com.mojang.serialization.MapCodec<ManifestationExternalizedForEachFrame> =
+                    CompoundTag.CODEC.fieldOf("data").flatXmap(
+                        { tag ->
+                            try {
+                                com.mojang.serialization.DataResult.success(deserializeData(tag))
+                            } catch (e: RuntimeException) {
+                                com.mojang.serialization.DataResult.error { "bad externalized foreach frame: ${e.message}" }
+                            }
+                        },
+                        { frame -> com.mojang.serialization.DataResult.success(frame.serializeToNBT()) }
+                    )
+                private val streamCodec: net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, ManifestationExternalizedForEachFrame> =
+                    net.minecraft.network.codec.ByteBufCodecs.TRUSTED_COMPOUND_TAG.map(::deserializeData) { it.serializeToNBT() }.cast()
+
+                override fun codec() = codec
+                override fun streamCodec() = streamCodec
             }
 
         internal fun deserializeData(tag: CompoundTag): ManifestationExternalizedForEachFrame {
@@ -284,11 +289,8 @@ data class ManifestationExternalizedForEachFrame(
                 throw invalidFrame("cursor_exceeds_total_count", tag)
             }
             val bodyCodeTags = requireCompoundTagList(tag, BODY_CODE_KEY)
-            val baseStackTags = if (tag.contains(BASE_STACK_KEY, Tag.TAG_LIST.toInt())) {
-                requireCompoundTagList(tag, BASE_STACK_KEY)
-            } else {
-                null
-            }
+            val contextStackTags = requireCompoundTagList(tag, CONTEXT_STACK_KEY)
+            val stashedStackTags = requireCompoundTagList(tag, STASHED_STACK_KEY)
             return ManifestationExternalizedForEachFrame(
                 owner = tag.getUUID(OWNER_KEY),
                 sourceSplinterId = tag.getUUID(SOURCE_SPLINTER_ID_KEY),
@@ -296,7 +298,8 @@ data class ManifestationExternalizedForEachFrame(
                 cursor = cursor,
                 totalCount = totalCount,
                 bodyCodeTags = bodyCodeTags,
-                baseStackTags = baseStackTags,
+                contextStackTags = contextStackTags,
+                stashedStackTags = stashedStackTags,
                 accumulatorListId = tag.getUUID(ACCUMULATOR_LIST_ID_KEY)
             )
         }
@@ -360,7 +363,7 @@ data class ManifestationExternalizedForEachFrame(
             val out = mutableListOf<Iota>()
             for (tag in tags) {
                 val iota = try {
-                    IotaType.deserialize(tag.copy(), level)
+                    com.bluup.manifestation.compat.IotaNbt.deserialize(tag.copy(), level)
                 } catch (_: Throwable) {
                     return null
                 } ?: return null
@@ -386,7 +389,7 @@ data class ManifestationExternalizedForEachFrame(
                     return null
                 }
                 val serialized = try {
-                    IotaType.serialize(iota)
+                    com.bluup.manifestation.compat.IotaNbt.serialize(iota)
                 } catch (_: Throwable) {
                     return null
                 }
@@ -411,7 +414,7 @@ data class ManifestationExternalizedForEachFrame(
             }
             val tag = store.getLargeListItemTag(listId, index, accessGameTime) ?: return null
             val iota = try {
-                IotaType.deserialize(tag.copy(), level)
+                com.bluup.manifestation.compat.IotaNbt.deserialize(tag.copy(), level)
             } catch (_: Throwable) {
                 return null
             } ?: return null
@@ -439,7 +442,7 @@ data class ManifestationExternalizedForEachFrame(
             for (index in start until (start + count)) {
                 val tag = store.getLargeListItemTag(listId, index, accessGameTime) ?: return null
                 val iota = try {
-                    IotaType.deserialize(tag.copy(), level)
+                    com.bluup.manifestation.compat.IotaNbt.deserialize(tag.copy(), level)
                 } catch (_: Throwable) {
                     return null
                 } ?: return null

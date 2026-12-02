@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class UiDropdownIota extends Iota {
+public final class UiDropdownIota extends Iota implements com.bluup.manifestation.compat.NbtIota {
     private final Iota label;
     private final List<Iota> options;
     private final int selectedIndex;
@@ -20,7 +20,7 @@ public final class UiDropdownIota extends Iota {
     private final int size;
 
     public UiDropdownIota(Iota label, List<Iota> options, int selectedIndex) {
-        super(ManifestationUiIotaTypes.UI_DROPDOWN, List.of(label, List.copyOf(options), selectedIndex));
+        super(() -> ManifestationUiIotaTypes.UI_DROPDOWN);
         this.label = label;
         this.options = List.copyOf(options);
         this.selectedIndex = this.options.isEmpty()
@@ -51,7 +51,7 @@ public final class UiDropdownIota extends Iota {
     }
 
     @Override
-    public boolean isTruthy() {
+    public boolean isTruthy(@org.jetbrains.annotations.Nullable at.petrak.hexcasting.api.casting.eval.CastingEnvironment env) {
         return true;
     }
 
@@ -68,10 +68,10 @@ public final class UiDropdownIota extends Iota {
     @Override
     public @NotNull Tag serialize() {
         CompoundTag out = new CompoundTag();
-        NBTHelper.put(out, "label", IotaType.serialize(label));
+        NBTHelper.put(out, "label", com.bluup.manifestation.compat.IotaNbt.serialize(label));
         ListTag optionTags = new ListTag();
         for (Iota option : options) {
-            optionTags.add(IotaType.serialize(option));
+            optionTags.add(com.bluup.manifestation.compat.IotaNbt.serialize(option));
         }
         NBTHelper.putList(out, "options", optionTags);
         NBTHelper.putInt(out, "selected", selectedIndex);
@@ -94,5 +94,16 @@ public final class UiDropdownIota extends Iota {
     @Override
     public int depth() {
         return depth;
+    }
+
+    // NeoForge port: Hex 0.12 moved display and hashing onto the iota
+    @Override
+    public net.minecraft.network.chat.Component display() {
+        return ManifestationUiIotaTypes.UI_DROPDOWN.display(serialize());
+    }
+
+    @Override
+    public int hashCode() {
+        return serialize().hashCode();
     }
 }

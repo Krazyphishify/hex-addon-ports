@@ -25,7 +25,7 @@ object OpUiDropdown : ConstMediaAction {
             throw MishapInvalidIota.ofType(optionsIota, 1, "list")
         }
 
-        if (!optionsIota.list.nonEmpty) {
+        if (!optionsIota.list.isNotEmpty()) {
             throw MishapInvalidIota.ofType(optionsIota, 1, "non_empty_list")
         }
 

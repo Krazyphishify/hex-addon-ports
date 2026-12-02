@@ -24,7 +24,7 @@ object OpUiButton : ConstMediaAction {
         if (actionsIota !is ListIota) {
             throw MishapInvalidIota.ofType(actionsIota, 1, "list")
         }
-        if (!actionsIota.list.nonEmpty) {
+        if (!actionsIota.list.isNotEmpty()) {
             throw MishapInvalidIota(actionsIota, 1, Component.literal("non-empty list"))
         }
 

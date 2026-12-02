@@ -3,17 +3,23 @@ package com.bluup.manifestation.client.hud;
 import at.petrak.hexcasting.api.misc.MediaConstants;
 import at.petrak.hexcasting.common.lib.HexItems;
 import com.bluup.manifestation.server.item.ItemManifestationStaff;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 public final class StaffBatteryHudOverlay {
-    private static final ItemStack DUST_ICON = new ItemStack(HexItems.AMETHYST_DUST);
+    // Hex 0.12 items are suppliers, so build the icon lazily
+    private static ItemStack dustIcon;
+
+    private static ItemStack dustIcon() {
+        if (dustIcon == null) dustIcon = new ItemStack(HexItems.AMETHYST_DUST.get());
+        return dustIcon;
+    }
 
     public static void register() {
-        HudRenderCallback.EVENT.register(StaffBatteryHudOverlay::render);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderGuiEvent.Post e) ->
+            render(e.getGuiGraphics(), e.getPartialTick().getGameTimeDeltaPartialTick(false)));
     }
 
     private static void render(GuiGraphics graphics, float tickDelta) {
@@ -40,7 +46,7 @@ public final class StaffBatteryHudOverlay {
         int y = height - 35;
         int textX = iconX + 18;
 
-        graphics.renderItem(DUST_ICON, iconX, y);
+        graphics.renderItem(dustIcon(), iconX, y);
         graphics.drawString(minecraft.font, text, textX, y + 4, 0xA6F3A6, true);
     }
 

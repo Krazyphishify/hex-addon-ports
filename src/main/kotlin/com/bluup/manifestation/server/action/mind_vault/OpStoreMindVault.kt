@@ -29,7 +29,7 @@ object OpStoreMindVault : ConstMediaAction {
         val targetIota = args[0]
         val villagerIota = args[1]
 
-        val villager = (villagerIota as? EntityIota)?.entity as? Villager
+        val villager = (villagerIota as? EntityIota)?.getEntity(env.world) as? Villager
             ?: throw MishapInvalidIota.ofType(villagerIota, 0, "villager entity")
         env.assertEntityInRange(villager)
 

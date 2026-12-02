@@ -20,11 +20,11 @@ import java.util.UUID;
  * Staff variant with expanded ambit and reduced media consumption.
  */
 public class ItemEmpoweredStaff extends ItemManifestationStaff {
+    // Same id as the base staff's ambit bonus (upstream reused the UUID), so this replaces it rather than stacking
     private static final AttributeModifier AMBIT_BONUS = new AttributeModifier(
-        UUID.fromString("1b5b45f1-3010-4f7e-bd7f-c45faa26d9a7"),
-        "Manifestation Empowered Staff Ambit",
+        com.bluup.manifestation.Manifestation.id("staff_ambit"),
         4.0,
-        AttributeModifier.Operation.ADDITION
+        AttributeModifier.Operation.ADD_VALUE
     );
 
     public ItemEmpoweredStaff(Properties properties) {
@@ -32,17 +32,14 @@ public class ItemEmpoweredStaff extends ItemManifestationStaff {
     }
 
     @Override
-    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
-        var out = HashMultimap.create(super.getDefaultAttributeModifiers(slot));
-        if (slot == EquipmentSlot.MAINHAND || slot == EquipmentSlot.OFFHAND) {
-            out.put(HexAttributes.AMBIT_RADIUS, AMBIT_BONUS);
-        }
-        return out;
+    public net.minecraft.world.item.component.ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
+        return super.getDefaultAttributeModifiers(stack)
+            .withModifierAdded(HexAttributes.AMBIT_RADIUS, AMBIT_BONUS, net.minecraft.world.entity.EquipmentSlotGroup.HAND);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.translatable("tooltip.manifestation.staff.empowered_ambit").withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 }

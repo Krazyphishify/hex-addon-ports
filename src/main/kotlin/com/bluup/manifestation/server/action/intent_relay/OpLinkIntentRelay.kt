@@ -152,8 +152,8 @@ object OpLinkIntentRelay : Action {
 
         relay.setTarget(level, targetPos, caster.uuid, redstoneStrength)
 
-        val image2 = image.withUsedOp().copy(stack = stack)
-        return OperationResult(image2, listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE)
+        val image2 = image.withUsedOp().copy(stack = at.petrak.hexcasting.api.utils.TreeList.from(stack))
+        return OperationResult(image2, listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE.get())
     }
 
     private fun relayStateFor(outward: Direction, caster: ServerPlayer) =

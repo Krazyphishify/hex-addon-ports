@@ -59,11 +59,6 @@ import com.bluup.manifestation.server.iota.ManifestationUiIotaTypes
 import com.bluup.manifestation.server.recipe.ManifestationRecipes
 import com.bluup.manifestation.server.splinter.ManifestationContinuationFrames
 import com.bluup.manifestation.server.splinter.SplinterRuntime
-import net.fabricmc.api.ModInitializer
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.Registry
@@ -78,7 +73,12 @@ import java.util.UUID
  * Server entrypoint for Manifestation.
  * Registers menu actions, UI iota types, and the menu dispatch packet handler.
  */
-object ManifestationServer : ModInitializer {
+import com.bluup.manifestation.compat.Net
+import com.bluup.manifestation.compat.IotaNbt
+import net.neoforged.neoforge.common.NeoForge
+import net.neoforged.neoforge.event.entity.player.PlayerEvent
+
+object ManifestationServer {
 
     private const val MAX_INPUTS = 80
     private const val MAX_ACTION_IOTAS = 1024
@@ -87,19 +87,16 @@ object ManifestationServer : ModInitializer {
 
     const val MAX_EQUATION_EVAL_BUDGET_SERVER: Int = 36_000
 
-    override fun onInitialize() {
+    // NeoForge port: called from the @Mod constructor. Registry entries are registered from RegisterEvent
+    // instead (see ManifestationNeoForge).
+    fun onInitialize() {
         Manifestation.LOGGER.info("Manifestation server initializing.")
         InteropFlags.logDetectedInterop()
 
         ManifestationConfig.load()
-        ManifestationItems.register()
-        ManifestationBlocks.register()
-        ManifestationRecipes.register()
         ManifestationMenus.register()
 
-        registerIotaTypes()
-        ManifestationContinuationFrames.register()
-        registerActions()
+        declareChannels()
         registerC2SReceivers()
         registerLifecycleCleanup()
         SplinterRuntime.register()
@@ -110,24 +107,40 @@ object ManifestationServer : ModInitializer {
     }
 
 
+    private fun declareChannels() {
+        Net.declareS2C(ManifestationNetworking.SHOW_MENU_S2C)
+        Net.declareS2C(ManifestationNetworking.MENU_INVALIDATE_S2C)
+        Net.declareC2S(ManifestationNetworking.DISPATCH_ACTION_C2S)
+        Net.declareS2C(ManifestationNetworking.INTENT_SHIFTER_RUNES_S2C)
+        Net.declareS2C(ManifestationNetworking.SPLINTER_SNAPSHOT_S2C)
+        Net.declareS2C(ManifestationNetworking.HEX_TRAIL_S2C)
+        Net.declareS2C(ManifestationNetworking.EQUATION_CLOUD_S2C)
+        Net.declareS2C(ManifestationNetworking.SPELL_CIRCLE_S2C)
+        Net.declareS2C(ManifestationNetworking.OPEN_EQUATION_SYNTH_S2C)
+        Net.declareC2S(ManifestationNetworking.WRITE_EQUATION_PARTICLE_C2S)
+    }
+
     private fun registerLifecycleCleanup() {
-        ServerPlayConnectionEvents.JOIN.register(ServerPlayConnectionEvents.Join { handler, _, _ ->
-            val playerId = handler.player.uuid
+        NeoForge.EVENT_BUS.addListener { event: PlayerEvent.PlayerLoggedInEvent ->
+            val playerId = event.entity.uuid
             MenuSessionRegistry.clearForPlayer(playerId)
             MenuDispatchAbuseGuard.clearForPlayer(playerId)
             MenuOpenLoopGuard.clearForPlayer(playerId)
             StaffCastSoundController.clearForPlayer(playerId)
-        })
+        }
 
-        ServerPlayConnectionEvents.DISCONNECT.register(ServerPlayConnectionEvents.Disconnect { handler, _ ->
-            val playerId = handler.player.uuid
+        NeoForge.EVENT_BUS.addListener { event: PlayerEvent.PlayerLoggedOutEvent ->
+            val playerId = event.entity.uuid
             MenuSessionRegistry.clearForPlayer(playerId)
             MenuDispatchAbuseGuard.clearForPlayer(playerId)
             MenuOpenLoopGuard.clearForPlayer(playerId)
             StaffCastSoundController.clearForPlayer(playerId)
-        })
+        }
 
-        ServerPlayerEvents.AFTER_RESPAWN.register(ServerPlayerEvents.AfterRespawn { oldPlayer, newPlayer, _ ->
+        // NeoForge keeps the same player object on respawn, so old and new share a UUID
+        NeoForge.EVENT_BUS.addListener { event: PlayerEvent.PlayerRespawnEvent ->
+            val oldPlayer = event.entity
+            val newPlayer = event.entity
             MenuSessionRegistry.clearForPlayer(oldPlayer.uuid)
             MenuDispatchAbuseGuard.clearForPlayer(oldPlayer.uuid)
             MenuOpenLoopGuard.clearForPlayer(oldPlayer.uuid)
@@ -137,14 +150,14 @@ object ManifestationServer : ModInitializer {
             MenuOpenLoopGuard.clearForPlayer(newPlayer.uuid)
             StaffCastSoundController.clearForPlayer(oldPlayer.uuid)
             StaffCastSoundController.clearForPlayer(newPlayer.uuid)
-        })
+        }
     }
 
     private fun registerIotaTypes() {
         ManifestationUiIotaTypes.register()
     }
 
-    private fun registerActions() {
+    fun registerActions() {
         registerAction("create_list_menu", "awwaqwedwwd", HexDir.NORTH_EAST, OpCreateListMenu)
         registerAction("create_grid_menu", "awwaeawwaqwddad", HexDir.NORTH_EAST, OpCreateGridMenu)
         registerAction("create_radial_menu", "awwaeawwaqwddade", HexDir.NORTH_EAST, OpCreateRadialMenu)
@@ -185,7 +198,7 @@ object ManifestationServer : ModInitializer {
 
     private fun registerAction(idPath: String, signature: String, startDir: HexDir, action: Action) {
         val pattern = try {
-            HexPattern.fromAngles(signature, startDir)
+            HexPattern.fromAngleString(signature, startDir)
         } catch (e: IllegalStateException) {
             Manifestation.LOGGER.error(
                 "Skipping action registration for {} because pattern '{}' from {} is invalid.",
@@ -208,7 +221,7 @@ object ManifestationServer : ModInitializer {
      * Wire up the menu-dispatch packet receiver.
      */
     private fun registerC2SReceivers() {
-        ServerPlayNetworking.registerGlobalReceiver(
+        com.bluup.manifestation.compat.Net.registerGlobalReceiver(
             ManifestationNetworking.DISPATCH_ACTION_C2S
         ) { server, player, _, buf, _ ->
             val sessionToken = buf.readUUID()
@@ -312,7 +325,7 @@ object ManifestationServer : ModInitializer {
                 val iotas: List<Iota> = tags.mapNotNull { tag ->
                     tag ?: return@mapNotNull null
                     try {
-                        IotaType.deserialize(tag, world)
+                        com.bluup.manifestation.compat.IotaNbt.deserialize(tag, world)
                     } catch (t: Throwable) {
                         Manifestation.LOGGER.warn(
                             "Manifestation dispatch: skipping iota that failed to deserialize",
@@ -321,7 +334,7 @@ object ManifestationServer : ModInitializer {
                         null
                     }
                 }
-                val preservedImage = CastingImage.loadFromNbt(dispatch.image.copy(), world)
+                val preservedImage = com.bluup.manifestation.compat.IotaNbt.deserializeImage(dispatch.image.copy())
                 MenuActionDispatcher.dispatch(
                     player,
                     dispatch.hand,
@@ -334,7 +347,7 @@ object ManifestationServer : ModInitializer {
             }
         }
 
-        ServerPlayNetworking.registerGlobalReceiver(
+        com.bluup.manifestation.compat.Net.registerGlobalReceiver(
             ManifestationNetworking.WRITE_EQUATION_PARTICLE_C2S
         ) { server, player, _, buf, _ ->
             val pos = buf.readBlockPos()
@@ -409,9 +422,9 @@ object ManifestationServer : ModInitializer {
 
     @JvmStatic
     fun openEquationSynth(player: ServerPlayer, pos: BlockPos) {
-        val buf = PacketByteBufs.create()
+        val buf = com.bluup.manifestation.compat.Net.create()
         buf.writeBlockPos(pos)
-        ServerPlayNetworking.send(player, ManifestationNetworking.OPEN_EQUATION_SYNTH_S2C, buf)
+        com.bluup.manifestation.compat.Net.send(player, ManifestationNetworking.OPEN_EQUATION_SYNTH_S2C, buf)
     }
 
     private fun equationError(raw: String?): String {
@@ -441,16 +454,16 @@ object ManifestationServer : ModInitializer {
         circleContext: MenuSessionRegistry.CircleContext?,
         sessionImage: CastingImage
     ) {
-        val buf = PacketByteBufs.create()
+        val buf = com.bluup.manifestation.compat.Net.create()
 
         val payloadWithSession = MenuSessionRegistry.attachSession(
             player,
             payload,
             circleContext,
-            sessionImage.serializeToNbt()
+            com.bluup.manifestation.compat.IotaNbt.serializeImage(sessionImage)
         )
         payloadWithSession.write(buf)
-        ServerPlayNetworking.send(player, ManifestationNetworking.SHOW_MENU_S2C, buf)
+        com.bluup.manifestation.compat.Net.send(player, ManifestationNetworking.SHOW_MENU_S2C, buf)
     }
 
     @JvmStatic
@@ -460,11 +473,11 @@ object ManifestationServer : ModInitializer {
                 continue
             }
 
-            val buf = PacketByteBufs.create()
+            val buf = com.bluup.manifestation.compat.Net.create()
             buf.writeBlockPos(pos)
             buf.writeEnum(outward)
             buf.writeVarInt(durationTicks)
-            ServerPlayNetworking.send(player, ManifestationNetworking.INTENT_SHIFTER_RUNES_S2C, buf)
+            com.bluup.manifestation.compat.Net.send(player, ManifestationNetworking.INTENT_SHIFTER_RUNES_S2C, buf)
         }
     }
 
@@ -484,7 +497,7 @@ object ManifestationServer : ModInitializer {
         val radius = 128.0
         for (other in level.server.playerList.players) {
             if (other.serverLevel() == level && other.position().distanceTo(position) <= radius) {
-                val buf = PacketByteBufs.create()
+                val buf = com.bluup.manifestation.compat.Net.create()
                 buf.writeUtf(level.dimension().location().toString())
                 buf.writeUUID(source.uuid)
                 buf.writeLong(trailId)
@@ -499,7 +512,7 @@ object ManifestationServer : ModInitializer {
                 buf.writeFloat(colorEnd.z.toFloat())
                 buf.writeVarInt(transitionTicks.coerceAtLeast(1))
                 buf.writeVarInt(particleType.coerceIn(0, 14))
-                ServerPlayNetworking.send(other, ManifestationNetworking.HEX_TRAIL_S2C, buf)
+                com.bluup.manifestation.compat.Net.send(other, ManifestationNetworking.HEX_TRAIL_S2C, buf)
             }
         }
     }
@@ -521,7 +534,7 @@ object ManifestationServer : ModInitializer {
                 continue
             }
 
-            val buf = PacketByteBufs.create()
+            val buf = com.bluup.manifestation.compat.Net.create()
             buf.writeUtf(level.dimension().location().toString())
             buf.writeUUID(player.uuid)
             buf.writeLong(cloudId)
@@ -566,7 +579,7 @@ object ManifestationServer : ModInitializer {
             buf.writeDouble(equation.animationSpeed)
             buf.writeVarInt(equation.durationTicks)
 
-            ServerPlayNetworking.send(other, ManifestationNetworking.EQUATION_CLOUD_S2C, buf)
+            com.bluup.manifestation.compat.Net.send(other, ManifestationNetworking.EQUATION_CLOUD_S2C, buf)
             recipients++
         }
 
@@ -624,7 +637,7 @@ object ManifestationServer : ModInitializer {
                 continue
             }
 
-            val buf = PacketByteBufs.create()
+            val buf = com.bluup.manifestation.compat.Net.create()
             buf.writeUtf(level.dimension().location().toString())
             buf.writeLong(circleId)
             buf.writeDouble(origin.x)
@@ -638,12 +651,12 @@ object ManifestationServer : ModInitializer {
             buf.writeDouble(openingAngle.z)
             buf.writeVarInt(lifetime)
             buf.writeVarInt(clampedTier)
-            buf.writeNbt(colorizer.serializeToNBT())
+            buf.writeNbt(com.bluup.manifestation.compat.IotaNbt.serializePigment(colorizer))
             buf.writeVarInt(limitedPatterns.size)
             for (pattern in limitedPatterns) {
-                buf.writeNbt(pattern.serializeToNBT())
+                buf.writeNbt(com.bluup.manifestation.compat.IotaNbt.serializePattern(pattern))
             }
-            ServerPlayNetworking.send(other, ManifestationNetworking.SPELL_CIRCLE_S2C, buf)
+            com.bluup.manifestation.compat.Net.send(other, ManifestationNetworking.SPELL_CIRCLE_S2C, buf)
         }
     }
 }

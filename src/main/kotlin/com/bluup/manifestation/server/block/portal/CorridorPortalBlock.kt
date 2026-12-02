@@ -21,6 +21,9 @@ import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
 
 class CorridorPortalBlock(properties: Properties) : BaseEntityBlock(properties) {
+    // Required by 1.21 for this block base class
+    override fun codec(): com.mojang.serialization.MapCodec<out BaseEntityBlock> = simpleCodec(::CorridorPortalBlock)
+
 
     init {
         registerDefaultState(

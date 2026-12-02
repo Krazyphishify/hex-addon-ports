@@ -48,7 +48,7 @@ public abstract class OpBrainsweepMixin {
             return;
         }
 
-        if (args.get(0) instanceof EntityIota entityIota && entityIota.getEntity() instanceof Villager villager) {
+        if (args.get(0) instanceof EntityIota entityIota && entityIota.getEntity(world) instanceof Villager villager) {
             BlockPos vaultPos = BlockPos.containing(vaultIota.getVec3());
             if (world.getBlockState(vaultPos).getBlock() != ManifestationBlocks.MIND_VAULT_BLOCK) {
                 return;

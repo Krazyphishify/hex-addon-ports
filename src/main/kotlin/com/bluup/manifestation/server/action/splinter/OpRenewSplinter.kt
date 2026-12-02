@@ -84,13 +84,13 @@ object OpRenewSplinter : Action {
             throw MishapNotEnoughMedia(mediaCost)
         }
 
-        val image2 = image.withUsedOp().copy(stack = stack)
+        val image2 = image.withUsedOp().copy(stack = at.petrak.hexcasting.api.utils.TreeList.from(stack))
         val sideEffects = if (mediaCost > 0L) {
             listOf(OperatorSideEffect.ConsumeMedia(mediaCost))
         } else {
             listOf()
         }
 
-        return OperationResult(image2, sideEffects, continuation, HexEvalSounds.NORMAL_EXECUTE)
+        return OperationResult(image2, sideEffects, continuation, HexEvalSounds.NORMAL_EXECUTE.get())
     }
 }

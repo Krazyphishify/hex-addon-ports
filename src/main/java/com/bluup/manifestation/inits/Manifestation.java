@@ -13,7 +13,7 @@ public final class Manifestation {
     public static final Logger LOGGER = LoggerFactory.getLogger("Manifestation");
 
     public static ResourceLocation id(String path) {
-        return new ResourceLocation(MOD_ID, path);
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 
     private Manifestation() {

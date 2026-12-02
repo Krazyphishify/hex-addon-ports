@@ -61,7 +61,7 @@ object OpSetCharmCastSound : Action {
                     throw MishapNotEnoughMedia(SILENCE_CHARM_MEDIA_COST)
                 }
                 CharmCastSoundOverrides.setMuted(target, true)
-                listOf(OperatorSideEffect.ConsumeMedia(SILENCE_CHARM_MEDIA_COST)) to HexEvalSounds.MUTE
+                listOf(OperatorSideEffect.ConsumeMedia(SILENCE_CHARM_MEDIA_COST)) to HexEvalSounds.MUTE.get()
             }
             else -> {
                 val soundId = extractStringLikeValue(arg)
@@ -77,18 +77,18 @@ object OpSetCharmCastSound : Action {
                     throw MishapNotEnoughMedia(SILENCE_CHARM_MEDIA_COST)
                 }
                 CharmCastSoundOverrides.setSoundId(target, loc.toString())
-                listOf(OperatorSideEffect.ConsumeMedia(SILENCE_CHARM_MEDIA_COST)) to HexEvalSounds.NORMAL_EXECUTE
+                listOf(OperatorSideEffect.ConsumeMedia(SILENCE_CHARM_MEDIA_COST)) to HexEvalSounds.NORMAL_EXECUTE.get()
             }
         }
         val (sideEffects, evalSound) = soundResult
 
-        val image2 = image.withUsedOp().copy(stack = stack)
+        val image2 = image.withUsedOp().copy(stack = at.petrak.hexcasting.api.utils.TreeList.from(stack))
         return OperationResult(image2, sideEffects, continuation, evalSound)
     }
 
     private fun resolveExplicitTarget(env: CastingEnvironment, stack: MutableList<Iota>) =
         (stack.lastOrNull() as? EntityIota)?.let { entityIota ->
-            val entity = entityIota.entity
+            val entity = entityIota.getEntity(env.world)
             env.assertEntityInRange(entity)
             val itemEntity = entity as? ItemEntity
                 ?: throw MishapInvalidIota.ofType(entityIota, 1, "item entity")

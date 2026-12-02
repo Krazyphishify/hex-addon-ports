@@ -5,9 +5,6 @@ import com.bluup.manifestation.common.ManifestationNetworking;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.bluup.manifestation.server.block.IntentRelayBlock;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -38,7 +35,7 @@ public final class IntentShifterRuneEffects {
     private static boolean renderFailureLogged;
 
     public static void register() {
-        ClientPlayNetworking.registerGlobalReceiver(
+        com.bluup.manifestation.client.compat.ClientNet.registerGlobalReceiver(
             ManifestationNetworking.INTENT_SHIFTER_RUNES_S2C,
             (client, handler, buf, responseSender) -> {
                 BlockPos pos = buf.readBlockPos();
@@ -48,8 +45,8 @@ public final class IntentShifterRuneEffects {
             }
         );
 
-        ClientTickEvents.END_CLIENT_TICK.register(IntentShifterRuneEffects::tick);
-        WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> renderRunes(Minecraft.getInstance(), context.matrixStack()));
+        com.bluup.manifestation.client.compat.ClientEvents.endClientTick(IntentShifterRuneEffects::tick);
+        com.bluup.manifestation.client.compat.ClientEvents.afterTranslucent(poseStack -> renderRunes(Minecraft.getInstance(), poseStack));
     }
 
     private static void tick(Minecraft mc) {
@@ -90,7 +87,7 @@ public final class IntentShifterRuneEffects {
         }
 
         Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
-        MultiBufferSource.BufferSource buffers = MultiBufferSource.immediate(new BufferBuilder(4096));
+        MultiBufferSource.BufferSource buffers = MultiBufferSource.immediate(new com.mojang.blaze3d.vertex.ByteBufferBuilder(4096));
         try {
             for (ActiveRunes runes : ACTIVE.values()) {
                 Vec3 outward = new Vec3(runes.outward.getStepX(), runes.outward.getStepY(), runes.outward.getStepZ());

@@ -185,7 +185,7 @@ class SplinterCasterBlock(properties: Properties) : BlockCircleComponent(propert
         }
 
         val holder = IXplatAbstractions.INSTANCE.findDataHolder(focus) ?: return listOf()
-        val datum = holder.readIota(level) ?: return listOf()
+        val datum = holder.readIota() ?: return listOf()
         if (datum is ListIota) {
             return datum.list.toList()
         }
@@ -212,7 +212,23 @@ class SplinterCasterBlock(properties: Properties) : BlockCircleComponent(propert
         }
     }
 
-    override fun use(
+    // NeoForge 1.21 port: Block.use was split into useItemOn/useWithoutItem. useItemOn runs for each hand
+    // (empty or not) under the same conditions the old use() did, so the old logic is kept below.
+    override fun useItemOn(
+        stack: net.minecraft.world.item.ItemStack,
+        state: BlockState,
+        level: Level,
+        pos: BlockPos,
+        player: Player,
+        hand: InteractionHand,
+        hit: BlockHitResult
+    ): net.minecraft.world.ItemInteractionResult = when (useLegacy(state, level, pos, player, hand, hit)) {
+        InteractionResult.PASS -> net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+        InteractionResult.FAIL -> net.minecraft.world.ItemInteractionResult.FAIL
+        else -> net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide)
+    }
+
+    private fun useLegacy(
         state: BlockState,
         level: Level,
         pos: BlockPos,

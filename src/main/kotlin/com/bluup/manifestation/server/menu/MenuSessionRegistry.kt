@@ -4,8 +4,6 @@ import at.petrak.hexcasting.api.casting.circles.BlockEntityAbstractImpetus
 import com.bluup.manifestation.Manifestation
 import com.bluup.manifestation.common.ManifestationNetworking
 import com.bluup.manifestation.common.menu.MenuPayload
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
@@ -150,10 +148,10 @@ object MenuSessionRegistry {
     }
 
     private fun sendMenuInvalidated(player: ServerPlayer, token: UUID, message: Component) {
-        val buf = PacketByteBufs.create()
+        val buf = com.bluup.manifestation.compat.Net.create()
         buf.writeUUID(token)
-        buf.writeComponent(message)
-        ServerPlayNetworking.send(player, ManifestationNetworking.MENU_INVALIDATE_S2C, buf)
+        com.bluup.manifestation.compat.Net.writeComponent(buf, message)
+        com.bluup.manifestation.compat.Net.send(player, ManifestationNetworking.MENU_INVALIDATE_S2C, buf)
     }
 
     private fun pruneExpired(nowMs: Long) {

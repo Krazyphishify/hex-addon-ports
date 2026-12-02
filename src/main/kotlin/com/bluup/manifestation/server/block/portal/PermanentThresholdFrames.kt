@@ -288,7 +288,7 @@ object PermanentThresholdFrames {
         val serverLevel = level as? net.minecraft.server.level.ServerLevel ?: return
         val portal = level.getBlockEntity(frame.anchorPos()) as? CorridorPortalBlockEntity
         val pigment = portal?.getPortalTintColorizer()
-            ?: FrozenPigment(ItemStack(HexItems.DEFAULT_PIGMENT), Util.NIL_UUID)
+            ?: FrozenPigment(ItemStack(HexItems.DEFAULT_PIGMENT.get()), Util.NIL_UUID)
         ParticleSpray.burst(Vec3.atCenterOf(pos), 0.18, 4).sprayParticles(serverLevel, pigment)
     }
 }

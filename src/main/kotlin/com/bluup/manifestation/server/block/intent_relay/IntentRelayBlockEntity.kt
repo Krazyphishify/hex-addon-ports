@@ -32,6 +32,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import org.joml.Vector3f
 import java.util.UUID
+import net.minecraft.core.HolderLookup
 
 class IntentRelayBlockEntity(
     pos: BlockPos,
@@ -64,7 +65,7 @@ class IntentRelayBlockEntity(
 
     fun setDisplayedItem(stack: ItemStack) {
         val normalized = if (stack.isEmpty) ItemStack.EMPTY else stack.copyWithCount(1)
-        if (ItemStack.isSameItemSameTags(displayedItem, normalized)) {
+        if (ItemStack.isSameItemSameComponents(displayedItem, normalized)) {
             return
         }
 
@@ -131,7 +132,7 @@ class IntentRelayBlockEntity(
             return InteractionResult.CONSUME
         }
 
-        val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation(dimId))
+        val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(dimId))
         val targetLevel = player.server.getLevel(targetKey)
         if (targetLevel == null) {
             spawnBrokenLinkParticles(level, worldPosition)
@@ -212,8 +213,15 @@ class IntentRelayBlockEntity(
                 false
             )
 
+            // 1.21 split BlockState.use into useItemOn/useWithoutItem
             val result = IntentRelayRuntime.runForwarding {
-                targetState.use(targetLevel, player, hand, hit)
+                val itemResult = targetState.useItemOn(player.getItemInHand(hand), targetLevel, player, hand, hit)
+                when {
+                    itemResult.consumesAction() -> itemResult.result()
+                    itemResult == net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION &&
+                        hand == InteractionHand.MAIN_HAND -> targetState.useWithoutItem(targetLevel, player, hit)
+                    else -> InteractionResult.PASS
+                }
             } ?: InteractionResult.FAIL
 
             if (!result.consumesAction()) {
@@ -259,8 +267,8 @@ class IntentRelayBlockEntity(
         }
     }
 
-    override fun load(tag: CompoundTag) {
-        super.load(tag)
+    override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
+        super.loadAdditional(tag, registries)
 
         targetDimensionId = if (KotlinNbtCompat.contains(tag, TAG_TARGET_DIMENSION)) KotlinNbtCompat.getString(tag, TAG_TARGET_DIMENSION) else null
         targetPositions.clear()
@@ -277,7 +285,7 @@ class IntentRelayBlockEntity(
         redstoneStrength = KotlinNbtCompat.getInt(tag, TAG_REDSTONE_STRENGTH).coerceIn(0, 15)
         displayedItem = if (KotlinNbtCompat.contains(tag, TAG_DISPLAYED_ITEM)) {
             try {
-                val loaded = ItemStack.of(KotlinNbtCompat.getCompound(tag, TAG_DISPLAYED_ITEM))
+                val loaded = ItemStack.parseOptional(registries, KotlinNbtCompat.getCompound(tag, TAG_DISPLAYED_ITEM))
                 if (loaded.isEmpty) ItemStack.EMPTY else loaded.copyWithCount(1)
             } catch (t: Throwable) {
                 Manifestation.LOGGER.warn("Manifestation: failed to load relay display item at {}", worldPosition, t)
@@ -307,8 +315,8 @@ class IntentRelayBlockEntity(
         }
     }
 
-    override fun saveAdditional(tag: CompoundTag) {
-        super.saveAdditional(tag)
+    override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
+        super.saveAdditional(tag, registries)
 
         val dimId = targetDimensionId
         if (dimId != null) {
@@ -328,7 +336,7 @@ class IntentRelayBlockEntity(
         KotlinNbtCompat.putBoolean(tag, TAG_REDSTONE_MODE, redstoneMode)
         KotlinNbtCompat.putInt(tag, TAG_REDSTONE_STRENGTH, redstoneStrength)
         if (!displayedItem.isEmpty) {
-            KotlinNbtCompat.put(tag, TAG_DISPLAYED_ITEM, displayedItem.save(CompoundTag()))
+            KotlinNbtCompat.put(tag, TAG_DISPLAYED_ITEM, displayedItem.saveOptional(registries))
         }
         KotlinNbtCompat.putLong(tag, TAG_ACTIVE_FALLBACK_UNTIL, activeFallbackUntilGameTime)
         KotlinNbtCompat.putLong(tag, TAG_DEACTIVATE_AFTER_ANIMATION, deactivateAfterAnimationGameTime)
@@ -348,8 +356,8 @@ class IntentRelayBlockEntity(
         }
     }
 
-    override fun getUpdateTag(): CompoundTag {
-        return saveWithoutMetadata()
+    override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
+        return saveWithoutMetadata(registries)
     }
 
     override fun getUpdatePacket(): Packet<ClientGamePacketListener> {
@@ -509,7 +517,7 @@ class IntentRelayBlockEntity(
         val pos = trackedTargetPos ?: return false
         val stateKey = trackedActiveStateKey ?: return false
 
-        val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation(dimId))
+        val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(dimId))
         val targetLevel = level.server.getLevel(targetKey) ?: return false
         if (!targetLevel.isLoaded(pos)) {
             return false
@@ -555,7 +563,7 @@ class IntentRelayBlockEntity(
             return false
         }
 
-        val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation(dimId))
+        val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(dimId))
         val targetLevel = level.server.getLevel(targetKey)
         if (targetLevel == null) {
             spawnBrokenLinkParticles(level, worldPosition)

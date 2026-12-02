@@ -10,7 +10,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public final class UiSliderIota extends Iota {
+public final class UiSliderIota extends Iota implements com.bluup.manifestation.compat.NbtIota {
     private final Iota label;
     private final double min;
     private final double max;
@@ -20,10 +20,7 @@ public final class UiSliderIota extends Iota {
     private final int size;
 
     public UiSliderIota(Iota label, double min, double max, Double current) {
-        super(
-            ManifestationUiIotaTypes.UI_SLIDER,
-            List.of(label, min, max, current != null, current != null ? current : min)
-        );
+        super(() -> ManifestationUiIotaTypes.UI_SLIDER);
         this.label = label;
         this.min = min;
         this.max = max;
@@ -54,7 +51,7 @@ public final class UiSliderIota extends Iota {
     }
 
     @Override
-    public boolean isTruthy() {
+    public boolean isTruthy(@org.jetbrains.annotations.Nullable at.petrak.hexcasting.api.casting.eval.CastingEnvironment env) {
         return true;
     }
 
@@ -73,7 +70,7 @@ public final class UiSliderIota extends Iota {
     @Override
     public @NotNull Tag serialize() {
         CompoundTag out = new CompoundTag();
-        NBTHelper.put(out, "label", IotaType.serialize(label));
+        NBTHelper.put(out, "label", com.bluup.manifestation.compat.IotaNbt.serialize(label));
         NBTHelper.putDouble(out, "min", min);
         NBTHelper.putDouble(out, "max", max);
         NBTHelper.putBoolean(out, "has_current", hasCurrent);
@@ -96,5 +93,16 @@ public final class UiSliderIota extends Iota {
     @Override
     public int depth() {
         return depth;
+    }
+
+    // NeoForge port: Hex 0.12 moved display and hashing onto the iota
+    @Override
+    public net.minecraft.network.chat.Component display() {
+        return ManifestationUiIotaTypes.UI_SLIDER.display(serialize());
+    }
+
+    @Override
+    public int hashCode() {
+        return serialize().hashCode();
     }
 }

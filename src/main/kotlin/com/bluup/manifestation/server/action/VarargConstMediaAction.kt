@@ -48,7 +48,8 @@ interface VarargConstMediaAction : Action {
         val args = stack.takeLast(argc)
         repeat(argc) { stack.removeAt(stack.lastIndex) }
 
-        val userData = image.userData.copy()
+        // Hex 0.12 replaced the image's userData tag with typed components; this scratch tag is per-call
+        val userData = CompoundTag()
         val result = this.executeWithOpCount(args, argc, userData, env)
         stack.addAll(result.resultStack)
 
@@ -57,7 +58,7 @@ interface VarargConstMediaAction : Action {
         }
 
         val sideEffects = mutableListOf<OperatorSideEffect>(OperatorSideEffect.ConsumeMedia(this.mediaCost))
-        val image2 = image.copy(stack = stack, opsConsumed = image.opsConsumed + result.opCount, userData = userData)
-        return OperationResult(image2, sideEffects, continuation, HexEvalSounds.NORMAL_EXECUTE)
+        val image2 = image.copy(stack = at.petrak.hexcasting.api.utils.TreeList.from(stack), opsConsumed = image.opsConsumed + result.opCount)
+        return OperationResult(image2, sideEffects, continuation, HexEvalSounds.NORMAL_EXECUTE.get())
     }
 }

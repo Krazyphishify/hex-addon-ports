@@ -33,18 +33,17 @@ public class ItemManifestationStaff extends ItemStaff implements MediaHolderItem
     private static final String TAG_RECHARGE_ANCHOR_TICK = "ManifestationStaffRechargeAnchorTick";
     private static final String TAG_RECHARGE_ACTIVE = "ManifestationStaffRechargeActive";
 
+    // 1.21 attribute modifiers are identified by id instead of UUID + name
     protected static final AttributeModifier GRID_ZOOM_BONUS = new AttributeModifier(
-        UUID.fromString("fda8cbf8-b585-4be9-8ece-aa5ba95dc581"),
-        "Manifestation Staff Grid Zoom",
+        com.bluup.manifestation.Manifestation.id("staff_grid_zoom"),
         0.5,
-        AttributeModifier.Operation.MULTIPLY_BASE
+        AttributeModifier.Operation.ADD_MULTIPLIED_BASE
     );
 
     protected static final AttributeModifier AMBIT_BONUS = new AttributeModifier(
-        UUID.fromString("1b5b45f1-3010-4f7e-bd7f-c45faa26d9a7"),
-        "Manifestation Staff Ambit",
+        com.bluup.manifestation.Manifestation.id("staff_ambit"),
         4.0,
-        AttributeModifier.Operation.ADDITION
+        AttributeModifier.Operation.ADD_VALUE
     );
 
     public ItemManifestationStaff(Properties properties) {
@@ -64,26 +63,25 @@ public class ItemManifestationStaff extends ItemStaff implements MediaHolderItem
             return;
         }
 
-        if (stack.getTag() == null || !stack.getTag().contains(TAG_STORED_MEDIA, Tag.TAG_ANY_NUMERIC)) {
+        if (!com.bluup.manifestation.compat.StackNbt.contains(stack, TAG_STORED_MEDIA, Tag.TAG_ANY_NUMERIC)) {
             setMedia(stack, getMaxMedia(stack));
         }
 
         rechargeOneTick(stack, level.getGameTime());
     }
 
+    // NeoForge 1.21: per-stack attribute modifiers come from IItemExtension#getDefaultAttributeModifiers(ItemStack)
     @Override
-    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
-        var out = HashMultimap.create(super.getDefaultAttributeModifiers(slot));
-        if (slot == EquipmentSlot.MAINHAND || slot == EquipmentSlot.OFFHAND) {
-            out.put(HexAttributes.GRID_ZOOM, GRID_ZOOM_BONUS);
-            out.put(HexAttributes.AMBIT_RADIUS, AMBIT_BONUS);
-        }
-        return out;
+    public net.minecraft.world.item.component.ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
+        var base = super.getDefaultAttributeModifiers(stack);
+        return base
+            .withModifierAdded(HexAttributes.GRID_ZOOM, GRID_ZOOM_BONUS, net.minecraft.world.entity.EquipmentSlotGroup.HAND)
+            .withModifierAdded(HexAttributes.AMBIT_RADIUS, AMBIT_BONUS, net.minecraft.world.entity.EquipmentSlotGroup.HAND);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
         tooltip.add(Component.translatable("tooltip.manifestation.staff.grid_zoom").withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.translatable("tooltip.manifestation.staff.empowered_ambit").withStyle(ChatFormatting.LIGHT_PURPLE));
         tooltip.add(Component.translatable("tooltip.manifestation.staff.battery_size", formatDust(getMedia(stack)), formatDust(getMaxMedia(stack))).withStyle(ChatFormatting.GREEN));
@@ -93,7 +91,7 @@ public class ItemManifestationStaff extends ItemStaff implements MediaHolderItem
 
     @Override
     public long getMedia(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
+        CompoundTag tag = com.bluup.manifestation.compat.StackNbt.getTag(stack);
         if (tag == null || !tag.contains(TAG_STORED_MEDIA, Tag.TAG_ANY_NUMERIC)) {
             return getMaxMedia(stack);
         }
@@ -107,17 +105,13 @@ public class ItemManifestationStaff extends ItemStaff implements MediaHolderItem
 
     @Override
     public void setMedia(ItemStack stack, long media) {
-        CompoundTag tag = stack.getOrCreateTag();
         long max = getMaxMedia(stack);
         long clamped = Math.max(0L, Math.min(media, max));
 
-        tag.putLong(TAG_STORED_MEDIA, clamped);
-
-        if (clamped >= max) {
-            tag.putBoolean(TAG_RECHARGE_ACTIVE, false);
-        } else {
-            tag.putBoolean(TAG_RECHARGE_ACTIVE, true);
-        }
+        com.bluup.manifestation.compat.StackNbt.edit(stack, tag -> {
+            tag.putLong(TAG_STORED_MEDIA, clamped);
+            tag.putBoolean(TAG_RECHARGE_ACTIVE, clamped < max);
+        });
     }
 
     @Override
@@ -152,7 +146,31 @@ public class ItemManifestationStaff extends ItemStaff implements MediaHolderItem
         }
 
         long currentMedia = getMedia(stack);
-        CompoundTag tag = stack.getOrCreateTag();
+        // NeoForge port: work on a copy of the custom data and write it back only if it changed, so the held
+        // item isn't needlessly re-synced
+        CompoundTag tag = com.bluup.manifestation.compat.StackNbt.getTag(stack);
+        if (tag == null) {
+            tag = new CompoundTag();
+        }
+        CompoundTag original = tag.copy();
+        try {
+            rechargeOneTick(stack, gameTime, tag, maxMedia, currentMedia);
+        } finally {
+            CompoundTag latest = com.bluup.manifestation.compat.StackNbt.getTag(stack);
+            if (latest != null) {
+                // keep media written by setMedia during this tick
+                if (latest.contains(TAG_STORED_MEDIA)) {
+                    tag.putLong(TAG_STORED_MEDIA, latest.getLong(TAG_STORED_MEDIA));
+                }
+            }
+            if (!tag.equals(original) || (latest != null && !tag.equals(latest))) {
+                final CompoundTag out = tag;
+                stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(out));
+            }
+        }
+    }
+
+    private void rechargeOneTick(ItemStack stack, long gameTime, CompoundTag tag, long maxMedia, long currentMedia) {
         if (currentMedia >= maxMedia) {
             if (tag.getBoolean(TAG_RECHARGE_ACTIVE)) {
                 tag.putBoolean(TAG_RECHARGE_ACTIVE, false);

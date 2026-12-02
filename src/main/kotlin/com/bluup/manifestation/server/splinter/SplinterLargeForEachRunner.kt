@@ -61,11 +61,12 @@ object SplinterLargeForEachRunner {
         if (continuationTagType(frameTag) != ManifestationExternalizedForEachFrame.TYPE_ID) {
             return emptySet()
         }
-        if (!KotlinNbtCompat.contains(frameTag, "hexcasting:data", Tag.TAG_COMPOUND.toInt())) {
+        // NeoForge port: the externalized frame's own NBT is under "data" (see its Type)
+        if (!KotlinNbtCompat.contains(frameTag, "data", Tag.TAG_COMPOUND.toInt())) {
             return emptySet()
         }
 
-        val data = KotlinNbtCompat.getCompound(frameTag, "hexcasting:data")
+        val data = KotlinNbtCompat.getCompound(frameTag, "data")
         val ids = mutableSetOf<UUID>()
         if (KotlinNbtCompat.hasUUID(data, ManifestationExternalizedForEachFrame.INPUT_LIST_ID_KEY)) {
             ids.add(KotlinNbtCompat.getUUID(data, ManifestationExternalizedForEachFrame.INPUT_LIST_ID_KEY))
@@ -76,12 +77,8 @@ object SplinterLargeForEachRunner {
         return ids
     }
 
-    private fun getForeachDataTag(frameTag: CompoundTag): CompoundTag? {
-        if (!KotlinNbtCompat.contains(frameTag, "hexcasting:data", Tag.TAG_COMPOUND.toInt())) {
-            return null
-        }
-        return KotlinNbtCompat.getCompound(frameTag, "hexcasting:data")
-    }
+    // Hex 0.12 stores FrameForEach's fields directly in the frame tag
+    private fun getForeachDataTag(frameTag: CompoundTag): CompoundTag? = frameTag
 
     private fun collectExternalizedFieldId(frameData: CompoundTag, fieldName: String): UUID? {
         val key = "manifestation:${fieldName}_large_list_id"

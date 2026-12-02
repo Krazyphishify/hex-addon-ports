@@ -230,7 +230,7 @@ object MenuActionDispatcher {
         val combinedStack = mutableListOf<Iota>()
         combinedStack.addAll(capturedImage.stack)
         combinedStack.addAll(inputIotas)
-        return capturedImage.copy(stack = combinedStack)
+        return capturedImage.copy(stack = at.petrak.hexcasting.api.utils.TreeList.from(combinedStack))
     }
 
     private fun toInputIotas(rawInputs: List<InputDatum>, world: ServerLevel): List<Iota> {
@@ -257,7 +257,7 @@ object MenuActionDispatcher {
                         val selected = mutableListOf<Iota>()
                         for (tag in input.iotaTags) {
                             try {
-                                selected.add(IotaType.deserialize(tag.copy(), world))
+                                selected.add(com.bluup.manifestation.compat.IotaNbt.deserialize(tag.copy(), world))
                             } catch (t: Throwable) {
                                 Manifestation.LOGGER.warn(
                                     "MenuActionDispatcher: failed to deserialize selected list iota input, skipping item",

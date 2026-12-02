@@ -6,7 +6,7 @@ import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.xplat.IXplatAbstractions
 import com.bluup.manifestation.server.mishap.MishapRequiresCasterWill
 import com.bluup.manifestation.server.splinter.SplinterCastEnv
-import net.fabricmc.fabric.api.entity.FakePlayer
+import net.neoforged.neoforge.common.util.FakePlayer
 import net.minecraft.server.level.ServerPlayer
 
 /**

@@ -13,7 +13,7 @@ import com.bluup.manifestation.server.MenuSessionRegistry
 import com.bluup.manifestation.server.mishap.MishapMenuOpenLoop
 import com.bluup.manifestation.server.mishap.MishapRadialMenuButtonsOnly
 import com.bluup.manifestation.server.mishap.MishapRequiresCasterWill
-import net.fabricmc.fabric.api.entity.FakePlayer
+import net.neoforged.neoforge.common.util.FakePlayer
 import net.minecraft.server.level.ServerPlayer
 
 /**
@@ -45,7 +45,7 @@ object OpCreateRadialMenu : Action {
             MenuDispatchSourceResolver.fromEnvironment(env)
         )
         if (MenuOpenLoopGuard.shouldMishap(caster, payload)) throw MishapMenuOpenLoop()
-        val image2 = image.withUsedOp().copy(stack = stack)
+        val image2 = image.withUsedOp().copy(stack = at.petrak.hexcasting.api.utils.TreeList.from(stack))
         val circleContext = if (env is CircleCastEnv) {
             val imp = env.impetus
             if (imp != null) {
@@ -57,6 +57,6 @@ object OpCreateRadialMenu : Action {
             null
         }
         ManifestationServer.sendMenuTo(caster, payload, circleContext, image2)
-        return OperationResult(image2, listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE)
+        return OperationResult(image2, listOf(), continuation, HexEvalSounds.NORMAL_EXECUTE.get())
     }
 }

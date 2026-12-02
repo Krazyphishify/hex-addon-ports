@@ -13,10 +13,6 @@ import com.bluup.manifestation.server.ManifestationConfig;
 import com.bluup.manifestation.server.block.ManifestationBlocks;
 import com.bluup.manifestation.server.item.ManifestationItems;
 import com.bluup.manifestation.server.item.MemoryCrystalData;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
-import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
@@ -28,40 +24,24 @@ import net.minecraft.world.InteractionHand;
  * and singleplayer.
  *
  */
-public final class ManifestationClient implements ClientModInitializer {
+public final class ManifestationClient {
 
-    @Override
-    public void onInitializeClient() {
+    // NeoForge port: called from ManifestationNeoForgeClient (FMLClientSetupEvent, on the main thread)
+    public static void onInitializeClient() {
         Manifestation.LOGGER.info("Manifestation client initializing.");
         ManifestationConfig.INSTANCE.load();
 
-        BlockRenderLayerMap.INSTANCE.putBlock(
+        net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
             ManifestationBlocks.INTENT_RELAY_BLOCK,
             RenderType.cutout()
         );
-        BlockRenderLayerMap.INSTANCE.putBlock(
+        net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
             ManifestationBlocks.CORRIDOR_PORTAL_BLOCK,
             RenderType.translucent()
         );
-        BlockRenderLayerMap.INSTANCE.putBlock(
+        net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
             ManifestationBlocks.EQUATION_SYNTH_BLOCK,
             RenderType.cutout()
-        );
-        BlockEntityRenderers.register(
-            ManifestationBlocks.CORRIDOR_PORTAL_BLOCK_ENTITY,
-            CorridorPortalBlockEntityRenderer::new
-        );
-        BlockEntityRenderers.register(
-            ManifestationBlocks.INTENT_RELAY_BLOCK_ENTITY,
-            IntentRelayBlockEntityRenderer::new
-        );
-        BlockEntityRenderers.register(
-            ManifestationBlocks.MIND_VAULT_BLOCK_ENTITY,
-            MindVaultBlockEntityRenderer::new
-        );
-        BlockEntityRenderers.register(
-            ManifestationBlocks.EQUATION_SYNTH_BLOCK_ENTITY,
-            EquationSynthBlockEntityRenderer::new
         );
         HexReliquaryLensOverlay.register();
         IntentShifterLensOverlay.register();
@@ -73,7 +53,9 @@ public final class ManifestationClient implements ClientModInitializer {
         SpellCircleVisuals.register();
         StaffBatteryHudOverlay.register();
 
-        ItemTooltipCallback.EVENT.register((stack, context, lines) -> {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) -> {
+            var stack = event.getItemStack();
+            var lines = event.getToolTip();
             if (stack.isEmpty() || stack.is(ManifestationItems.MEMORY_CRYSTAL)) {
                 return;
             }
@@ -86,7 +68,7 @@ public final class ManifestationClient implements ClientModInitializer {
             lines.add(Component.literal("Memory Crystal [" + memoryId + "]"));
         });
 
-        ClientPlayNetworking.registerGlobalReceiver(
+        com.bluup.manifestation.client.compat.ClientNet.registerGlobalReceiver(
                 ManifestationNetworking.SHOW_MENU_S2C,
                 (client, handler, buf, responseSender) -> {
                     // Decode on the networking thread - it's cheap and pure.
@@ -104,7 +86,7 @@ public final class ManifestationClient implements ClientModInitializer {
                 }
         );
 
-        ClientPlayNetworking.registerGlobalReceiver(
+        com.bluup.manifestation.client.compat.ClientNet.registerGlobalReceiver(
                 ManifestationNetworking.OPEN_EQUATION_SYNTH_S2C,
                 (client, handler, buf, responseSender) -> {
                     final var pos = buf.readBlockPos();
@@ -112,6 +94,26 @@ public final class ManifestationClient implements ClientModInitializer {
                 }
         );
 
+    }
+
+    // NeoForge port: block entity renderers must be registered in EntityRenderersEvent.RegisterRenderers
+    public static void registerBlockEntityRenderers() {
+        BlockEntityRenderers.register(
+            ManifestationBlocks.CORRIDOR_PORTAL_BLOCK_ENTITY,
+            CorridorPortalBlockEntityRenderer::new
+        );
+        BlockEntityRenderers.register(
+            ManifestationBlocks.INTENT_RELAY_BLOCK_ENTITY,
+            IntentRelayBlockEntityRenderer::new
+        );
+        BlockEntityRenderers.register(
+            ManifestationBlocks.MIND_VAULT_BLOCK_ENTITY,
+            MindVaultBlockEntityRenderer::new
+        );
+        BlockEntityRenderers.register(
+            ManifestationBlocks.EQUATION_SYNTH_BLOCK_ENTITY,
+            EquationSynthBlockEntityRenderer::new
+        );
     }
 
     private static void openMenu(Minecraft mc, MenuPayload payload) {

@@ -263,7 +263,7 @@ public final class MenuScreen extends Screen {
         }
 
         @Override
-        public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double delta) {
             if (!this.isHoveredOrFocused()) {
                 return false;
             }
@@ -899,9 +899,15 @@ public final class MenuScreen extends Screen {
         animTick++;
     }
 
+    // NeoForge 1.21 port: Screen.render now draws the (blurred) background itself, which would cover the panel
+    // drawn below. The background is drawn once at the start of render() instead.
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    }
+
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics);
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
 
         // Recompute bounds here because the screen can resize after init().
         List<MenuEntry> entries = getPageEntries(entriesForLayout(menu.entries()));
@@ -1518,8 +1524,7 @@ public final class MenuScreen extends Screen {
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
 
-        BufferBuilder builder = Tesselator.getInstance().getBuilder();
-        builder.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
 
         for (int i = 0; i < steps; i++) {
             double t0 = i / (double) steps;
@@ -1536,16 +1541,19 @@ public final class MenuScreen extends Screen {
             float ox1 = geometry.centerX + (float) (Math.cos(a1) * geometry.outerRadius);
             float oy1 = geometry.centerY + (float) (Math.sin(a1) * geometry.outerRadius);
 
-            builder.vertex(matrix, ix0, iy0, 0.0f).color(r, g, b, a).endVertex();
-            builder.vertex(matrix, ox0, oy0, 0.0f).color(r, g, b, a).endVertex();
-            builder.vertex(matrix, ix1, iy1, 0.0f).color(r, g, b, a).endVertex();
+            builder.addVertex(matrix, ix0, iy0, 0.0f).setColor(r, g, b, a);
+            builder.addVertex(matrix, ox0, oy0, 0.0f).setColor(r, g, b, a);
+            builder.addVertex(matrix, ix1, iy1, 0.0f).setColor(r, g, b, a);
 
-            builder.vertex(matrix, ix1, iy1, 0.0f).color(r, g, b, a).endVertex();
-            builder.vertex(matrix, ox0, oy0, 0.0f).color(r, g, b, a).endVertex();
-            builder.vertex(matrix, ox1, oy1, 0.0f).color(r, g, b, a).endVertex();
+            builder.addVertex(matrix, ix1, iy1, 0.0f).setColor(r, g, b, a);
+            builder.addVertex(matrix, ox0, oy0, 0.0f).setColor(r, g, b, a);
+            builder.addVertex(matrix, ox1, oy1, 0.0f).setColor(r, g, b, a);
         }
 
-        BufferUploader.drawWithShader(builder.end());
+        var mesh = builder.build();
+        if (mesh != null) {
+            BufferUploader.drawWithShader(mesh);
+        }
         RenderSystem.disableBlend();
     }
 

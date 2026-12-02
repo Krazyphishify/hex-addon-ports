@@ -2,7 +2,6 @@ package com.bluup.manifestation.server.item;
 
 import at.petrak.hexcasting.common.items.ItemStaff;
 import com.bluup.manifestation.Manifestation;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -41,7 +40,7 @@ public final class ManifestationItems {
     }
 
     public static void register() {
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> {
+        com.bluup.manifestation.compat.CreativeTabs.add(CreativeModeTabs.TOOLS_AND_UTILITIES, entries -> {
             entries.accept(MEMORY_CRYSTAL);
             entries.accept(BLOSSOM_STAFF);
             entries.accept(DARK_FOREST_STAFF);

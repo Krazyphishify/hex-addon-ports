@@ -4,8 +4,6 @@ import com.bluup.manifestation.Manifestation;
 import com.bluup.manifestation.common.ManifestationNetworking;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -41,7 +39,7 @@ public final class SplinterVisuals {
     private static double clockLastResolvedTicks;
 
     public static void register() {
-        ClientPlayNetworking.registerGlobalReceiver(
+        com.bluup.manifestation.client.compat.ClientNet.registerGlobalReceiver(
             ManifestationNetworking.SPLINTER_SNAPSHOT_S2C,
             (client, handler, buf, responseSender) -> {
                 int count = buf.readVarInt();
@@ -107,7 +105,7 @@ public final class SplinterVisuals {
             }
         );
 
-        WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> render(Minecraft.getInstance(), context.matrixStack()));
+        com.bluup.manifestation.client.compat.ClientEvents.afterTranslucent(poseStack -> render(Minecraft.getInstance(), poseStack));
     }
 
     private static void render(Minecraft mc, PoseStack poseStack) {
@@ -117,8 +115,8 @@ public final class SplinterVisuals {
 
         String dimensionId = mc.level.dimension().location().toString();
         Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
-        MultiBufferSource.BufferSource buffers = MultiBufferSource.immediate(new BufferBuilder(4096));
-        float frameTime = mc.getFrameTime();
+        MultiBufferSource.BufferSource buffers = MultiBufferSource.immediate(new com.mojang.blaze3d.vertex.ByteBufferBuilder(4096));
+        float frameTime = mc.getTimer().getGameTimeDeltaPartialTick(false);
         double animationTicks = resolveAnimationTicks(mc, frameTime);
 
         try {

@@ -12,14 +12,14 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class UiButtonIota extends Iota {
+public final class UiButtonIota extends Iota implements com.bluup.manifestation.compat.NbtIota {
     private final Iota label;
     private final List<Iota> actions;
     private final int depth;
     private final int size;
 
     public UiButtonIota(Iota label, List<Iota> actions) {
-        super(ManifestationUiIotaTypes.UI_BUTTON, List.of(label, List.copyOf(actions)));
+        super(() -> ManifestationUiIotaTypes.UI_BUTTON);
         this.label = label;
         this.actions = List.copyOf(actions);
 
@@ -44,7 +44,7 @@ public final class UiButtonIota extends Iota {
     }
 
     @Override
-    public boolean isTruthy() {
+    public boolean isTruthy(@org.jetbrains.annotations.Nullable at.petrak.hexcasting.api.casting.eval.CastingEnvironment env) {
         return true;
     }
 
@@ -70,10 +70,10 @@ public final class UiButtonIota extends Iota {
     @Override
     public @NotNull Tag serialize() {
         CompoundTag out = new CompoundTag();
-        NBTHelper.put(out, "label", IotaType.serialize(label));
+        NBTHelper.put(out, "label", com.bluup.manifestation.compat.IotaNbt.serialize(label));
         ListTag actionList = new ListTag();
         for (Iota action : actions) {
-            actionList.add(IotaType.serialize(action));
+            actionList.add(com.bluup.manifestation.compat.IotaNbt.serialize(action));
         }
         NBTHelper.putList(out, "actions", actionList);
         return out;
@@ -95,5 +95,16 @@ public final class UiButtonIota extends Iota {
     @Override
     public int depth() {
         return depth;
+    }
+
+    // NeoForge port: Hex 0.12 moved display and hashing onto the iota
+    @Override
+    public net.minecraft.network.chat.Component display() {
+        return ManifestationUiIotaTypes.UI_BUTTON.display(serialize());
+    }
+
+    @Override
+    public int hashCode() {
+        return serialize().hashCode();
     }
 }

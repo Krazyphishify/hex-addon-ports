@@ -5,9 +5,6 @@ import com.bluup.manifestation.common.ManifestationNetworking;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -38,7 +35,7 @@ public final class HexTrailVisuals {
     private static final int LINE_TRAIL_FADE_TICKS = 10;
 
     public static void register() {
-        ClientPlayNetworking.registerGlobalReceiver(
+        com.bluup.manifestation.client.compat.ClientNet.registerGlobalReceiver(
             ManifestationNetworking.HEX_TRAIL_S2C,
             (client, handler, buf, responseSender) -> {
                 String dimensionId = buf.readUtf();
@@ -59,8 +56,8 @@ public final class HexTrailVisuals {
             }
         );
 
-        ClientTickEvents.END_CLIENT_TICK.register(HexTrailVisuals::tick);
-        WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> renderLineTrails(Minecraft.getInstance(), context.matrixStack()));
+        com.bluup.manifestation.client.compat.ClientEvents.endClientTick(HexTrailVisuals::tick);
+        com.bluup.manifestation.client.compat.ClientEvents.afterTranslucent(poseStack -> renderLineTrails(Minecraft.getInstance(), poseStack));
     }
 
     private static void tick(Minecraft mc) {
@@ -260,8 +257,8 @@ public final class HexTrailVisuals {
         long now = mc.level.getGameTime();
         String currentDimension = mc.level.dimension().location().toString();
         Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
-        MultiBufferSource.BufferSource buffers = MultiBufferSource.immediate(new BufferBuilder(4096));
-        VertexConsumer lineBuffer = buffers.getBuffer(RenderType.lines());
+        MultiBufferSource.BufferSource buffers = MultiBufferSource.immediate(new com.mojang.blaze3d.vertex.ByteBufferBuilder(4096));
+        VertexConsumer lineBuffer = com.bluup.manifestation.client.compat.LazyVertexConsumer.of(buffers, RenderType.lines());
 
         poseStack.pushPose();
         poseStack.translate(-camera.x, -camera.y, -camera.z);
@@ -444,14 +441,12 @@ public final class HexTrailVisuals {
 
         Vec3 normal = delta.scale(1.0 / len);
         var pose = poseStack.last();
-        lineBuffer.vertex(pose.pose(), (float) from.x, (float) from.y, (float) from.z)
-            .color(r, g, b, alpha)
-            .normal(pose.normal(), (float) normal.x, (float) normal.y, (float) normal.z)
-            .endVertex();
-        lineBuffer.vertex(pose.pose(), (float) to.x, (float) to.y, (float) to.z)
-            .color(r, g, b, alpha)
-            .normal(pose.normal(), (float) normal.x, (float) normal.y, (float) normal.z)
-            .endVertex();
+        lineBuffer.addVertex(pose.pose(), (float) from.x, (float) from.y, (float) from.z)
+            .setColor(r, g, b, alpha)
+            .setNormal(pose, (float) normal.x, (float) normal.y, (float) normal.z);
+        lineBuffer.addVertex(pose.pose(), (float) to.x, (float) to.y, (float) to.z)
+            .setColor(r, g, b, alpha)
+            .setNormal(pose, (float) normal.x, (float) normal.y, (float) normal.z);
     }
 
     private static ParticleOptions makeParticle(Style style, ParticleOptions untinted, float r, float g, float b, float scale) {

@@ -19,6 +19,7 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.Vec3
+import net.minecraft.core.HolderLookup
 
 class MindVaultBlockEntity(
     pos: BlockPos,
@@ -111,8 +112,8 @@ class MindVaultBlockEntity(
         return villager
     }
 
-    override fun load(tag: CompoundTag) {
-        super.load(tag)
+    override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
+        super.loadAdditional(tag, registries)
 
         lockedProfessionId = if (KotlinNbtCompat.contains(tag, TAG_LOCKED_PROFESSION, CompoundTag.TAG_STRING.toInt())) {
             KotlinNbtCompat.getString(tag, TAG_LOCKED_PROFESSION)
@@ -135,8 +136,8 @@ class MindVaultBlockEntity(
         }
     }
 
-    override fun saveAdditional(tag: CompoundTag) {
-        super.saveAdditional(tag)
+    override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
+        super.saveAdditional(tag, registries)
         val professionId = lockedProfessionId
         if (!professionId.isNullOrBlank()) {
             KotlinNbtCompat.putString(tag, TAG_LOCKED_PROFESSION, professionId)
@@ -145,8 +146,8 @@ class MindVaultBlockEntity(
         KotlinNbtCompat.put(tag, TAG_SLOTS, buildSlotsTag())
     }
 
-    override fun getUpdateTag(): CompoundTag {
-        val tag = super.getUpdateTag()
+    override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
+        val tag = super.getUpdateTag(registries)
         val professionId = lockedProfessionId
         if (!professionId.isNullOrBlank()) {
             KotlinNbtCompat.putString(tag, TAG_LOCKED_PROFESSION, professionId)
@@ -157,6 +158,21 @@ class MindVaultBlockEntity(
     }
 
     override fun getUpdatePacket(): Packet<ClientGamePacketListener> = ClientboundBlockEntityDataPacket.create(this)
+
+    // NeoForge 1.21 port: replaces the copy_nbt loot function. The dropped item gets the same keys in
+    // minecraft:block_entity_data (the loot table copies it with copy_components), which 1.21 applies on placement.
+    override fun collectImplicitComponents(components: net.minecraft.core.component.DataComponentMap.Builder) {
+        super.collectImplicitComponents(components)
+        val tag = CompoundTag()
+        val professionId = lockedProfessionId
+        if (!professionId.isNullOrBlank()) {
+            KotlinNbtCompat.putString(tag, TAG_LOCKED_PROFESSION, professionId)
+        }
+        KotlinNbtCompat.putInt(tag, TAG_LOCKED_LEVEL, lockedVillagerLevel)
+        KotlinNbtCompat.put(tag, TAG_SLOTS, buildSlotsTag())
+        net.minecraft.world.level.block.entity.BlockEntity.addEntityType(tag, type)
+        components.set(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA, net.minecraft.world.item.component.CustomData.of(tag))
+    }
 
     private fun buildSlotsTag(): ListTag {
         val out = ListTag()

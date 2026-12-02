@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.entity.BlockEntity
+import net.minecraft.core.HolderLookup
 
 class SplinterCasterBlockEntity(
     pos: BlockPos,
@@ -38,7 +39,7 @@ class SplinterCasterBlockEntity(
 
     fun setFocus(stack: ItemStack) {
         val normalized = if (stack.isEmpty) ItemStack.EMPTY else stack.copyWithCount(1)
-        if (ItemStack.isSameItemSameTags(focus, normalized)) {
+        if (ItemStack.isSameItemSameComponents(focus, normalized)) {
             return
         }
         focus = normalized
@@ -104,26 +105,26 @@ class SplinterCasterBlockEntity(
         }
     }
 
-    override fun load(tag: CompoundTag) {
-        super.load(tag)
-        focus = if (KotlinNbtCompat.contains(tag, TAG_FOCUS)) ItemStack.of(KotlinNbtCompat.getCompound(tag, TAG_FOCUS)) else ItemStack.EMPTY
+    override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
+        super.loadAdditional(tag, registries)
+        focus = if (KotlinNbtCompat.contains(tag, TAG_FOCUS)) ItemStack.parseOptional(registries, KotlinNbtCompat.getCompound(tag, TAG_FOCUS)) else ItemStack.EMPTY
         waitingForSplinter = KotlinNbtCompat.getBoolean(tag, TAG_WAITING)
     }
 
-    override fun saveAdditional(tag: CompoundTag) {
-        super.saveAdditional(tag)
+    override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
+        super.saveAdditional(tag, registries)
         if (!focus.isEmpty) {
-            KotlinNbtCompat.put(tag, TAG_FOCUS, focus.save(CompoundTag()))
+            KotlinNbtCompat.put(tag, TAG_FOCUS, focus.saveOptional(registries))
         }
         if (waitingForSplinter) {
             KotlinNbtCompat.putBoolean(tag, TAG_WAITING, true)
         }
     }
 
-    override fun getUpdateTag(): CompoundTag {
-        val tag = super.getUpdateTag()
+    override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
+        val tag = super.getUpdateTag(registries)
         if (!focus.isEmpty) {
-            KotlinNbtCompat.put(tag, TAG_FOCUS, focus.save(CompoundTag()))
+            KotlinNbtCompat.put(tag, TAG_FOCUS, focus.saveOptional(registries))
         }
         if (waitingForSplinter) {
             KotlinNbtCompat.putBoolean(tag, TAG_WAITING, true)

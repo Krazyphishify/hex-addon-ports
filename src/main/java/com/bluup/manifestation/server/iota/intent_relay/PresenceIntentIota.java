@@ -12,13 +12,13 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public final class PresenceIntentIota extends Iota {
+public final class PresenceIntentIota extends Iota implements com.bluup.manifestation.compat.NbtIota {
     private final Vec3 position;
     private final Vec3 facing;
     private final String dimensionId;
 
     public PresenceIntentIota(Vec3 position, Vec3 facing, String dimensionId) {
-        super(ManifestationUiIotaTypes.PRESENCE_INTENT, List.of(position));
+        super(() -> ManifestationUiIotaTypes.PRESENCE_INTENT);
         this.position = sanitize(position);
         this.facing = sanitize(facing);
         this.dimensionId = dimensionId;
@@ -37,7 +37,7 @@ public final class PresenceIntentIota extends Iota {
     }
 
     @Override
-    public boolean isTruthy() {
+    public boolean isTruthy(@org.jetbrains.annotations.Nullable at.petrak.hexcasting.api.casting.eval.CastingEnvironment env) {
         return true;
     }
 
@@ -86,5 +86,16 @@ public final class PresenceIntentIota extends Iota {
             HexUtils.fixNAN(in.y),
             HexUtils.fixNAN(in.z)
         );
+    }
+
+    // NeoForge port: Hex 0.12 moved display and hashing onto the iota
+    @Override
+    public net.minecraft.network.chat.Component display() {
+        return ManifestationUiIotaTypes.PRESENCE_INTENT.display(serialize());
+    }
+
+    @Override
+    public int hashCode() {
+        return serialize().hashCode();
     }
 }

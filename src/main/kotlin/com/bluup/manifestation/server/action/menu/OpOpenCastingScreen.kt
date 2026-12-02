@@ -8,7 +8,7 @@ import at.petrak.hexcasting.common.msgs.MsgOpenSpellGuiS2C
 import at.petrak.hexcasting.xplat.IXplatAbstractions
 import com.bluup.manifestation.server.mishap.MishapRequiresCasterWill
 import com.bluup.manifestation.server.splinter.SplinterCastEnv
-import net.fabricmc.fabric.api.entity.FakePlayer
+import net.neoforged.neoforge.common.util.FakePlayer
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 
@@ -29,10 +29,11 @@ object OpOpenCastingScreen : ConstMediaAction {
         val hand = resolveStaffHand(caster, env.castingHand) ?: env.castingHand
         val vm = IXplatAbstractions.INSTANCE.getStaffcastVM(caster, hand)
         val patterns = IXplatAbstractions.INSTANCE.getPatternsSavedInUi(caster)
-        val descs = vm.generateDescs()
+        // Hex 0.12 sends real iotas (stack + ravenmind) instead of pre-rendered descriptions
+        val ravenmind = vm.image.getComponent(at.petrak.hexcasting.common.lib.hex.HexImageComponents.RAVENMIND.get())
         IXplatAbstractions.INSTANCE.sendPacketToPlayer(
             caster,
-            MsgOpenSpellGuiS2C(hand, patterns, descs.first, descs.second, 0)
+            MsgOpenSpellGuiS2C(hand, patterns, vm.image.stack, ravenmind, 0)
         )
 
         return listOf()

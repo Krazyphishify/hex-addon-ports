@@ -33,7 +33,6 @@
   "hexcasting.action.manifestation:exit_if_interacting": "Exit If Interacting",
   "hexcasting.action.manifestation:open_casting_screen": "Open Casting Screen",
   "hexcasting.action.manifestation:clear_stack": "Clear Stack",
-
   "hexcasting.action.book.manifestation:intent_numeric_input": "Intent Numeric Input",
   "hexcasting.action.book.manifestation:intent_slider": "Intent Slider",
   "hexcasting.action.book.manifestation:intent_checkbox": "Intent Checkbox",
@@ -62,7 +61,6 @@
   "hexcasting.action.book.manifestation:exit_if_interacting": "Exit If Interacting",
   "hexcasting.action.book.manifestation:open_casting_screen": "Open Casting Screen",
   "hexcasting.action.book.manifestation:clear_stack": "Clear Stack",
-
   "block.manifestation.corridor_portal": "Manifest Threshold",
   "block.manifestation.intent_relay": "Manifest Relay",
   "block.manifestation.splinter_caster": "Splinter Caster",
@@ -123,10 +121,8 @@
   "item.manifestation.wind_staff_2": "Wind Staff II",
   "block.manifestation.hex_reliquary.slot_label_default": "Slot %s",
   "message.manifestation.hex_reliquary.rename_hint": "Stored in slot %s. Rename the held focus in an anvil to set a custom label.",
-
   "hexcasting.category.manifestation_intents": "Intent",
   "hexcasting.category.manifestation_intents.desc": "Interactive intent primitives for manifested spells.",
-
   "hexcasting.entry.manifestation_my_intent_with_media": "My intent with media",
   "hexcasting.entry.manifestation_menus": "Menu Manifestation",
   "hexcasting.entry.manifestation_manifest_portals": "Manifest Threshold",
@@ -211,7 +207,6 @@
   "hexcasting.page.manifestation.mind_vault.read": "Takes a vector of a mind vault location and returns [ready, total], where ready is the number of stored minds not on cooldown and total is the number of stored minds in the vault.",
   "hexcasting.page.manifestation.contained_splinter.lore": "A contained splinter is a fragile sliver of will anchored to a physical box. It can hold a focus and will cast this focus through the contained splinter.",
   "hexcasting.page.manifestation.contained_splinter.usage": "Place the Splinter Caster in a spell circle and provide a focus by right clicking it with a focus in hand. It will  Will capture the spell circle wave until execution has finished. A redstone pulse to the caster will forcibly release the circle wave.",
-
   "hexcasting.tooltip.manifestation.intent_shifter.unlinked": "Manifest Relay: Unlinked",
   "hexcasting.tooltip.manifestation.intent_shifter.linked": "Manifest Relay: Linked",
   "hexcasting.tooltip.manifestation.intent_shifter.coords": "Target: %s, %s, %s",
@@ -234,11 +229,9 @@
   "tooltip.manifestation.staff.empowered_ambit": "Ambit Radius: +4",
   "tooltip.manifestation.staff.battery_size": "Battery: %s / %s dust",
   "tooltip.manifestation.staff.battery_recharge": "Recharge: %s dust / 30 seconds",
-
   "hexcasting.rawhook.manifestation:intent_numeric_input": "Intent Numeric Input",
   "hexcasting.rawhook.manifestation:intent_checkbox": "Intent Checkbox",
   "hexcasting.rawhook.manifestation:intent_select_list": "Intent Select List",
-
   "hexcasting.mishap.manifestation.requires_caster_will": "Manifestation requires a caster's will.",
   "hexcasting.mishap.manifestation.menu_open_loop": "Manifestation backlash: this menu is being reopened too quickly.",
   "hexcasting.mishap.manifestation.radial_menu_buttons_only": "Every intent has to be a button.",
@@ -254,5 +247,27 @@
   "hexcasting.mishap.manifestation.requires_staff_in_hand": "This pattern requires a staff in hand.",
   "hexcasting.mishap.manifestation.requires_memory_crystal_in_hand": "This pattern requires a Memory Crystal in hand.",
   "hexcasting.mishap.manifestation.memory_id_not_on_crystal": "That memory id is not present on the held Memory Crystal.",
-  "hexcasting.mishap.manifestation.non_mind_vault_target_vector": "Cannot Flay Mind into another mind vault. This isn't Flayception."
+  "hexcasting.mishap.manifestation.non_mind_vault_target_vector": "Cannot Flay Mind into another mind vault. This isn't Flayception.",
+  "hexcasting.iota.manifestation:intent_button": "Intent Button",
+  "hexcasting.iota.manifestation:intent_button.desc": "an intent button",
+  "hexcasting.iota.manifestation:intent_input": "Intent Input",
+  "hexcasting.iota.manifestation:intent_input.desc": "an intent input",
+  "hexcasting.iota.manifestation:intent_numeric_input": "Intent Numeric Input",
+  "hexcasting.iota.manifestation:intent_numeric_input.desc": "an intent numeric input",
+  "hexcasting.iota.manifestation:intent_slider": "Intent Slider",
+  "hexcasting.iota.manifestation:intent_slider.desc": "an intent slider",
+  "hexcasting.iota.manifestation:intent_checkbox": "Intent Checkbox",
+  "hexcasting.iota.manifestation:intent_checkbox.desc": "an intent checkbox",
+  "hexcasting.iota.manifestation:intent_select_list": "Intent Select List",
+  "hexcasting.iota.manifestation:intent_select_list.desc": "an intent select list",
+  "hexcasting.iota.manifestation:intent_section": "Intent Section",
+  "hexcasting.iota.manifestation:intent_section.desc": "an intent section",
+  "hexcasting.iota.manifestation:intent_dropdown": "Intent Dropdown",
+  "hexcasting.iota.manifestation:intent_dropdown.desc": "an intent dropdown",
+  "hexcasting.iota.manifestation:presence_intent": "Presence Intent",
+  "hexcasting.iota.manifestation:presence_intent.desc": "a presence intent",
+  "hexcasting.iota.manifestation:memory": "Memory",
+  "hexcasting.iota.manifestation:memory.desc": "a memory",
+  "hexcasting.iota.manifestation:equation_particle": "Equation Particle",
+  "hexcasting.iota.manifestation:equation_particle.desc": "an equation particle"
 }

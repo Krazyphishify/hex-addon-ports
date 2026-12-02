@@ -26,13 +26,15 @@ public class ItemMindVault extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
 
-        CompoundTag beTag = BlockItem.getBlockEntityData(stack);
-        if (beTag == null) {
+        // 1.21: block entity data lives in the minecraft:block_entity_data component
+        var beData = stack.get(net.minecraft.core.component.DataComponents.BLOCK_ENTITY_DATA);
+        if (beData == null) {
             return;
         }
+        CompoundTag beTag = beData.copyTag();
 
         String professionId = beTag.contains(TAG_LOCKED_PROFESSION, Tag.TAG_STRING)
             ? beTag.getString(TAG_LOCKED_PROFESSION)

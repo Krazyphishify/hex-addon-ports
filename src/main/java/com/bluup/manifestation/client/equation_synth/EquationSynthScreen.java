@@ -5,8 +5,6 @@ import com.bluup.manifestation.common.equation.EquationEvaluator;
 import com.bluup.manifestation.common.equation.EquationParticleConfig;
 import com.bluup.manifestation.common.equation.EquationParticleGenerator;
 import com.bluup.manifestation.server.block.EquationSynthBlockEntity;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -420,7 +418,7 @@ public final class EquationSynthScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double amount) {
         if (showShapeModal) {
             int visible = (SHAPE_MODAL_H - 32) / SHAPE_ITEM_H;
             int maxScroll = Math.max(0, SHAPES.length - visible);
@@ -431,12 +429,18 @@ public final class EquationSynthScreen extends Screen {
             }
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, amount);
+        return super.mouseScrolled(mouseX, mouseY, scrollX, amount);
+    }
+
+    // NeoForge 1.21 port: Screen.render now draws the (blurred) background itself, which would cover the panel
+    // drawn below. The background is drawn once at the start of render() instead.
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics);
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
 
         if (showShapeModal) {
             int mx = (this.width - SHAPE_MODAL_W) / 2;
@@ -817,14 +821,14 @@ public final class EquationSynthScreen extends Screen {
             return;
         }
 
-        var buf = PacketByteBufs.create();
+        var buf = com.bluup.manifestation.compat.Net.create();
         buf.writeBlockPos(blockPos);
         buf.writeNbt(config.serializeToNbt());
         buf.writeUtf(animationPreset, 32);
         buf.writeDouble(this.animationSpeedSlider.getSpeed());
         buf.writeDouble(this.densitySlider.getDensity());
         buf.writeVarInt(this.durationSlider.getDurationTicks());
-        ClientPlayNetworking.send(ManifestationNetworking.WRITE_EQUATION_PARTICLE_C2S, buf);
+        com.bluup.manifestation.client.compat.ClientNet.send(ManifestationNetworking.WRITE_EQUATION_PARTICLE_C2S, buf);
 
         status = "Sent to synthesizer for write.";
         statusColor = 0x80D080;

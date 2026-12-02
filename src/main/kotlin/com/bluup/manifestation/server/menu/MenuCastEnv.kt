@@ -57,6 +57,8 @@ open class MenuCastEnv(
         override fun removeXp(amount: Int) {}
 
         override fun blind(ticks: Int) {}
+
+        override fun nauseate(ticks: Int) {}
     }
 
     companion object {
@@ -78,7 +80,7 @@ class CircleMenuCastEnv(
 
         val impetus = world.getBlockEntity(impetusPos) as? BlockEntityAbstractImpetus ?: return false
         val state = impetus.executionState ?: return false
-        return state.bounds.contains(vec)
+        return state.bounds.aabb().contains(vec)
     }
 
     override fun extractMediaEnvironment(cost: Long, simulate: Boolean): Long {

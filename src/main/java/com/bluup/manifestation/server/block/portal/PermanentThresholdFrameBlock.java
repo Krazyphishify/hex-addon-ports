@@ -33,7 +33,7 @@ public class PermanentThresholdFrameBlock extends Block {
     }
 
     @Override
-    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide()) {
             PermanentThresholdFrame frame = PermanentThresholdFrames.INSTANCE.findContaining(level, pos, null);
             if (frame != null) {
@@ -41,6 +41,6 @@ public class PermanentThresholdFrameBlock extends Block {
             }
         }
 
-        super.playerWillDestroy(level, pos, state, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 }

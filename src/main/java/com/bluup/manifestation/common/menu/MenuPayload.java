@@ -112,7 +112,7 @@ public final class MenuPayload {
     }
 
     public void write(FriendlyByteBuf buf) {
-        buf.writeComponent(title);
+        com.bluup.manifestation.compat.Net.writeComponent(buf, title);
         buf.writeEnum(layout);
         buf.writeEnum(theme);
         buf.writeVarInt(columns);
@@ -126,7 +126,7 @@ public final class MenuPayload {
     }
 
     public static MenuPayload read(FriendlyByteBuf buf) {
-        Component title = buf.readComponent();
+        Component title = com.bluup.manifestation.compat.Net.readComponent(buf);
         Layout layout = buf.readEnum(Layout.class);
         Theme theme = buf.readEnum(Theme.class);
         int columns = buf.readVarInt();

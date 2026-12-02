@@ -10,14 +10,14 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public final class UiCheckboxIota extends Iota {
+public final class UiCheckboxIota extends Iota implements com.bluup.manifestation.compat.NbtIota {
     private final Iota label;
     private final boolean checked;
     private final int depth;
     private final int size;
 
     public UiCheckboxIota(Iota label, boolean checked) {
-        super(ManifestationUiIotaTypes.UI_CHECKBOX, List.of(label, checked));
+        super(() -> ManifestationUiIotaTypes.UI_CHECKBOX);
         this.label = label;
         this.checked = checked;
         this.depth = label.depth() + 1;
@@ -33,7 +33,7 @@ public final class UiCheckboxIota extends Iota {
     }
 
     @Override
-    public boolean isTruthy() {
+    public boolean isTruthy(@org.jetbrains.annotations.Nullable at.petrak.hexcasting.api.casting.eval.CastingEnvironment env) {
         return true;
     }
 
@@ -48,7 +48,7 @@ public final class UiCheckboxIota extends Iota {
     @Override
     public @NotNull Tag serialize() {
         CompoundTag out = new CompoundTag();
-        NBTHelper.put(out, "label", IotaType.serialize(label));
+        NBTHelper.put(out, "label", com.bluup.manifestation.compat.IotaNbt.serialize(label));
         NBTHelper.putBoolean(out, "checked", checked);
         return out;
     }
@@ -66,5 +66,16 @@ public final class UiCheckboxIota extends Iota {
     @Override
     public int depth() {
         return depth;
+    }
+
+    // NeoForge port: Hex 0.12 moved display and hashing onto the iota
+    @Override
+    public net.minecraft.network.chat.Component display() {
+        return ManifestationUiIotaTypes.UI_CHECKBOX.display(serialize());
+    }
+
+    @Override
+    public int hashCode() {
+        return serialize().hashCode();
     }
 }

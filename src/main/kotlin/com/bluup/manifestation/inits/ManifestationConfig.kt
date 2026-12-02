@@ -4,7 +4,6 @@ import com.bluup.manifestation.Manifestation
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
-import net.fabricmc.loader.api.FabricLoader
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.StandardOpenOption
@@ -75,7 +74,7 @@ object ManifestationConfig {
     private const val MAX_SPLINTER_MAX_OVER_BUDGET_BREACHES = 64
 
     private val gson = GsonBuilder().setPrettyPrinting().create()
-    private val configPath = FabricLoader.getInstance().configDir.resolve("manifestation.json")
+    private val configPath = net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get().resolve("manifestation.json")
 
     @Volatile
     private var menuLoopWindowMs: Long = DEFAULT_MENU_LOOP_WINDOW_MS

@@ -260,7 +260,7 @@ class SplinterStateStore : SavedData() {
         setDirty()
     }
 
-    override fun save(tag: CompoundTag): CompoundTag {
+    override fun save(tag: CompoundTag, registries: net.minecraft.core.HolderLookup.Provider): CompoundTag {
         val list = ListTag()
         for ((_, records) in splintersByOwner) {
             for ((_, record) in records) {
@@ -364,7 +364,7 @@ class SplinterStateStore : SavedData() {
 
         fun get(server: MinecraftServer): SplinterStateStore {
             val storage = server.overworld().dataStorage
-            return storage.computeIfAbsent(::load, ::SplinterStateStore, DATA_NAME)
+            return storage.computeIfAbsent(net.minecraft.world.level.saveddata.SavedData.Factory(::SplinterStateStore, { tag, _ -> load(tag) }), DATA_NAME)
         }
 
         internal fun loadFromTag(tag: CompoundTag): SplinterStateStore {

@@ -10,9 +10,6 @@ import com.bluup.manifestation.common.ManifestationNetworking;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -50,7 +47,7 @@ public final class SpellCircleVisuals {
     }
 
     public static void register() {
-        ClientPlayNetworking.registerGlobalReceiver(
+        com.bluup.manifestation.client.compat.ClientNet.registerGlobalReceiver(
             ManifestationNetworking.SPELL_CIRCLE_S2C,
             (client, handler, buf, responseSender) -> {
                 String dimensionId = buf.readUtf();
@@ -64,7 +61,7 @@ public final class SpellCircleVisuals {
                 if (colorTag == null) {
                     return;
                 }
-                FrozenPigment colorizer = FrozenPigment.fromNBT(colorTag);
+                FrozenPigment colorizer = com.bluup.manifestation.compat.IotaNbt.deserializePigment(colorTag);
                 int count = Mth.clamp(buf.readVarInt(), 0, MAX_PATTERNS);
 
                 List<HexPattern> patterns = new ArrayList<>(count);
@@ -75,7 +72,7 @@ public final class SpellCircleVisuals {
                     }
 
                     try {
-                        patterns.add(HexPattern.fromNBT(patternTag));
+                        patterns.add(com.bluup.manifestation.compat.IotaNbt.deserializePattern(patternTag));
                     } catch (IllegalArgumentException | IllegalStateException ignored) {
                     }
                 }
@@ -108,8 +105,8 @@ public final class SpellCircleVisuals {
             }
         );
 
-        ClientTickEvents.END_CLIENT_TICK.register(SpellCircleVisuals::tick);
-        WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> render(Minecraft.getInstance(), context.matrixStack()));
+        com.bluup.manifestation.client.compat.ClientEvents.endClientTick(SpellCircleVisuals::tick);
+        com.bluup.manifestation.client.compat.ClientEvents.afterTranslucent(poseStack -> render(Minecraft.getInstance(), poseStack));
     }
 
     private static void tick(Minecraft mc) {
@@ -142,8 +139,8 @@ public final class SpellCircleVisuals {
         long now = mc.level.getGameTime();
 
         MultiBufferSource.BufferSource glyphBuffers = mc.renderBuffers().bufferSource();
-        MultiBufferSource.BufferSource lineBuffers = MultiBufferSource.immediate(new BufferBuilder(8192));
-        VertexConsumer vc = lineBuffers.getBuffer(RenderType.lightning());
+        MultiBufferSource.BufferSource lineBuffers = MultiBufferSource.immediate(new com.mojang.blaze3d.vertex.ByteBufferBuilder(8192));
+        VertexConsumer vc = com.bluup.manifestation.client.compat.LazyVertexConsumer.of(lineBuffers, RenderType.lightning());
 
         poseStack.pushPose();
         poseStack.translate(-camera.x, -camera.y, -camera.z);
@@ -275,7 +272,7 @@ public final class SpellCircleVisuals {
         normal = normal.normalize();
 
         // Keep seed stable across frames so HexCasting render caches can be reused.
-        double seed = (pattern.anglesSignature().hashCode() * 31.0) + (glyphIndex * 131.0);
+        double seed = (pattern.getSignature().toAnglesString().hashCode() * 31.0) + (glyphIndex * 131.0);
 
         Matrix3f basis = new Matrix3f(
             (float) tangentN.x,
@@ -432,9 +429,8 @@ public final class SpellCircleVisuals {
     }
 
     private static void vertex(VertexConsumer vc, Matrix4f mat, Vec3 p, float r, float g, float b, float a) {
-        vc.vertex(mat, (float) p.x, (float) p.y, (float) p.z)
-            .color(r, g, b, a)
-            .endVertex();
+        vc.addVertex(mat, (float) p.x, (float) p.y, (float) p.z)
+            .setColor(r, g, b, a);
     }
 
     private static void spawnDissolveParticles(Minecraft mc, CircleState state, long id) {
@@ -581,7 +577,7 @@ public final class SpellCircleVisuals {
         int remainingTicks = 1;
         int sizeTier = 3;
         double scaleMultiplier = 1.0;
-        FrozenPigment colorizer = FrozenPigment.fromNBT(new net.minecraft.nbt.CompoundTag());
+        FrozenPigment colorizer = com.bluup.manifestation.compat.IotaNbt.deserializePigment(new net.minecraft.nbt.CompoundTag());
         long lastUpdateTick;
     }
 

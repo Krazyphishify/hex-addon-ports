@@ -10,7 +10,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Objects;
 
-public final class EquationParticleIota extends Iota {
+public final class EquationParticleIota extends Iota implements com.bluup.manifestation.compat.NbtIota {
     private static final String ANIM_STATIC = "static";
     private static final String ANIM_ROTATE = "rotate";
     private static final String ANIM_BOB = "bob";
@@ -73,7 +73,7 @@ public final class EquationParticleIota extends Iota {
         double animationSpeed,
         int durationTicks
     ) {
-        super(ManifestationUiIotaTypes.EQUATION_PARTICLE, List.of(pointCount));
+        super(() -> ManifestationUiIotaTypes.EQUATION_PARTICLE);
         this.xExpr = Objects.requireNonNull(xExpr, "xExpr");
         this.yExpr = Objects.requireNonNull(yExpr, "yExpr");
         this.zExpr = Objects.requireNonNull(zExpr, "zExpr");
@@ -242,7 +242,7 @@ public final class EquationParticleIota extends Iota {
     }
 
     @Override
-    public boolean isTruthy() {
+    public boolean isTruthy(@org.jetbrains.annotations.Nullable at.petrak.hexcasting.api.casting.eval.CastingEnvironment env) {
         return true;
     }
 
@@ -378,5 +378,16 @@ public final class EquationParticleIota extends Iota {
     @Override
     public int depth() {
         return 1;
+    }
+
+    // NeoForge port: Hex 0.12 moved display and hashing onto the iota
+    @Override
+    public net.minecraft.network.chat.Component display() {
+        return ManifestationUiIotaTypes.EQUATION_PARTICLE.display(serialize());
+    }
+
+    @Override
+    public int hashCode() {
+        return serialize().hashCode();
     }
 }

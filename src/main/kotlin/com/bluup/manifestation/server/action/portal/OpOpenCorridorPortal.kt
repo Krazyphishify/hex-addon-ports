@@ -135,7 +135,7 @@ object OpOpenCorridorPortal : Action {
         val sourceAxis = horizontalAxisForYaw(sourceYaw)
         val portalTint = resolvePortalTint(env, pigmentTintOverrideRgb)
 
-        val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation(bDimensionId))
+        val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(bDimensionId))
         val targetLevel = caster.server.getLevel(targetKey)
             ?: throw MishapBadLocation(Vec3.atCenterOf(bPos), "bad_dimension")
 
@@ -217,12 +217,12 @@ object OpOpenCorridorPortal : Action {
             completeDeferredOpen(caster.server, openRequest)
         }
 
-        val image2 = image.withUsedOp().copy(stack = stack)
+        val image2 = image.withUsedOp().copy(stack = at.petrak.hexcasting.api.utils.TreeList.from(stack))
         return OperationResult(
             image2,
             listOf(OperatorSideEffect.ConsumeMedia(openMediaCost)),
             continuation,
-            HexEvalSounds.NORMAL_EXECUTE
+            HexEvalSounds.NORMAL_EXECUTE.get()
         )
     }
 
@@ -262,9 +262,9 @@ object OpOpenCorridorPortal : Action {
     )
 
     internal fun completeDeferredOpen(server: net.minecraft.server.MinecraftServer, request: DeferredPortalOpenRequest) {
-        val sourceLevel = server.getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation(request.sourceDimensionId)))
+        val sourceLevel = server.getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(request.sourceDimensionId)))
             ?: throw MishapPortalNoSpace()
-        val targetLevel = server.getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation(request.targetDimensionId)))
+        val targetLevel = server.getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(request.targetDimensionId)))
             ?: throw MishapPortalNoSpace()
 
         val sourcePortalPositions = if (request.permanentFrameFlow) {
@@ -389,7 +389,7 @@ object OpOpenCorridorPortal : Action {
         replacements: MutableMap<String, ActivePermanentReplacementPortal>,
         endpoint: PortalOwnershipStore.PortalEndpoint
     ) {
-        val levelKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation(endpoint.dimensionId))
+        val levelKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(endpoint.dimensionId))
         val level = server.getLevel(levelKey) ?: return
         collectPermanentReplacementPortal(replacements, level, endpoint.pos)
     }
@@ -489,7 +489,7 @@ object OpOpenCorridorPortal : Action {
             return
         }
 
-        val oldKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation(oldEndpoint.dimensionId))
+        val oldKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(oldEndpoint.dimensionId))
         val level = server.getLevel(oldKey) ?: return
         val oldPos = oldEndpoint.pos
 

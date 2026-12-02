@@ -1,7 +1,5 @@
 package com.bluup.manifestation.server.block
-
-// This got so much bigger than I'd planned, just because I wanted it to look nice and kept adding
-
+import net.minecraft.core.HolderLookup
 import at.petrak.hexcasting.api.pigment.FrozenPigment
 import com.bluup.manifestation.Manifestation
 import com.bluup.manifestation.server.KotlinNbtCompat
@@ -33,6 +31,9 @@ import net.minecraft.world.phys.Vec3
 import org.joml.Vector3f
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+
+// This got so much bigger than I'd planned, just because I wanted it to look nice and kept adding
+
 
 class CorridorPortalBlockEntity(
     pos: BlockPos,
@@ -137,7 +138,7 @@ class CorridorPortalBlockEntity(
 
         val target = targetPos ?: return
         val targetDim = targetDimensionId ?: return
-        val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation(targetDim))
+        val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(targetDim))
         val targetLevel = level.server.getLevel(targetKey) ?: return
         val targetPortal = targetLevel.getBlockEntity(target) as? CorridorPortalBlockEntity ?: return
 
@@ -377,7 +378,7 @@ class CorridorPortalBlockEntity(
             return
         }
 
-        val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation(targetDim))
+        val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(targetDim))
         val targetLevel = level.server.getLevel(targetKey) ?: return
 
         val targetState = targetLevel.getBlockState(target)
@@ -468,7 +469,7 @@ class CorridorPortalBlockEntity(
                 continue
             }
 
-            val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation(pending.targetDimensionId))
+            val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(pending.targetDimensionId))
             val targetLevel = level.server.getLevel(targetKey)
             if (targetLevel == null) {
                 iterator.remove()
@@ -517,8 +518,8 @@ class CorridorPortalBlockEntity(
         targetLevel.playSound(null, targetPos, SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.BLOCKS, 0.5f, pitch + 0.06f)
     }
 
-    override fun load(tag: CompoundTag) {
-        super.load(tag)
+    override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
+        super.loadAdditional(tag, registries)
 
         targetDimensionId = if (KotlinNbtCompat.contains(tag, TAG_TARGET_DIMENSION)) KotlinNbtCompat.getString(tag, TAG_TARGET_DIMENSION) else null
         targetPos = if (KotlinNbtCompat.contains(tag, TAG_TARGET_POS)) BlockPos.of(KotlinNbtCompat.getLong(tag, TAG_TARGET_POS)) else null
@@ -550,7 +551,7 @@ class CorridorPortalBlockEntity(
         portalFrameColor = if (KotlinNbtCompat.contains(tag, TAG_PORTAL_FRAME_COLOR)) KotlinNbtCompat.getInt(tag, TAG_PORTAL_FRAME_COLOR) else DEFAULT_PORTAL_FRAME_COLOR
         portalResolvedTintColor = if (KotlinNbtCompat.contains(tag, TAG_PORTAL_TINT_COLOR)) KotlinNbtCompat.getInt(tag, TAG_PORTAL_TINT_COLOR) else DEFAULT_PORTAL_TINT_COLOR
         portalTintColorizer = if (KotlinNbtCompat.contains(tag, TAG_PORTAL_TINT_COLORIZER, Tag.TAG_COMPOUND.toInt())) {
-            FrozenPigment.fromNBT(KotlinNbtCompat.getCompound(tag, TAG_PORTAL_TINT_COLORIZER))
+            com.bluup.manifestation.compat.IotaNbt.deserializePigment(KotlinNbtCompat.getCompound(tag, TAG_PORTAL_TINT_COLORIZER))
         } else {
             null
         }
@@ -591,8 +592,8 @@ class CorridorPortalBlockEntity(
         }
     }
 
-    override fun saveAdditional(tag: CompoundTag) {
-        super.saveAdditional(tag)
+    override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
+        super.saveAdditional(tag, registries)
 
         val dim = targetDimensionId
         if (dim != null) {
@@ -624,7 +625,7 @@ class CorridorPortalBlockEntity(
         KotlinNbtCompat.putInt(tag, TAG_PORTAL_TINT_COLOR, portalResolvedTintColor)
         val colorizer = portalTintColorizer
         if (colorizer != null) {
-            KotlinNbtCompat.put(tag, TAG_PORTAL_TINT_COLORIZER, colorizer.serializeToNBT())
+            KotlinNbtCompat.put(tag, TAG_PORTAL_TINT_COLORIZER, com.bluup.manifestation.compat.IotaNbt.serializePigment(colorizer))
         }
         val label = portalLabel
         if (!label.isNullOrEmpty()) {
@@ -661,7 +662,7 @@ class CorridorPortalBlockEntity(
         request.sourceFrame?.let { put(TAG_DEFERRED_SOURCE_FRAME, it.serialize()) }
         request.targetFrame?.let { put(TAG_DEFERRED_TARGET_FRAME, it.serialize()) }
         putInt(TAG_DEFERRED_TINT_COLOR, request.portalTintResolvedRgb)
-        request.portalTintColorizer?.let { put(TAG_DEFERRED_TINT_COLORIZER, it.serializeToNBT()) }
+        request.portalTintColorizer?.let { put(TAG_DEFERRED_TINT_COLORIZER, com.bluup.manifestation.compat.IotaNbt.serializePigment(it)) }
         request.portalLabel?.let { putString(TAG_DEFERRED_LABEL, it) }
         request.previousOwnedPair?.let { put(TAG_DEFERRED_PREVIOUS_PAIR, serializePortalPair(it)) }
     }
@@ -706,7 +707,7 @@ class CorridorPortalBlockEntity(
             },
             portalTintResolvedRgb = if (KotlinNbtCompat.contains(tag, TAG_DEFERRED_TINT_COLOR)) KotlinNbtCompat.getInt(tag, TAG_DEFERRED_TINT_COLOR) else DEFAULT_PORTAL_TINT_COLOR,
             portalTintColorizer = if (KotlinNbtCompat.contains(tag, TAG_DEFERRED_TINT_COLORIZER, Tag.TAG_COMPOUND.toInt())) {
-                FrozenPigment.fromNBT(KotlinNbtCompat.getCompound(tag, TAG_DEFERRED_TINT_COLORIZER))
+                com.bluup.manifestation.compat.IotaNbt.deserializePigment(KotlinNbtCompat.getCompound(tag, TAG_DEFERRED_TINT_COLORIZER))
             } else {
                 null
             },
@@ -747,7 +748,7 @@ class CorridorPortalBlockEntity(
         )
     }
 
-    override fun getUpdateTag(): CompoundTag = saveWithoutMetadata()
+    override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag = saveWithoutMetadata(registries)
 
     override fun getUpdatePacket(): Packet<ClientGamePacketListener> = ClientboundBlockEntityDataPacket.create(this)
 
@@ -912,7 +913,7 @@ class CorridorPortalBlockEntity(
 
         val target = targetPos ?: return false
         val targetDim = targetDimensionId ?: return false
-        val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation(targetDim))
+        val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(targetDim))
         val targetLevel = level.server.getLevel(targetKey) ?: return false
         if (!targetLevel.chunkSource.hasChunk(target.x shr 4, target.z shr 4)) {
             return true
@@ -957,7 +958,7 @@ class CorridorPortalBlockEntity(
         val target = targetPos
         val targetDim = targetDimensionId
         if (target != null && targetDim != null) {
-            val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation(targetDim))
+            val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(targetDim))
             val targetLevel = level.server.getLevel(targetKey)
             val targetPortal = targetLevel?.getBlockEntity(target) as? CorridorPortalBlockEntity
             if (targetLevel != null && targetPortal != null) {
@@ -978,7 +979,7 @@ class CorridorPortalBlockEntity(
         }
 
         if (target != null && targetDim != null) {
-            val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation(targetDim))
+            val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(targetDim))
             val targetLevel = level.server.getLevel(targetKey)
             if (targetLevel != null) {
                 val targetPortal = targetLevel.getBlockEntity(target) as? CorridorPortalBlockEntity
@@ -1001,7 +1002,7 @@ class CorridorPortalBlockEntity(
         val target = targetPos ?: return
         val targetDim = targetDimensionId ?: return
 
-        val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation(targetDim))
+        val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(targetDim))
         val targetLevel = level.server.getLevel(targetKey) ?: return
         val targetPortal = targetLevel.getBlockEntity(target) as? CorridorPortalBlockEntity ?: return
         val stillReciprocal = targetPortal.isReciprocalLinkTo(
@@ -1052,7 +1053,7 @@ class CorridorPortalBlockEntity(
 
         val target = targetPos ?: return
         val targetDim = targetDimensionId ?: return
-        val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation(targetDim))
+        val targetKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(targetDim))
         val targetLevel = level.server.getLevel(targetKey) ?: return
         if (targetLevel.getBlockState(target).block != ManifestationBlocks.CORRIDOR_PORTAL_BLOCK) {
             return

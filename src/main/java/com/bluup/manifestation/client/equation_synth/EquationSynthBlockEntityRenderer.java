@@ -94,7 +94,7 @@ public final class EquationSynthBlockEntityRenderer implements BlockEntityRender
         poseStack.translate(0.5, 0.55, 0.5);
         applyAnimationPreset(poseStack, blockEntity.getAnimationPreset(), animTime, animationSpeed);
 
-        VertexConsumer sparkBuffer = buffer.getBuffer(RenderType.lightning());
+        VertexConsumer sparkBuffer = com.bluup.manifestation.client.compat.LazyVertexConsumer.of(buffer, RenderType.lightning());
         PoseStack.Pose pose = poseStack.last();
         Matrix4f mat4 = pose.pose();
         Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
@@ -311,18 +311,14 @@ public final class EquationSynthBlockEntityRenderer implements BlockEntityRender
         float b,
         float a
     ) {
-        vc.vertex(mat, x0, y0, z0)
-            .color(r, g, b, a)
-            .endVertex();
-        vc.vertex(mat, x1, y1, z1)
-            .color(r, g, b, a)
-            .endVertex();
-        vc.vertex(mat, x2, y2, z2)
-            .color(r, g, b, a)
-            .endVertex();
-        vc.vertex(mat, x3, y3, z3)
-            .color(r, g, b, a)
-            .endVertex();
+        vc.addVertex(mat, x0, y0, z0)
+            .setColor(r, g, b, a);
+        vc.addVertex(mat, x1, y1, z1)
+            .setColor(r, g, b, a);
+        vc.addVertex(mat, x2, y2, z2)
+            .setColor(r, g, b, a);
+        vc.addVertex(mat, x3, y3, z3)
+            .setColor(r, g, b, a);
     }
 
     private record CachedPreview(long fingerprint, List<PreviewPoint> points) {

@@ -38,7 +38,7 @@ class PortalOwnershipStore : SavedData() {
         setDirty()
     }
 
-    override fun save(tag: CompoundTag): CompoundTag {
+    override fun save(tag: CompoundTag, registries: net.minecraft.core.HolderLookup.Provider): CompoundTag {
         val list = ListTag()
         for ((owner, pair) in ownedPortalPairs) {
             val entry = CompoundTag()
@@ -58,8 +58,7 @@ class PortalOwnershipStore : SavedData() {
 
         fun get(server: MinecraftServer): PortalOwnershipStore {
             return server.overworld().dataStorage.computeIfAbsent(
-                ::load,
-                ::PortalOwnershipStore,
+                net.minecraft.world.level.saveddata.SavedData.Factory(::PortalOwnershipStore, { tag, _ -> load(tag) }),
                 DATA_NAME
             )
         }

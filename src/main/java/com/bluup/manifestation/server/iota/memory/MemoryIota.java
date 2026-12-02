@@ -10,11 +10,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Objects;
 
-public final class MemoryIota extends Iota {
+public final class MemoryIota extends Iota implements com.bluup.manifestation.compat.NbtIota {
     private final String id;
 
     public MemoryIota(String id) {
-        super(ManifestationUiIotaTypes.MEMORY, List.of(id));
+        super(() -> ManifestationUiIotaTypes.MEMORY);
         this.id = Objects.requireNonNull(id, "id");
     }
 
@@ -23,7 +23,7 @@ public final class MemoryIota extends Iota {
     }
 
     @Override
-    public boolean isTruthy() {
+    public boolean isTruthy(@org.jetbrains.annotations.Nullable at.petrak.hexcasting.api.casting.eval.CastingEnvironment env) {
         return true;
     }
 
@@ -52,5 +52,16 @@ public final class MemoryIota extends Iota {
     @Override
     public int depth() {
         return 1;
+    }
+
+    // NeoForge port: Hex 0.12 moved display and hashing onto the iota
+    @Override
+    public net.minecraft.network.chat.Component display() {
+        return ManifestationUiIotaTypes.MEMORY.display(serialize());
+    }
+
+    @Override
+    public int hashCode() {
+        return serialize().hashCode();
     }
 }

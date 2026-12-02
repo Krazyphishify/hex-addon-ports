@@ -12,6 +12,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.core.HolderLookup
 
 class HexReliquaryBlockEntity(
     pos: BlockPos,
@@ -29,7 +30,7 @@ class HexReliquaryBlockEntity(
 
     fun setSlot(slot: Int, iota: Iota, label: String) {
         val safeSlot = slot.coerceIn(0, HexReliquaryBlock.SLOT_COUNT - 1)
-        iotaTags[safeSlot] = IotaType.serialize(iota)
+        iotaTags[safeSlot] = com.bluup.manifestation.compat.IotaNbt.serialize(iota)
         labels[safeSlot] = if (label.isBlank()) defaultLabel(safeSlot) else label
         markUpdated()
     }
@@ -43,14 +44,14 @@ class HexReliquaryBlockEntity(
         val safeSlot = slot.coerceIn(0, HexReliquaryBlock.SLOT_COUNT - 1)
         val tag = iotaTags[safeSlot] ?: return null
         return try {
-            IotaType.deserialize(tag.copy(), level)
+            com.bluup.manifestation.compat.IotaNbt.deserialize(tag.copy(), level)
         } catch (_: Throwable) {
             null
         }
     }
 
-    override fun load(tag: CompoundTag) {
-        super.load(tag)
+    override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
+        super.loadAdditional(tag, registries)
 
         for (i in 0 until HexReliquaryBlock.SLOT_COUNT) {
             labels[i] = defaultLabel(i)
@@ -81,13 +82,13 @@ class HexReliquaryBlockEntity(
         }
     }
 
-    override fun saveAdditional(tag: CompoundTag) {
-        super.saveAdditional(tag)
+    override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
+        super.saveAdditional(tag, registries)
         KotlinNbtCompat.put(tag, TAG_SLOTS, buildSlotsTag())
     }
 
-    override fun getUpdateTag(): CompoundTag {
-        val tag = super.getUpdateTag()
+    override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
+        val tag = super.getUpdateTag(registries)
         KotlinNbtCompat.put(tag, TAG_SLOTS, buildSlotsTag())
         return tag
     }

@@ -74,14 +74,14 @@ public final class CorridorPortalBlockEntityRenderer implements BlockEntityRende
     private static final float PERMANENT_RIM_WOBBLE_RATE = 2.05f;
     private static final int PERMANENT_REVEAL_COLUMNS = 24;
     private static final int PERMANENT_REVEAL_ROWS = 36;
-    private static final ResourceLocation THRESHOLD_GLYPH_SPRITE = new ResourceLocation("manifestation", "block/spell_circle");
-    private static final ResourceLocation PERMANENT_FRAME_GLOW_LEFT = new ResourceLocation("manifestation", "textures/block/permanent_threshold/inner_threshold_glow_left.png");
-    private static final ResourceLocation PERMANENT_FRAME_GLOW_RIGHT = new ResourceLocation("manifestation", "textures/block/permanent_threshold/inner_threshold_glow_right.png");
-    private static final ResourceLocation PERMANENT_PORTAL_BASE = new ResourceLocation("manifestation", "textures/block/permanent_threshold/portal_base_dark.png");
-    private static final ResourceLocation PERMANENT_PORTAL_MIST = new ResourceLocation("manifestation", "textures/block/permanent_threshold/portal_mist_layer.png");
-    private static final ResourceLocation PERMANENT_PORTAL_EDGE = new ResourceLocation("manifestation", "textures/block/permanent_threshold/portal_rect_edge_glow.png");
-    private static final ResourceLocation PERMANENT_PATCH_REVEAL_MASK = new ResourceLocation("manifestation", "textures/block/permanent_threshold/portal_patch_reveal_mask.png");
-    private static final ResourceLocation PERMANENT_PORTAL_RIPPLE = new ResourceLocation("manifestation", "textures/block/permanent_threshold/portal_ripple_lines.png");
+    private static final ResourceLocation THRESHOLD_GLYPH_SPRITE = ResourceLocation.fromNamespaceAndPath("manifestation", "block/spell_circle");
+    private static final ResourceLocation PERMANENT_FRAME_GLOW_LEFT = ResourceLocation.fromNamespaceAndPath("manifestation", "textures/block/permanent_threshold/inner_threshold_glow_left.png");
+    private static final ResourceLocation PERMANENT_FRAME_GLOW_RIGHT = ResourceLocation.fromNamespaceAndPath("manifestation", "textures/block/permanent_threshold/inner_threshold_glow_right.png");
+    private static final ResourceLocation PERMANENT_PORTAL_BASE = ResourceLocation.fromNamespaceAndPath("manifestation", "textures/block/permanent_threshold/portal_base_dark.png");
+    private static final ResourceLocation PERMANENT_PORTAL_MIST = ResourceLocation.fromNamespaceAndPath("manifestation", "textures/block/permanent_threshold/portal_mist_layer.png");
+    private static final ResourceLocation PERMANENT_PORTAL_EDGE = ResourceLocation.fromNamespaceAndPath("manifestation", "textures/block/permanent_threshold/portal_rect_edge_glow.png");
+    private static final ResourceLocation PERMANENT_PATCH_REVEAL_MASK = ResourceLocation.fromNamespaceAndPath("manifestation", "textures/block/permanent_threshold/portal_patch_reveal_mask.png");
+    private static final ResourceLocation PERMANENT_PORTAL_RIPPLE = ResourceLocation.fromNamespaceAndPath("manifestation", "textures/block/permanent_threshold/portal_ripple_lines.png");
     private static final double TICKS_PER_NANO = 20.0 / 1_000_000_000.0;
     private static final double MAX_CLIENT_TICK_LEAD = 8.0;
     private static final double SERVER_RESYNC_THRESHOLD = 2.5;
@@ -116,9 +116,9 @@ public final class CorridorPortalBlockEntityRenderer implements BlockEntityRende
             return;
         }
 
-        VertexConsumer portalVc = buffer.getBuffer(RenderType.endPortal());
-        VertexConsumer fxVc = buffer.getBuffer(RenderType.translucent());
-        VertexConsumer energyVc = buffer.getBuffer(RenderType.lightning());
+        VertexConsumer portalVc = com.bluup.manifestation.client.compat.LazyVertexConsumer.of(buffer, RenderType.endPortal());
+        VertexConsumer fxVc = com.bluup.manifestation.client.compat.LazyVertexConsumer.of(buffer, RenderType.translucent());
+        VertexConsumer energyVc = com.bluup.manifestation.client.compat.LazyVertexConsumer.of(buffer, RenderType.lightning());
         float time = (float) ((worldTicks % 24000.0) * 0.042);
         float collapseProgress = blockEntity.collapseProgressAt(worldTicks);
         float scale = Mth.clamp(blockEntity.getRenderScale(), 0.1f, 3.0f);
@@ -255,9 +255,9 @@ public final class CorridorPortalBlockEntityRenderer implements BlockEntityRende
         float activationAge = replacementClosing
             ? resolvePermanentReverseActivationAge(collapseProgress)
             : resolvePermanentActivationAge(blockEntity, worldTicks);
-        VertexConsumer portalVc = buffer.getBuffer(RenderType.endPortal());
-        VertexConsumer fxVc = buffer.getBuffer(RenderType.translucent());
-        VertexConsumer energyVc = buffer.getBuffer(RenderType.lightning());
+        VertexConsumer portalVc = com.bluup.manifestation.client.compat.LazyVertexConsumer.of(buffer, RenderType.endPortal());
+        VertexConsumer fxVc = com.bluup.manifestation.client.compat.LazyVertexConsumer.of(buffer, RenderType.translucent());
+        VertexConsumer energyVc = com.bluup.manifestation.client.compat.LazyVertexConsumer.of(buffer, RenderType.lightning());
         if (!replacementClosing && activationAge >= PERMANENT_OPEN_STAGE_TICKS) {
             float rimRevealProgress = resolvePermanentRimRevealProgress(blockEntity, activationAge);
             drawPermanentCorridorSquarePortal(
@@ -1177,7 +1177,7 @@ public final class CorridorPortalBlockEntityRenderer implements BlockEntityRende
 
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null) {
-            return mc.level.getGameTime() + (double) mc.getFrameTime();
+            return mc.level.getGameTime() + (double) mc.getTimer().getGameTimeDeltaPartialTick(false);
         }
 
         if (mc.player != null) {
@@ -2343,7 +2343,7 @@ public final class CorridorPortalBlockEntityRenderer implements BlockEntityRende
         float y,
         float z
     ) {
-        vc.vertex(mat4, x, y, z).endVertex();
+        vc.addVertex(mat4, x, y, z);
     }
 
     private static void vertex(
@@ -2362,13 +2362,12 @@ public final class CorridorPortalBlockEntityRenderer implements BlockEntityRende
         int light,
         float normalZ
     ) {
-        vc.vertex(mat4, x, y, z)
-            .color(r, g, b, a)
-            .uv(u, v)
-            .overlayCoords(0)
-            .uv2(light)
-            .normal(normal, 0.0f, 0.0f, normalZ)
-            .endVertex();
+        vc.addVertex(mat4, x, y, z)
+            .setColor(r, g, b, a)
+            .setUv(u, v)
+            .setOverlay(0)
+            .setLight(light);
+        com.bluup.manifestation.client.compat.VertexCompat.normal(vc, normal, 0.0f, 0.0f, normalZ);
     }
 
     private static void vertex(
@@ -2389,13 +2388,12 @@ public final class CorridorPortalBlockEntityRenderer implements BlockEntityRende
         float normalY,
         float normalZ
     ) {
-        vc.vertex(mat4, x, y, z)
-            .color(r, g, b, a)
-            .uv(u, v)
-            .overlayCoords(0)
-            .uv2(light)
-            .normal(normal, normalX, normalY, normalZ)
-            .endVertex();
+        vc.addVertex(mat4, x, y, z)
+            .setColor(r, g, b, a)
+            .setUv(u, v)
+            .setOverlay(0)
+            .setLight(light);
+        com.bluup.manifestation.client.compat.VertexCompat.normal(vc, normal, normalX, normalY, normalZ);
     }
 
     private static final class AlphaMask {

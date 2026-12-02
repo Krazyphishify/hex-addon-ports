@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.core.HolderLookup
 
 class EquationSynthBlockEntity(
     pos: BlockPos,
@@ -46,7 +47,7 @@ class EquationSynthBlockEntity(
 
     fun setFocus(stack: ItemStack) {
         val normalized = if (stack.isEmpty) ItemStack.EMPTY else stack.copyWithCount(1)
-        if (ItemStack.isSameItemSameTags(focus, normalized)) {
+        if (ItemStack.isSameItemSameComponents(focus, normalized)) {
             return
         }
         focus = normalized
@@ -174,10 +175,10 @@ class EquationSynthBlockEntity(
         refreshFromFocus(level)
     }
 
-    override fun load(tag: CompoundTag) {
-        super.load(tag)
+    override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
+        super.loadAdditional(tag, registries)
         focus = if (KotlinNbtCompat.contains(tag, TAG_FOCUS, CompoundTag.TAG_COMPOUND.toInt())) {
-            ItemStack.of(KotlinNbtCompat.getCompound(tag, TAG_FOCUS))
+            ItemStack.parseOptional(registries, KotlinNbtCompat.getCompound(tag, TAG_FOCUS))
         } else {
             ItemStack.EMPTY
         }
@@ -204,10 +205,10 @@ class EquationSynthBlockEntity(
         }
     }
 
-    override fun saveAdditional(tag: CompoundTag) {
-        super.saveAdditional(tag)
+    override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
+        super.saveAdditional(tag, registries)
         if (!focus.isEmpty) {
-            KotlinNbtCompat.put(tag, TAG_FOCUS, focus.save(CompoundTag()))
+            KotlinNbtCompat.put(tag, TAG_FOCUS, focus.saveOptional(registries))
         }
         val preview = previewEquation
         if (preview != null) {
@@ -219,8 +220,8 @@ class EquationSynthBlockEntity(
         KotlinNbtCompat.putInt(tag, TAG_CLOUD_DURATION_TICKS, cloudDurationTicks)
     }
 
-    override fun getUpdateTag(): CompoundTag {
-        return saveWithoutMetadata()
+    override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
+        return saveWithoutMetadata(registries)
     }
 
     override fun getUpdatePacket(): Packet<ClientGamePacketListener> {
@@ -279,7 +280,7 @@ class EquationSynthBlockEntity(
         }
 
         val holder = IXplatAbstractions.INSTANCE.findDataHolder(focus) ?: return null
-        val iota = holder.readIota(serverLevel) as? EquationParticleIota ?: return null
+        val iota = holder.readIota() as? EquationParticleIota ?: return null
         animationPreset = normalizeAnimationPreset(iota.animationPreset)
         animationSpeed = normalizeAnimationSpeed(iota.animationSpeed)
         cloudDurationTicks = normalizeDurationTicks(iota.durationTicks)

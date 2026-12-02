@@ -37,10 +37,7 @@ object OpStoreMemory : ConstMediaAction {
             throw MishapRequiresMemoryCrystalInHand()
         }
 
-        val trueName = MishapOthersName.getTrueNameFromDatum(storedIota, caster)
-        if (trueName != null) {
-            throw MishapOthersName(trueName)
-        }
+        MishapOthersName.getTrueNameMishapFromDatum(env.world, storedIota, caster)?.let { throw it }
 
         MemoryCrystalData.writeStoredIota(carrier.stack, storedIota)
         return listOf()
