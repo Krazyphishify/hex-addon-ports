@@ -23,6 +23,9 @@ Please report port-specific bugs to the port, not to the original author.
   every tick, which could pass the 32 KiB client->server limit in busy scenes).
 - The original's packet wrote the counts as ints but read them as var-ints, so the server most likely
   never got the real lists. That is gone with the shared NeoForge codec.
+- Book: upstream's current code only registers `get_sounds` (the particle, play-sound and set-target
+  patterns were removed in upstream's in-progress rewrite, commits 1670964 and 574e201), but its book still
+  had pages for them, which broke the whole Hex book. Those pages are removed.
 - The sound iota type is registered (`efhexs:sound`); it was missing upstream.
 - The pitch field carries the real pitch (the original sent the volume twice).
 - `subtitle.efhex.sound_iota` uses `%s` instead of `%d`, which Minecraft's translations don't support.
