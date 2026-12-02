@@ -1,6 +1,6 @@
 # Hexportation — NeoForge 1.21.1 port
 
-Unofficial port of [Hexportation](https://github.com/kineticcat/hexportation) by kineticcat from Fabric
+Unofficial port of [Hexportation](https://github.com/kineticneticat/hexportation) by kineticcat from Fabric
 1.20.1 to NeoForge 1.21.1, against Hex Casting 0.12.0-devel-pre-68 (Jenkins build #68). Ported from
 upstream commit 7c983e5.
 
