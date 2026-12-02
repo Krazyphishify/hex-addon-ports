@@ -33,7 +33,7 @@ not add a LICENSE file of its own.
 - Metered Send: the cost skipped the first amount and errored on an empty list.
 - Create Conduit with a vector that isn't one block along an axis now mishaps instead of making a conduit
   that couldn't be saved.
-- Mishap texts for `invalid_conduit`, `non_int_list` were missing (the lang file had them under `class.`).
+- Mishap texts were missing for `invalid_conduit` (the lang file had it under `class.`, which `of` doesn't use) and `non_int_list`.
 
 ## Kept as upstream
 - Transplace teleports every entity in the source block, players included, with no teleport-immunity check.
