@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    { "predicate": { "hexcasting:overlay_layer": 1.0 }, "model": "hextended:item/bound_spellbook_filled" },
+    { "predicate": { "hexcasting:overlay_layer": 2.0 }, "model": "hextended:item/bound_spellbook_sealed" }
+  ],
+  "textures": { "layer0": "hextended:item/bound_spellbook_empty" }
+}
