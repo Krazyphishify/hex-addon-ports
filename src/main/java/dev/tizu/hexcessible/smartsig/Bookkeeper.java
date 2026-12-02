@@ -102,8 +102,9 @@ public class Bookkeeper implements SmartSig {
         for (var i = 0; i < target.size(); i++)
             representation.append(Boolean.TRUE.equals(target.get(i)) ? "v" : "-");
 
+        // toString(): 1.21 rejects translation arguments that aren't Component/Number/Boolean/String
         var i18nkey = Component.translatable("hexcasting.special.hexcasting:mask",
-                representation).getString();
+                representation.toString()).getString();
         var doc = new BookEntries.Entry("hexcessible:bookkeeper", null,
                 getDesc(target), in.toString(), out.toString(), 0);
         return new PatternEntries.Entry("hexcessible:bookkeeper/" + representation,
