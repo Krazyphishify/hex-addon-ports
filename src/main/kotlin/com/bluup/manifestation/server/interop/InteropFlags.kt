@@ -11,7 +11,7 @@ object InteropFlags {
 
     fun logDetectedInterop() {
         if (HEXICAL_INTEROP) {
-            Manifestation.LOGGER.info("Manifestation interop: Hexical detected, but the NeoForge port does not include the Hexical hooks yet.")
+            Manifestation.LOGGER.info("Manifestation interop: Hexical detected, enabling Hexical compatibility hooks.")
         } else {
             Manifestation.LOGGER.info("Manifestation interop: Hexical not detected, Hexical compatibility remains inactive.")
         }

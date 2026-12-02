@@ -18,10 +18,18 @@ Ported from upstream commit f736489 (version 2.2.2).
 - Kotlin for Forge 5.x
 
 ## Not ported (yet)
-- **Hexical interop** (charmed item cast sounds, curio/compass hooks): Hexical isn't ported yet. The mixins are
-  removed and `InteropFlags` logs that the hooks are inactive. "Set Charm Cast Sound" still registers but has no
-  Hexical to talk to.
 - Upstream's unit tests (they target the Fabric 1.20.1 APIs); their compile tasks are disabled.
+
+## Hexical interop
+The four Hexical mixins (charm cast sound overrides for curios, the compass curio, charmed-item mouse casts and the
+server charm receiver) are restored and rewritten against the Hexical NeoForge port (`miyucomics.hexical.feature.*`,
+compiled against `libs/hexical-neoforge-1.21.1-2.0.0+neoforge-1.21.1.jar`, `compileOnly`). `ManifestationMixinPlugin`
+applies them only when Hexical is installed (upstream also checked for Hexical >= 2.0.0 through Fabric Loader).
+Changes from upstream: the server receiver lambda is now `init$lambda$0$0` (how Kotlin 2.2 names it in the
+Hexical port), and the mouse mixin moved to the `client` list because `MouseHandler` does not exist on a dedicated
+server. Tested: with Hexical, all injections are present in the transformed classes (checked with
+`-Dmixin.debug.export`); without Hexical, the mod loads and logs that the hooks are inactive. A charm cast with an
+overridden sound was not tried in-game.
 
 ## Compatibility layer (`com.bluup.manifestation.compat`, `client.compat`)
 Rather than rewriting ~27k lines, small shims replace the Fabric/1.20 APIs upstream used:
