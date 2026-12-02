@@ -23,6 +23,11 @@ Please report port-specific bugs to the port, not to the original author.
 - [ ] Test the remaining patterns in-game
 
 ## Behaviour differences from the Fabric 1.20.1 version
+- **Conjuring Distillation (`enchantment_compatibility`) has a new pattern: `aaqqadaqwqd`** (start
+  WEST); only the last stroke differs from upstream's `aaqqadaqwqa`. Upstream's pattern is the same
+  as Hexical's Absorb Arm, and Hex Casting keeps only one pattern per shape. The server and client
+  even picked different winners, so one of the two spells couldn't be cast. The new shape was
+  checked against every mod in the test pack. The Hex book page draws the new shape.
 - `env_media` is gone: Hex Casting 0.12 has the identical pattern built in as `hexcasting:get_media`.
 - The mixin extending Hex Casting's "readable" check to item stacks is gone: 0.12 removed that pattern
   (its book page too; one missing pattern made Patchouli drop the whole Hex Casting book).
