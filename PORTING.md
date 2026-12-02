@@ -23,16 +23,8 @@ Please report port-specific bugs to the port, not to the original author.
 - [ ] Test the remaining patterns in-game
 
 ## Behaviour differences from the Fabric 1.20.1 version
-- **Conjuring Distillation (`enchantment_compatibility`) has a new pattern: `aaqqadaqwqd`** (start
-  WEST); only the last stroke differs from upstream's `aaqqadaqwqa`. Upstream's pattern is the same
-  as Hexical's Absorb Arm, and Hex Casting keeps only one pattern per shape. The server and client
-  even picked different winners, so one of the two spells couldn't be cast. The new shape was
-  checked against every mod in the test pack. The Hex book page draws the new shape.
-- `env_media` is gone: Hex Casting 0.12 has the identical pattern built in as `hexcasting:get_media`.
-- The mixin extending Hex Casting's "readable" check to item stacks is gone: 0.12 removed that pattern
-  (its book page too; one missing pattern made Patchouli drop the whole Hex Casting book).
-- Chat log timestamps are the time the server received the message (NeoForge has no signed-message time).
-- `get_saturation` still returns the saturation *modifier*; 1.21 only stores the final value, so it is derived.
-- `is_meat` uses the `#minecraft:meat` item tag; `is_snack` means "eats faster than the default 1.6 s".
-- Display iotas: the old 32000-character save cap is replaced by Hex Casting's own size limits.
-- Entity patterns now mishap with "entity not found" if the entity has unloaded (Hex 0.12 stores entities by UUID).
+- **Conjuring Distillation (`enchantment_compatibility`) has a new pattern: `wddwaqawa`** (start
+  NORTH_WEST), the mirror image of Conjuring Purification (`waawdedwd`, start NORTH_EAST).
+  Upstream's `aaqqadaqwqa` is the same shape as Hexical's Absorb Arm (Appendage), and Hex Casting
+  keeps only one pattern per shape. The server and client even picked different winners, so one of
+  the two spells couldn't be cast. The new shape was checked against every mod in the test pack.

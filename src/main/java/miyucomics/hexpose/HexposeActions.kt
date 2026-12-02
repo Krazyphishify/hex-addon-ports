@@ -156,8 +156,9 @@ object HexposeActions {
 		})
 		register("get_enchantment_strength", "wdewwedwewdwdw", HexDir.EAST, OpGetEnchantmentStrength)
 		register("enchantment_weight", "waawdedwd", HexDir.NORTH_EAST, OpGetEnchantmentTypeData { it.value().weight.asActionResult })
-		// port: upstream used "aaqqadaqwqa", the same signature as Hexical's absorb_arm; only the last stroke changed
-		register("enchantment_compatibility", "aaqqadaqwqd", HexDir.WEST, OpGetEnchantmentCompat)
+		// port: upstream used "aaqqadaqwqa", the same signature as Hexical's absorb_arm. Now the mirror image of
+		// Conjuring Purification (enchantment_weight, "waawdedwd" NORTH_EAST).
+		register("enchantment_compatibility", "wddwaqawa", HexDir.NORTH_WEST, OpGetEnchantmentCompat)
 		register("enchantment_min_level", "waqwqaqwaaw", HexDir.WEST, OpGetEnchantmentTypeData { it.value().minLevel.asActionResult })
 		register("enchantment_max_level", "wdewedqwaaw", HexDir.EAST, OpGetEnchantmentTypeData { it.value().maxLevel.asActionResult })
 		register("is_enchantment_cursed", "aeaqwqaqwaaw", HexDir.NORTH_WEST, OpGetEnchantmentTypeData { it.`is`(EnchantmentTags.CURSE).asActionResult })
