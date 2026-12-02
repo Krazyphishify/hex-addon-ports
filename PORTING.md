@@ -63,7 +63,12 @@ Upstream had no textures, models or names for either item. The port adds:
   cover still has no name, as upstream.
 
 ## Kept as upstream (worth knowing)
-- The `staff_name_tweaks` resource pack is shipped but, as upstream, not registered.
+- The `staff_name_tweaks` resource pack ("Staff" -> "Wand", "Extended X Staff" -> "X Staff") was
+  shipped upstream but never registered, and its language keys were from older Hex Casting and
+  Hextended versions, so it did nothing. The port regenerates it for the current keys (English and
+  Chinese, keeping the original translations) and offers it as an optional built-in pack, off by
+  default: Options > Resource Packs > "Hextended: Staff Name Tweaks".
+- Added the missing English name "Spellbook Cover" (port's wording).
 - The extended improvised amethyst staff declares 50 dust of capacity, but upstream's code actually
   gives it 30 (it reads the base class's field). The port keeps 30.
 - The drawing orb's ambit hook compared positions with `==` upstream, so it never matched; the port
