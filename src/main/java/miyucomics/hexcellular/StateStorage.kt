@@ -3,52 +3,60 @@ package miyucomics.hexcellular
 import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.iota.IotaType
 import at.petrak.hexcasting.api.casting.iota.NullIota
-import net.minecraft.nbt.NbtCompound
+import net.minecraft.core.HolderLookup
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.NbtOps
+import net.minecraft.nbt.Tag
+import net.minecraft.resources.RegistryOps
 import net.minecraft.server.MinecraftServer
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.world.PersistentState
-import net.minecraft.world.World
-import java.util.function.Consumer
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.level.saveddata.SavedData
 
-class StateStorage : PersistentState() {
-	val properties: HashMap<String, NbtCompound> = HashMap()
+/**
+ * Properties are saved per server in the overworld's data folder (data/hexcellular.dat), as upstream.
+ * Each value is the iota encoded with Hex 0.12's TYPED_CODEC; upstream stored Hex 0.11's NBT form.
+ */
+class StateStorage : SavedData() {
+	val properties: HashMap<String, Tag> = HashMap()
 
-	override fun writeNbt(nbt: NbtCompound): NbtCompound {
-		properties.forEach { (key: String?, element: NbtCompound?) -> nbt.put(key, element) }
+	override fun save(nbt: CompoundTag, registries: HolderLookup.Provider): CompoundTag {
+		properties.forEach { (key, element) -> nbt.put(key, element) }
 		return nbt
 	}
 
 	companion object {
-		private fun createFromNbt(nbt: NbtCompound): StateStorage {
+		private fun load(nbt: CompoundTag, registries: HolderLookup.Provider): StateStorage {
 			val state = StateStorage()
-			nbt.keys.forEach(Consumer { key: String -> state.properties[key] = nbt.getCompound(key) })
+			nbt.allKeys.forEach { key -> nbt.get(key)?.let { state.properties[key] = it } }
 			return state
 		}
 
-		fun getServerState(server: MinecraftServer): StateStorage {
-			val persistentStateManager = server.getWorld(World.OVERWORLD)!!.persistentStateManager
-			return persistentStateManager.getOrCreate(::createFromNbt, ::StateStorage, HexcellularMain.MOD_ID)
-		}
+		private val FACTORY = Factory(::StateStorage, ::load, null)
 
-		fun listProperties(world: ServerWorld) = getServerState(world.server).properties.keys.toList()
+		fun getServerState(server: MinecraftServer): StateStorage =
+			server.overworld().dataStorage.computeIfAbsent(FACTORY, HexcellularMain.MOD_ID)
 
-		fun setProperty(world: ServerWorld, name: String, iota: Iota) {
+		fun listProperties(world: ServerLevel) = getServerState(world.server).properties.keys.toList()
+
+		fun setProperty(world: ServerLevel, name: String, iota: Iota) {
 			val state = getServerState(world.server)
-			state.properties[name] = IotaType.serialize(iota)
-			state.markDirty()
+			val ops = RegistryOps.create(NbtOps.INSTANCE, world.registryAccess())
+			state.properties[name] = IotaType.TYPED_CODEC.encodeStart(ops, iota).getOrThrow()
+			state.setDirty()
 		}
 
-		fun removeProperty(world: ServerWorld, name: String) {
+		fun removeProperty(world: ServerLevel, name: String) {
 			val state = getServerState(world.server)
 			state.properties.remove(name)
-			state.markDirty()
+			state.setDirty()
 		}
 
-		fun getProperty(world: ServerWorld, name: String): Iota {
+		fun getProperty(world: ServerLevel, name: String): Iota {
 			val state = getServerState(world.server)
-			if (!state.properties.containsKey(name))
-				return NullIota()
-			return IotaType.deserialize(state.properties[name]!!, world)
+			val tag = state.properties[name] ?: return NullIota()
+			val ops = RegistryOps.create(NbtOps.INSTANCE, world.registryAccess())
+			// a value that can't be read (e.g. an iota type from a removed mod) reads as null, like a missing one
+			return IotaType.TYPED_CODEC.parse(ops, tag).result().orElseGet { NullIota() }
 		}
 	}
 }

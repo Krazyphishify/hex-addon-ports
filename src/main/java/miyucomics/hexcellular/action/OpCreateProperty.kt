@@ -23,9 +23,9 @@ object OpCreateProperty : SpellAction {
 
 	private data class Spell(private val property: String) : RenderedSpell {
 		override fun cast(env: CastingEnvironment) {}
-		override fun cast(env: CastingEnvironment, image: CastingImage): CastingImage? {
+		override fun cast(env: CastingEnvironment, image: CastingImage): CastingImage {
 			StateStorage.setProperty(env.world, property, NullIota())
-			return image.copy(stack = image.stack.plus(PropertyIota(property)))
+			return image.copy(stack = image.stack.appended(PropertyIota(property)))
 		}
 	}
 }

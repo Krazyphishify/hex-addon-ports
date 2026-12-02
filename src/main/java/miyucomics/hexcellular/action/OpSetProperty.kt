@@ -9,7 +9,7 @@ import at.petrak.hexcasting.api.misc.MediaConstants
 import miyucomics.hexcellular.PropertyIota
 import miyucomics.hexcellular.StateStorage
 import miyucomics.hexcellular.getProperty
-import net.minecraft.server.network.ServerPlayerEntity
+import net.minecraft.world.entity.player.Player
 
 object OpSetProperty : ConstMediaAction {
 	override val argc = 2
@@ -20,9 +20,7 @@ object OpSetProperty : ConstMediaAction {
 			throw MishapInvalidIota.of(args[0], 1, "writeable_prop")
 
 		val iota = args[1]
-		val trueName = MishapOthersName.getTrueNameFromDatum(iota, env.castingEntity as? ServerPlayerEntity)
-		if (trueName != null)
-			throw MishapOthersName(trueName)
+		MishapOthersName.getTrueNameMishapFromDatum(env.world, iota, env.castingEntity as? Player)?.let { throw it }
 		StateStorage.setProperty(env.world, name, iota)
 		return listOf()
 	}
