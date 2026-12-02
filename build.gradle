@@ -1,0 +1,140 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+	id 'java-library'
+	id 'maven-publish'
+	id 'net.neoforged.moddev' version "${moddevgradle_version}"
+	id 'org.jetbrains.kotlin.jvm' version "${kotlin_version}"
+}
+
+version = mod_version
+group = maven_group
+
+base {
+	archivesName = archives_base_name
+}
+
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(21)
+	withSourcesJar()
+}
+
+kotlin {
+	jvmToolchain(21)
+	compilerOptions.jvmTarget = JvmTarget.JVM_21
+}
+
+// Original Fabric source lives in src/main/java (Kotlin + Java mixed), keep that layout
+sourceSets.main.kotlin.srcDirs += 'src/main/java'
+
+neoForge {
+	// Replaces upstream's access widener
+	version = neoforge_version
+
+	// Replaces the Fabric access widener (Particle position/velocity/age)
+
+	runs {
+		client {
+			client()
+		}
+		server {
+			server()
+		}
+		configureEach {
+			systemProperty 'forge.logging.markers', 'REGISTRIES'
+			logLevel = org.slf4j.event.Level.DEBUG
+		}
+	}
+
+	mods {
+		"${mod_id}" {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+repositories {
+	mavenCentral()
+	maven { url = 'https://maven.neoforged.net/releases' }
+	// PAUCAL, Patchouli, Inline
+	maven { url = 'https://maven.blamejared.com' }
+	// Caelus
+	maven { url = 'https://maven.theillusivec4.top/' }
+	// Cloth Config, Architectury
+	maven { url = 'https://maven.shedaniel.me/' }
+	maven { url = 'https://maven.architectury.dev/' }
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Kotlin for Forge'
+				url = 'https://thedarkcolour.github.io/KotlinForForge/'
+			}
+		}
+		filter { includeGroup 'thedarkcolour' }
+	}
+	// Jars that aren't on any maven (Jenkins dev builds, our own ports)
+	flatDir { dirs 'libs' }
+}
+
+dependencies {
+	implementation "thedarkcolour:kotlinforforge-neoforge:${kotlinforforge_version}"
+
+	// Hex Casting 1.21 dev build #68 from ci.blamejared.com (not Modrinth)
+	implementation files("libs/hexcasting-neoforge-${minecraft_version}-${hexcasting_version}.jar")
+
+
+
+	// Hex Casting's own required deps (same coordinates as its 1.21 branch Neoforge/build.gradle)
+	implementation "at.petra-k:paucal:${paucal_version}+${minecraft_version}-neoforge"
+	implementation "vazkii.patchouli:Patchouli:${minecraft_version}-${patchouli_version}-NEOFORGE-SNAPSHOT"
+	implementation "com.illusivesoulworks.caelus:caelus-neoforge:${caelus_version}"
+	implementation "com.samsthenerd.inline:inline-neoforge:${minecraft_version}-${inline_version}"
+
+	// HexDebug's own: Architectury API (registries, networking, events, menus) and Cloth Config, as upstream
+	implementation "me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}"
+	implementation "dev.architectury:architectury-neoforge:${architectury_version}"
+
+	// Debug Adapter Protocol (lsp4j) and the socket proxy (ktor), bundled in the jar like upstream's include()
+	["org.eclipse.lsp4j:org.eclipse.lsp4j.debug", "org.eclipse.lsp4j:org.eclipse.lsp4j.jsonrpc",
+	 "org.eclipse.lsp4j:org.eclipse.lsp4j.jsonrpc.debug", "org.eclipse.lsp4j:org.eclipse.lsp4j"].each {
+		implementation("${it}:${lsp4j_version}")
+		jarJar("${it}:${lsp4j_version}")
+		additionalRuntimeClasspath("${it}:${lsp4j_version}")
+	}
+	["io.ktor:ktor-network-jvm", "io.ktor:ktor-utils-jvm", "io.ktor:ktor-io-jvm"].each {
+		implementation("${it}:${ktor_version}") { exclude group: 'org.jetbrains.kotlin'; exclude group: 'org.jetbrains.kotlinx'; exclude group: 'org.slf4j' }
+		jarJar("${it}:${ktor_version}") { transitive = false }
+		additionalRuntimeClasspath("${it}:${ktor_version}") { transitive = false }
+	}
+	implementation("org.jetbrains.kotlinx:kotlinx-io-core-jvm:${kotlinx_io_version}") { transitive = false }
+	jarJar("org.jetbrains.kotlinx:kotlinx-io-core-jvm:${kotlinx_io_version}") { transitive = false }
+	jarJar("org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm:${kotlinx_io_version}") { transitive = false }
+	additionalRuntimeClasspath("org.jetbrains.kotlinx:kotlinx-io-core-jvm:${kotlinx_io_version}") { transitive = false }
+	additionalRuntimeClasspath("org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm:${kotlinx_io_version}") { transitive = false }
+}
+
+processResources {
+	def props = [version: version, minecraft_version: minecraft_version, neoforge_version: neoforge_version,
+	             hexcasting_version: hexcasting_version, kotlinforforge_version: kotlinforforge_version]
+	inputs.properties props
+	filesMatching('META-INF/neoforge.mods.toml') {
+		expand props
+	}
+}
+
+publishing {
+	publications {
+		register('mavenJava', MavenPublication) {
+			artifactId base.archivesName.get()
+			from components.java
+		}
+	}
+	repositories {
+		maven { url = "file://${project.projectDir}/repo" }
+	}
+}
+
+// MIT: ship the original license with the jar
+jar {
+	from('LICENSE') { rename { 'LICENSE_hexdebug' } }
+}

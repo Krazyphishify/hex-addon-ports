@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "package": "gay.object.hexdebug.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "client": [
+    "MixinGuiSpellcasting",
+    "MixinScreen",
+    "MixinShiftScrollListener"
+  ],
+  "mixins": [
+    "MixinBlockEntityAbstractImpetus",
+    "MixinBlockSlate",
+    "MixinCastingEnvironment",
+    "MixinCircleExecutionState",
+    "MixinMsgShiftScrollC2S",
+    "MixinOpBrainsweepSpell",
+    "MixinOpEval",
+    "MixinOpImpetusDir",
+    "MixinOpImpetusPos",
+    "MixinPlayerBasedCastEnv",
+    "MixinStaffCastEnv"
+  ],
+  "mixinextras": {
+    "minVersion": "0.5.0"
+  }
+}
