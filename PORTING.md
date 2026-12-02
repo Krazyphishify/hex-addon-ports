@@ -27,7 +27,7 @@ as `LICENSE_hextended`).
 - Removed: the mixin that only logged "player overcasted!", the empty example mixin and datagen stub.
 
 ## Kept as upstream (worth knowing)
-- **Unfinished upstream:** the bound spellbook, spellbook cover's book and the charged amethyst diadem
+- **Unfinished upstream:** the bound spellbook and the charged amethyst diadem
   have no item models or names yet, so they show the missing texture and a raw name. The
   `staff_name_tweaks` resource pack is shipped but, as upstream, not registered.
 - The extended improvised amethyst staff declares 50 dust of capacity, but upstream's code actually
