@@ -36,6 +36,12 @@ as `LICENSE_hextended`).
   compares values, which only matches the bound entity's exact position. In practice it still does
   nothing, as upstream.
 
+- 21 staff models had an override that switched to a dyed model while casting. It depended on
+  HexGloop's `hexgloop:is_casting` property, which doesn't exist here, so it could never apply.
+  It also pointed to `item/dyed/...` while the files are in `item/staff/dyed/...`, which logged 21
+  "Unable to load model" warnings. Those override entries were removed. The dyed model files are
+  kept, unused, as in upstream.
+
 ## Tested (real 1.21.1 client + NeoForge 21.1.268 server)
 - [x] Server and client load; all recipes parse; the Hex book builds with no errors
 - [x] Holding an extended staff sets grid zoom to 1.15 (1.0 without)
