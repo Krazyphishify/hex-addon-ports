@@ -12,7 +12,7 @@ object OpSetLampStorage : SpellAction {
 	override fun execute(args: List<Iota>, env: CastingEnvironment): SpellAction.Result {
 		if (env !is LampCastEnv)
 			throw NeedsLampMishap()
-		if (env.stack.isOf(HexicalItems.ARCH_LAMP_ITEM))
+		if (env.stack.`is`(HexicalItems.ARCH_LAMP_ITEM))
 			CastingUtils.assertNoTruename(args[0], env)
 		return SpellAction.Result(Spell(args[0]), 0, listOf())
 	}

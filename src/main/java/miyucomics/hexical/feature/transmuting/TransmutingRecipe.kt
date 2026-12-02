@@ -1,22 +1,21 @@
 package miyucomics.hexical.feature.transmuting
 
-import net.minecraft.inventory.Inventory
-import net.minecraft.item.ItemStack
-import net.minecraft.recipe.Ingredient
-import net.minecraft.recipe.Recipe
-import net.minecraft.recipe.RecipeType
-import net.minecraft.registry.DynamicRegistryManager
-import net.minecraft.util.Identifier
-import net.minecraft.world.World
+import net.minecraft.core.HolderLookup
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.crafting.Ingredient
+import net.minecraft.world.item.crafting.Recipe
+import net.minecraft.world.item.crafting.RecipeType
+import net.minecraft.world.item.crafting.SingleRecipeInput
+import net.minecraft.world.level.Level
 
-class TransmutingRecipe(private val id: Identifier, val input: Ingredient, val cost: Long, val output: List<ItemStack>) : Recipe<Inventory> {
-	override fun getId() = this.id
+// NeoForge 1.21.1 port: recipes no longer carry their own id (RecipeHolder does) and take a RecipeInput
+class TransmutingRecipe(val input: Ingredient, val cost: Long, val output: List<ItemStack>) : Recipe<SingleRecipeInput> {
 	override fun getType() = Type.INSTANCE
-	override fun fits(width: Int, height: Int) = false
+	override fun canCraftInDimensions(width: Int, height: Int) = false
 	override fun getSerializer() = TransmutingSerializer.INSTANCE
-	override fun getOutput(dynamicRegistryManager: DynamicRegistryManager) = output[0]
-	override fun matches(inventory: Inventory, world: World) = input.test(inventory.getStack(0))
-	override fun craft(inventory: Inventory, dynamicRegistryManager: DynamicRegistryManager): ItemStack = ItemStack.EMPTY.copy()
+	override fun getResultItem(registries: HolderLookup.Provider) = output[0]
+	override fun matches(inventory: SingleRecipeInput, world: Level) = input.test(inventory.getItem(0))
+	override fun assemble(inventory: SingleRecipeInput, registries: HolderLookup.Provider): ItemStack = ItemStack.EMPTY.copy()
 
 	class Type : RecipeType<TransmutingRecipe> {
 		companion object {

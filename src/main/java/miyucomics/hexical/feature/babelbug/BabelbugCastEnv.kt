@@ -4,11 +4,11 @@ import at.petrak.hexcasting.api.casting.ParticleSpray
 import at.petrak.hexcasting.api.casting.eval.env.PlayerBasedCastEnv
 import at.petrak.hexcasting.api.pigment.FrozenPigment
 import at.petrak.hexcasting.xplat.IXplatAbstractions
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.util.Hand
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.InteractionHand
 
-class BabelbugCastEnv(caster: ServerPlayerEntity, castingHand: Hand) : PlayerBasedCastEnv(caster, castingHand) {
-	override fun getCastingHand(): Hand = this.castingHand
+class BabelbugCastEnv(caster: ServerPlayer, castingHand: InteractionHand) : PlayerBasedCastEnv(caster, castingHand) {
+	override fun getCastingHand(): InteractionHand = this.castingHand
 	override fun produceParticles(particles: ParticleSpray, pigment: FrozenPigment) {}
 	override fun getPigment(): FrozenPigment = IXplatAbstractions.INSTANCE.getPigment(this.caster)
 

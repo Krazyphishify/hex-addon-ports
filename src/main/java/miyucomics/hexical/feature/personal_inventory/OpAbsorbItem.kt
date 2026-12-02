@@ -9,58 +9,58 @@ import at.petrak.hexcasting.api.casting.getPositiveIntUnder
 import at.petrak.hexcasting.api.casting.iota.BooleanIota
 import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.mishaps.MishapBadCaster
-import net.minecraft.entity.ItemEntity
-import net.minecraft.item.ItemStack
-import net.minecraft.server.network.ServerPlayerEntity
+import net.minecraft.world.entity.item.ItemEntity
+import net.minecraft.world.item.ItemStack
+import net.minecraft.server.level.ServerPlayer
 import kotlin.math.min
 
 object OpAbsorbItem : SpellAction {
 	override val argc = 2
 	override fun execute(args: List<Iota>, env: CastingEnvironment): SpellAction.Result {
-		val caster = env.castingEntity as? ServerPlayerEntity ?: throw MishapBadCaster()
-		val target = args.getItemEntity(0, argc)
+		val caster = env.castingEntity as? ServerPlayer ?: throw MishapBadCaster()
+		val target = args.getItemEntity(env.world, 0, argc)
 		env.assertEntityInRange(target)
-		val slot = args.getPositiveIntUnder(1, caster.inventory.size(), argc)
+		val slot = args.getPositiveIntUnder(1, caster.inventory.containerSize, argc)
 		return SpellAction.Result(Spell(target, slot), 0, listOf())
 	}
 
 	private data class Spell(val target: ItemEntity, val slot: Int) : RenderedSpell {
 		override fun cast(env: CastingEnvironment) {}
 		override fun cast(env: CastingEnvironment, image: CastingImage): CastingImage {
-			val result = pullEntityIntoSlot(env.castingEntity as ServerPlayerEntity, target, slot)
-			return image.copy(stack = image.stack.toList().plus(BooleanIota(result)))
+			val result = pullEntityIntoSlot(env.castingEntity as ServerPlayer, target, slot)
+			return image.copy(stack = image.stack.appended(BooleanIota(result)))
 		}
 	}
 
-	private fun pullEntityIntoSlot(player: ServerPlayerEntity, target: ItemEntity, slot: Int): Boolean {
-		val intruder = target.stack
+	private fun pullEntityIntoSlot(player: ServerPlayer, target: ItemEntity, slot: Int): Boolean {
+		val intruder = target.item
 		if (intruder.isEmpty)
 			return false
 
-		val existing = player.inventory.getStack(slot)
+		val existing = player.inventory.getItem(slot)
 		when {
 			existing.isEmpty -> {
-				player.inventory.setStack(slot, intruder.copy())
+				player.inventory.setItem(slot, intruder.copy())
 				target.discard()
-				player.currentScreenHandler.sendContentUpdates()
+				player.containerMenu.broadcastChanges()
 				return true
 			}
-			ItemStack.canCombine(existing, intruder) -> {
-				val maxCount = min(existing.maxCount, player.inventory.maxCountPerStack)
+			ItemStack.isSameItemSameComponents(existing, intruder) -> {
+				val maxCount = min(existing.maxStackSize, player.inventory.maxStackSize)
 				val remainingSpace = maxCount - existing.count
 
 				if (remainingSpace > 0) {
 					val toMove = min(remainingSpace, intruder.count)
 
-					existing.increment(toMove)
-					intruder.decrement(toMove)
+					existing.grow(toMove)
+					intruder.shrink(toMove)
 
 					if (intruder.isEmpty)
 						target.discard()
 					else
-						target.stack = intruder
+						target.item = intruder
 
-					player.currentScreenHandler.sendContentUpdates()
+					player.containerMenu.broadcastChanges()
 					return true
 				}
 			}

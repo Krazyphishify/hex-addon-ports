@@ -22,7 +22,7 @@ object OpGetDye : ConstMediaAction {
 	override fun execute(args: List<Iota>, env: CastingEnvironment): List<Iota> = listOf(
 		when (args[0]) {
 			is EntityIota -> {
-				val entity = args.getEntity(0, argc)
+				val entity = args.getEntity(env.world, 0, argc)
 				env.assertEntityInRange(entity)
 				wrap(DyeingEntityRegistry.getColor(entity))
 			}

@@ -1,75 +1,81 @@
 package miyucomics.hexical.feature.prestidigitation.handlers
 
+import net.minecraft.world.entity.animal.Cat
+import net.minecraft.world.entity.animal.Fox
+import net.minecraft.world.entity.animal.Panda
+import net.minecraft.world.entity.animal.Pufferfish
+import net.minecraft.world.entity.animal.Squid
+import net.minecraft.world.entity.animal.Wolf
+import net.minecraft.world.entity.animal.horse.Llama
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import miyucomics.hexical.feature.prestidigitation.interfaces.PrestidigitationHandler
 import miyucomics.hexical.feature.prestidigitation.interfaces.PrestidigitationHandlerEntity
-import net.minecraft.block.Blocks
-import net.minecraft.entity.Entity
-import net.minecraft.entity.EquipmentSlot
-import net.minecraft.entity.Shearable
-import net.minecraft.entity.TntEntity
-import net.minecraft.entity.decoration.ArmorStandEntity
-import net.minecraft.entity.decoration.LeashKnotEntity
-import net.minecraft.entity.mob.CreeperEntity
-import net.minecraft.entity.mob.EndermanEntity
-import net.minecraft.entity.passive.*
-import net.minecraft.item.ItemStack
-import net.minecraft.sound.SoundCategory
-import net.minecraft.sound.SoundEvents
+import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.entity.Shearable
+import net.minecraft.world.entity.item.PrimedTnt
+import net.minecraft.world.entity.decoration.ArmorStand
+import net.minecraft.world.entity.decoration.LeashFenceKnotEntity
+import net.minecraft.world.entity.monster.Creeper
+import net.minecraft.world.entity.monster.EnderMan
+import net.minecraft.world.item.ItemStack
+import net.minecraft.sounds.SoundSource
+import net.minecraft.sounds.SoundEvents
 
 object PrestidigitationHandlersEntity {
 	fun init(register: (PrestidigitationHandler) -> Unit) {
-		register(PrestidigitationHandlerEntity.simple(ArmorStandEntity::class.java) { stand ->
-			stand.setShowArms(!stand.shouldShowArms())
-			stand.playSound(SoundEvents.ENTITY_ARMOR_STAND_PLACE, 1f, 1f)
+		register(PrestidigitationHandlerEntity.simple(ArmorStand::class.java) { stand ->
+			stand.setShowArms(!stand.isShowArms())
+			stand.playSound(SoundEvents.ARMOR_STAND_PLACE, 1f, 1f)
 		})
 
-		register(PrestidigitationHandlerEntity.simple(TntEntity::class.java) { tnt ->
-			if (tnt.world.getBlockState(tnt.blockPos).isReplaceable) {
-				tnt.world.setBlockState(tnt.blockPos, Blocks.TNT.defaultState)
-				tnt.world.updateNeighborsAlways(tnt.blockPos, Blocks.TNT)
+		register(PrestidigitationHandlerEntity.simple(PrimedTnt::class.java) { tnt ->
+			if (tnt.level().getBlockState(tnt.blockPosition()).canBeReplaced()) {
+				tnt.level().setBlockAndUpdate(tnt.blockPosition(), Blocks.TNT.defaultBlockState())
+				tnt.level().updateNeighborsAt(tnt.blockPosition(), Blocks.TNT)
 			}
 			tnt.discard()
 		})
 
-		register(PrestidigitationHandlerEntity.simple(CreeperEntity::class.java) { creeper ->
-			if (creeper.isIgnited) creeper.dataTracker.set(CreeperEntity.IGNITED, false)
+		register(PrestidigitationHandlerEntity.simple(Creeper::class.java) { creeper ->
+			if (creeper.isIgnited) creeper.entityData.set(Creeper.DATA_IS_IGNITED, false)
 			else creeper.ignite()
 		})
 
-		register(PrestidigitationHandlerEntity.simple(PufferfishEntity::class.java) { pufferfish ->
+		register(PrestidigitationHandlerEntity.simple(Pufferfish::class.java) { pufferfish ->
 			if (pufferfish.puffState != 2) {
-				pufferfish.playSound(SoundEvents.ENTITY_PUFFER_FISH_BLOW_UP, 1f, 1f)
-				pufferfish.inflateTicks = 0
-				pufferfish.deflateTicks = 0
+				pufferfish.playSound(SoundEvents.PUFFER_FISH_BLOW_UP, 1f, 1f)
+				pufferfish.inflateCounter = 0
+				pufferfish.deflateTimer = 0
 				pufferfish.puffState = 2
 			}
 		})
 
-		register(PrestidigitationHandlerEntity.simple(PandaEntity::class.java) { it.isSneezing = true })
-		register(PrestidigitationHandlerEntity.simple(WolfEntity::class.java) { it.furWet = true })
-		register(PrestidigitationHandlerEntity.simple(CatEntity::class.java, CatEntity::hiss))
-		register(PrestidigitationHandlerEntity.simple(SquidEntity::class.java, SquidEntity::squirt))
-		register(PrestidigitationHandlerEntity.simple(EndermanEntity::class.java) { env, enderman -> enderman.target = env.castingEntity })
-		register(PrestidigitationHandlerEntity.simple(FoxEntity::class.java) { fox ->
-			fox.spit(fox.getEquippedStack(EquipmentSlot.MAINHAND))
-			fox.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY)
+		register(PrestidigitationHandlerEntity.simple(Panda::class.java) { it.sneeze(true) })
+		register(PrestidigitationHandlerEntity.simple(Wolf::class.java) { it.isWet = true })
+		register(PrestidigitationHandlerEntity.simple(Cat::class.java, Cat::hiss))
+		register(PrestidigitationHandlerEntity.simple(Squid::class.java, Squid::spawnInk))
+		register(PrestidigitationHandlerEntity.simple(EnderMan::class.java) { env, enderman -> enderman.target = env.castingEntity })
+		register(PrestidigitationHandlerEntity.simple(Fox::class.java) { fox ->
+			fox.spitOutItem(fox.getItemBySlot(EquipmentSlot.MAINHAND))
+			fox.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY)
 		})
 
-		register(PrestidigitationHandlerEntity.simple(LlamaEntity::class.java) { env, llama ->
+		register(PrestidigitationHandlerEntity.simple(Llama::class.java) { env, llama ->
 			if (env.castingEntity != null)
-				llama.spitAt(env.castingEntity)
+				llama.spit(env.castingEntity)
 		})
 
-		register(PrestidigitationHandlerEntity.simple(LeashKnotEntity::class.java) { env, knot ->
-			knot.onBreak(env.castingEntity)
+		register(PrestidigitationHandlerEntity.simple(LeashFenceKnotEntity::class.java) { env, knot ->
+			knot.dropItem(env.castingEntity)
 			knot.kill()
 		})
 
 		register(object : PrestidigitationHandlerEntity<Shearable>(Shearable::class.java) {
-			override fun canAffectEntity(env: CastingEnvironment, entity: Entity) = super.canAffectEntity(env, entity) && (entity as Shearable).isShearable
+			override fun canAffectEntity(env: CastingEnvironment, entity: Entity) = super.canAffectEntity(env, entity) && (entity as Shearable).readyForShearing()
 			override fun affect(env: CastingEnvironment, entity: Shearable) {
-				entity.sheared(SoundCategory.MASTER)
+				entity.shear(SoundSource.MASTER)
 			}
 		})
 	}

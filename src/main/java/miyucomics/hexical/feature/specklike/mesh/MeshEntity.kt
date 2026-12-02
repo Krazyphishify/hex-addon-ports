@@ -5,43 +5,43 @@ import at.petrak.hexcasting.api.utils.asFloat
 import at.petrak.hexcasting.api.utils.putList
 import miyucomics.hexical.feature.specklike.FigureSpecklike
 import miyucomics.hexical.init.HexicalEntities
-import net.minecraft.entity.EntityType
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.nbt.NbtElement
-import net.minecraft.nbt.NbtFloat
-import net.minecraft.nbt.NbtList
-import net.minecraft.util.math.Vec3d
-import net.minecraft.world.World
+import net.minecraft.world.entity.EntityType
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.Tag
+import net.minecraft.nbt.FloatTag
+import net.minecraft.nbt.ListTag
+import net.minecraft.world.phys.Vec3
+import net.minecraft.world.level.Level
 import org.joml.Vector3f
 
-class MeshEntity(entityType: EntityType<out MeshEntity>, world: World) : FigureSpecklike(entityType, world) {
-	constructor(world: World) : this(HexicalEntities.MESH_ENTITY, world)
+class MeshEntity(entityType: EntityType<out MeshEntity>, world: Level) : FigureSpecklike(entityType, world) {
+	constructor(world: Level) : this(HexicalEntities.MESH_ENTITY, world)
 
 	var clientVertices: MutableList<Vector3f> = mutableListOf()
 
 	fun getShape(): List<Vec3Iota> {
-		val list = dataTracker.get(shapeDataTracker).getList("shape", NbtElement.FLOAT_TYPE.toInt()).iterator()
+		val list = entityData.get(shapeDataTracker).getList("shape", Tag.TAG_FLOAT.toInt()).iterator()
 		val deserializedVertices = mutableListOf<Vec3Iota>()
 		while (list.hasNext())
-			deserializedVertices.add(Vec3Iota(Vec3d(list.next().asFloat.toDouble(), list.next().asFloat.toDouble(), list.next().asFloat.toDouble())))
+			deserializedVertices.add(Vec3Iota(Vec3(list.next().asFloat.toDouble(), list.next().asFloat.toDouble(), list.next().asFloat.toDouble())))
 		return deserializedVertices
 	}
 
 	fun setShape(shape: List<Vector3f>) {
-		val compound = NbtCompound()
-		val list = NbtList()
+		val compound = CompoundTag()
+		val list = ListTag()
 		for (vertex in shape) {
-			list.add(NbtFloat.of(vertex.x))
-			list.add(NbtFloat.of(vertex.y))
-			list.add(NbtFloat.of(vertex.z))
+			list.add(FloatTag.valueOf(vertex.x))
+			list.add(FloatTag.valueOf(vertex.y))
+			list.add(FloatTag.valueOf(vertex.z))
 		}
 		compound.putList("shape", list)
-		this.dataTracker.set(shapeDataTracker, compound)
+		this.entityData.set(shapeDataTracker, compound)
 	}
 
-	override fun processShape(shape: NbtCompound) {
+	override fun processShape(shape: CompoundTag) {
 		this.clientVertices.clear()
-		val list = shape.getList("shape", NbtElement.FLOAT_TYPE.toInt()).iterator()
+		val list = shape.getList("shape", Tag.TAG_FLOAT.toInt()).iterator()
 		while (list.hasNext())
 			clientVertices.add(Vector3f(list.next().asFloat, list.next().asFloat, list.next().asFloat))
 	}

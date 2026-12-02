@@ -1,0 +1,375 @@
+{
+  "advancement": "hexcasting:root",
+  "category": "hexcasting:patterns/spells",
+  "icon": "minecraft:poppy",
+  "name": "hexical.page.flora.title",
+  "pages": [
+    {
+      "type": "hexcasting:pattern",
+      "anchor": "hexical:conjure_flora",
+      "input": "vector, identifier",
+      "op_id": "hexical:conjure_flora",
+      "output": "",
+      "text": "hexical.page.conjure_flora.summary"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "hexical.page.conjure_flora.description"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "hexical.page.conjure_flora.0"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:pink_petals",
+      "cost": 2500,
+      "text": "hexical.page.flora.pink_petals",
+      "title": "block.minecraft.pink_petals"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:short_grass",
+      "cost": 3000,
+      "text": "hexical.page.flora.grass",
+      "title": "block.minecraft.grass"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:tall_grass",
+      "cost": 3000,
+      "text": "hexical.page.flora.tall_grass",
+      "title": "block.minecraft.tall_grass"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:fern",
+      "cost": 3500,
+      "text": "hexical.page.flora.fern",
+      "title": "block.minecraft.fern"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:large_fern",
+      "cost": 3500,
+      "text": "hexical.page.flora.large_fern",
+      "title": "block.minecraft.large_fern"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:nether_sprouts",
+      "cost": 3500,
+      "text": "hexical.page.flora.nether_sprouts",
+      "title": "block.minecraft.nether_sprouts"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:seagrass",
+      "cost": 3500,
+      "text": "hexical.page.flora.seagrass",
+      "title": "block.minecraft.seagrass"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:dandelion",
+      "cost": 5000,
+      "text": "hexical.page.flora.dandelion",
+      "title": "block.minecraft.dandelion"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:poppy",
+      "cost": 5000,
+      "text": "hexical.page.flora.poppy",
+      "title": "block.minecraft.poppy"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:blue_orchid",
+      "cost": 5000,
+      "text": "hexical.page.flora.blue_orchid",
+      "title": "block.minecraft.blue_orchid"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:allium",
+      "cost": 5000,
+      "text": "hexical.page.flora.allium",
+      "title": "block.minecraft.allium"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:azure_bluet",
+      "cost": 5000,
+      "text": "hexical.page.flora.azure_bluet",
+      "title": "block.minecraft.azure_bluet"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:red_tulip",
+      "cost": 5000,
+      "text": "hexical.page.flora.red_tulip",
+      "title": "block.minecraft.red_tulip"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:pink_tulip",
+      "cost": 5000,
+      "text": "hexical.page.flora.pink_tulip",
+      "title": "block.minecraft.pink_tulip"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:orange_tulip",
+      "cost": 5000,
+      "text": "hexical.page.flora.orange_tulip",
+      "title": "block.minecraft.orange_tulip"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:white_tulip",
+      "cost": 5000,
+      "text": "hexical.page.flora.white_tulip",
+      "title": "block.minecraft.white_tulip"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:oxeye_daisy",
+      "cost": 5000,
+      "text": "hexical.page.flora.oxeye_daisy",
+      "title": "block.minecraft.oxeye_daisy"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:cornflower",
+      "cost": 5000,
+      "text": "hexical.page.flora.cornflower",
+      "title": "block.minecraft.cornflower"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:lily_of_the_valley",
+      "cost": 5000,
+      "text": "hexical.page.flora.lily_of_the_valley",
+      "title": "block.minecraft.lily_of_the_valley"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:sunflower",
+      "cost": 5000,
+      "text": "hexical.page.flora.sunflower",
+      "title": "block.minecraft.sunflower"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:rose_bush",
+      "cost": 5000,
+      "text": "hexical.page.flora.rose_bush",
+      "title": "block.minecraft.rose_bush"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:peony",
+      "cost": 5000,
+      "text": "hexical.page.flora.peony",
+      "title": "block.minecraft.peony"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:lilac",
+      "cost": 5000,
+      "text": "hexical.page.flora.lilac",
+      "title": "block.minecraft.lilac"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:kelp",
+      "cost": 5000,
+      "text": "hexical.page.flora.kelp",
+      "title": "block.minecraft.kelp"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:red_mushroom",
+      "cost": 6000,
+      "text": "hexical.page.flora.red_mushroom",
+      "title": "block.minecraft.red_mushroom"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:brown_mushroom",
+      "cost": 6000,
+      "text": "hexical.page.flora.brown_mushroom",
+      "title": "block.minecraft.brown_mushroom"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:crimson_fungus",
+      "cost": 6000,
+      "text": "hexical.page.flora.crimson_fungus",
+      "title": "block.minecraft.crimson_fungus"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:warped_fungus",
+      "cost": 6000,
+      "text": "hexical.page.flora.warped_fungus",
+      "title": "block.minecraft.warped_fungus"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:crimson_roots",
+      "cost": 6000,
+      "text": "hexical.page.flora.crimson_roots",
+      "title": "block.minecraft.crimson_roots"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:warped_roots",
+      "cost": 6000,
+      "text": "hexical.page.flora.warped_roots",
+      "title": "block.minecraft.warped_roots"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:sea_pickle",
+      "cost": 6000,
+      "text": "hexical.page.flora.sea_pickle",
+      "title": "block.minecraft.sea_pickle"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:small_dripleaf",
+      "cost": 7000,
+      "text": "hexical.page.flora.small_dripleaf",
+      "title": "block.minecraft.small_dripleaf"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:big_dripleaf",
+      "cost": 7000,
+      "text": "hexical.page.flora.big_dripleaf",
+      "title": "block.minecraft.big_dripleaf"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:dead_bush",
+      "cost": 7500,
+      "text": "hexical.page.flora.dead_bush",
+      "title": "block.minecraft.dead_bush"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:nether_wart",
+      "cost": 7500,
+      "text": "hexical.page.flora.nether_wart",
+      "title": "block.minecraft.nether_wart"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "hexical:periwinkle",
+      "cost": 10000,
+      "text": "hexical.page.flora.periwinkle",
+      "title": "block.hexical.periwinkle"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:torchflower",
+      "cost": 15000,
+      "text": "hexical.page.flora.torchflower",
+      "title": "block.minecraft.torchflower"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:pitcher_plant",
+      "cost": 15000,
+      "text": "hexical.page.flora.pitcher_plant",
+      "title": "block.minecraft.pitcher_plant"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:bamboo",
+      "cost": 50000,
+      "text": "hexical.page.flora.bamboo",
+      "title": "block.minecraft.bamboo"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:acacia_sapling",
+      "cost": 50000,
+      "text": "hexical.page.flora.acacia_sapling",
+      "title": "block.minecraft.acacia_sapling"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:birch_sapling",
+      "cost": 50000,
+      "text": "hexical.page.flora.birch_sapling",
+      "title": "block.minecraft.birch_sapling"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:cherry_sapling",
+      "cost": 50000,
+      "text": "hexical.page.flora.cherry_sapling",
+      "title": "block.minecraft.cherry_sapling"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:dark_oak_sapling",
+      "cost": 50000,
+      "text": "hexical.page.flora.dark_oak_sapling",
+      "title": "block.minecraft.dark_oak_sapling"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:jungle_sapling",
+      "cost": 50000,
+      "text": "hexical.page.flora.jungle_sapling",
+      "title": "block.minecraft.jungle_sapling"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:oak_sapling",
+      "cost": 50000,
+      "text": "hexical.page.flora.oak_sapling",
+      "title": "block.minecraft.oak_sapling"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:spruce_sapling",
+      "cost": 50000,
+      "text": "hexical.page.flora.spruce_sapling",
+      "title": "block.minecraft.spruce_sapling"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:mangrove_propagule",
+      "cost": 50000,
+      "text": "hexical.page.flora.mangrove_propagule",
+      "title": "block.minecraft.mangrove_propagule"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:sugar_cane",
+      "cost": 50000,
+      "text": "hexical.page.flora.sugar_cane",
+      "title": "block.minecraft.sugar_cane"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:wither_rose",
+      "cost": 100000,
+      "text": "hexical.page.flora.wither_rose",
+      "title": "block.minecraft.wither_rose"
+    },
+    {
+      "type": "hexcasting:flora",
+      "block": "minecraft:cactus",
+      "cost": 100000,
+      "text": "hexical.page.flora.cactus",
+      "title": "block.minecraft.cactus"
+    }
+  ],
+  "sortnum": 10
+}

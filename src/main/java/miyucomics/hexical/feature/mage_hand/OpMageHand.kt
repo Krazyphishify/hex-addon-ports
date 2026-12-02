@@ -10,18 +10,18 @@ import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.iota.NullIota
 import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
 import at.petrak.hexcasting.api.misc.MediaConstants
-import net.minecraft.entity.ItemEntity
-import net.minecraft.item.ItemStack
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.util.math.Vec3d
+import net.minecraft.world.entity.item.ItemEntity
+import net.minecraft.world.item.ItemStack
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.phys.Vec3
 
 object OpMageHand : SpellAction {
 	override val argc = 4
 	override fun execute(args: List<Iota>, env: CastingEnvironment): SpellAction.Result {
 		val toUse = when (val tool = args[0]) {
-			is EntityIota if tool.entity is ItemEntity -> {
-				env.assertEntityInRange(tool.entity)
-				tool.entity as ItemEntity
+			is EntityIota if tool.getEntity(env.world) is ItemEntity -> {
+				env.assertEntityInRange(tool.getEntity(env.world))
+				tool.getEntity(env.world) as ItemEntity
 			}
 			is NullIota -> null
 			else -> throw MishapInvalidIota.of(tool, 1, "item_entity_or_null")
@@ -34,11 +34,11 @@ object OpMageHand : SpellAction {
 		return SpellAction.Result(Spell(toUse, position, rotation, args.getBool(3, argc)), MediaConstants.DUST_UNIT, listOf())
 	}
 
-	private data class Spell(val toUse: ItemEntity?, val position: Vec3d, val rotation: Vec3d, val sneak: Boolean) : RenderedSpell {
+	private data class Spell(val toUse: ItemEntity?, val position: Vec3, val rotation: Vec3, val sneak: Boolean) : RenderedSpell {
 		override fun cast(env: CastingEnvironment) {
-			val tool = toUse?.stack ?: ItemStack.EMPTY
-			val dispense = toUse?.pos ?: position
-			FakeInteractionUtils.rightClickAt(env.world, tool, env.castingEntity as? ServerPlayerEntity, position, rotation, sneak = sneak).forEach { env.world.spawnEntity(ItemEntity(env.world, dispense.x, dispense.y, dispense.z, it, 0.0, 0.0, 0.0)) }
+			val tool = toUse?.item ?: ItemStack.EMPTY
+			val dispense = toUse?.position() ?: position
+			FakeInteractionUtils.rightClickAt(env.world, tool, env.castingEntity as? ServerPlayer, position, rotation, sneak = sneak).forEach { env.world.addFreshEntity(ItemEntity(env.world, dispense.x, dispense.y, dispense.z, it, 0.0, 0.0, 0.0)) }
 			toUse?.discard()
 		}
 	}

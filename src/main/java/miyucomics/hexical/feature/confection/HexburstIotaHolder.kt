@@ -1,15 +1,18 @@
 package miyucomics.hexical.feature.confection
 
+import at.petrak.hexcasting.api.addldata.ADIotaHolder
 import at.petrak.hexcasting.api.casting.iota.Iota
-import at.petrak.hexcasting.fabric.cc.adimpl.CCItemIotaHolder
-import net.minecraft.item.ItemStack
-import net.minecraft.nbt.NbtCompound
+import miyucomics.hexical.neoforge.IotaNbt
+import miyucomics.hexical.neoforge.StackNbt
+import net.minecraft.world.item.ItemStack
 
-class HexburstIotaHolder(val hexburst: ItemStack) : CCItemIotaHolder(hexburst) {
+// NeoForge 1.21.1 port: was a Cardinal Components item iota holder; now exposed through Hex's IOTA item capability.
+class HexburstIotaHolder(val hexburst: ItemStack) : ADIotaHolder {
 	override fun writeable() = false
 	override fun writeIota(iota: Iota?, simulate: Boolean) = false
-	override fun readIotaTag(): NbtCompound {
-		hexburst.increment(-1)
-		return hexburst.orCreateNbt.getCompound("iota")
+	override fun readIota(): Iota {
+		val iota = IotaNbt.deserialize(StackNbt.getCompound(hexburst, "iota"))
+		hexburst.grow(-1)
+		return iota
 	}
 }

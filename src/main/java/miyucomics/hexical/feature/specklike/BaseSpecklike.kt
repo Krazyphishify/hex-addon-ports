@@ -1,17 +1,17 @@
 package miyucomics.hexical.feature.specklike
 
-import net.minecraft.entity.Entity
-import net.minecraft.entity.EntityDimensions
-import net.minecraft.entity.EntityPose
-import net.minecraft.entity.EntityType
-import net.minecraft.entity.data.DataTracker
-import net.minecraft.entity.data.TrackedData
-import net.minecraft.entity.data.TrackedDataHandlerRegistry
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket
-import net.minecraft.world.World
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.EntityDimensions
+import net.minecraft.world.entity.Pose
+import net.minecraft.world.entity.EntityType
+import net.minecraft.network.syncher.SynchedEntityData
+import net.minecraft.network.syncher.EntityDataAccessor
+import net.minecraft.network.syncher.EntityDataSerializers
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
+import net.minecraft.world.level.Level
 
-abstract class BaseSpecklike(entityType: EntityType<out BaseSpecklike>, world: World) : Entity(entityType, world) {
+abstract class BaseSpecklike(entityType: EntityType<out BaseSpecklike>, world: Level) : Entity(entityType, world) {
 	private var lifespan = -1
 
 	var clientSize = 1f
@@ -25,15 +25,15 @@ abstract class BaseSpecklike(entityType: EntityType<out BaseSpecklike>, world: W
 		super.tick()
 	}
 
-	override fun readCustomDataFromNbt(nbt: NbtCompound) {
-		dataTracker.set(rollDataTracker, nbt.getFloat("roll"))
-		dataTracker.set(sizeDataTracker, nbt.getFloat("size"))
+	override fun readAdditionalSaveData(nbt: CompoundTag) {
+		entityData.set(rollDataTracker, nbt.getFloat("roll"))
+		entityData.set(sizeDataTracker, nbt.getFloat("size"))
 		this.lifespan = nbt.getInt("lifespan")
 	}
 
-	override fun writeCustomDataToNbt(nbt: NbtCompound) {
-		nbt.putFloat("roll", dataTracker.get(rollDataTracker))
-		nbt.putFloat("size", dataTracker.get(sizeDataTracker))
+	override fun addAdditionalSaveData(nbt: CompoundTag) {
+		nbt.putFloat("roll", entityData.get(rollDataTracker))
+		nbt.putFloat("size", entityData.get(sizeDataTracker))
 		nbt.putInt("lifespan", lifespan)
 	}
 
@@ -41,25 +41,23 @@ abstract class BaseSpecklike(entityType: EntityType<out BaseSpecklike>, world: W
 		this.lifespan = lifespan
 	}
 
-	fun setSize(size: Float) = dataTracker.set(sizeDataTracker, size)
-	fun setRoll(rotation: Float) = dataTracker.set(rollDataTracker, rotation)
-	override fun getEyeHeight(pose: EntityPose, dimensions: EntityDimensions) = 0.25f
-	override fun createSpawnPacket() = EntitySpawnS2CPacket(this)
+	fun setSize(size: Float) = entityData.set(sizeDataTracker, size)
+	fun setRoll(rotation: Float) = entityData.set(rollDataTracker, rotation)
 
-	override fun initDataTracker() {
-		dataTracker.startTracking(rollDataTracker, 0f)
-		dataTracker.startTracking(sizeDataTracker, 1f)
+	override fun defineSynchedData(builder: SynchedEntityData.Builder) {
+		builder.define(rollDataTracker, 0f)
+		builder.define(sizeDataTracker, 1f)
 	}
 
-	override fun onTrackedDataSet(data: TrackedData<*>) {
+	override fun onSyncedDataUpdated(data: EntityDataAccessor<*>) {
 		when (data) {
-			sizeDataTracker -> this.clientSize = dataTracker.get(sizeDataTracker)
-			rollDataTracker -> this.clientRoll = dataTracker.get(rollDataTracker)
+			sizeDataTracker -> this.clientSize = entityData.get(sizeDataTracker)
+			rollDataTracker -> this.clientRoll = entityData.get(rollDataTracker)
 		}
 	}
 
 	companion object {
-		private val sizeDataTracker: TrackedData<Float> = DataTracker.registerData(BaseSpecklike::class.java, TrackedDataHandlerRegistry.FLOAT)
-		private val rollDataTracker: TrackedData<Float> = DataTracker.registerData(BaseSpecklike::class.java, TrackedDataHandlerRegistry.FLOAT)
+		private val sizeDataTracker: EntityDataAccessor<Float> = SynchedEntityData.defineId(BaseSpecklike::class.java, EntityDataSerializers.FLOAT)
+		private val rollDataTracker: EntityDataAccessor<Float> = SynchedEntityData.defineId(BaseSpecklike::class.java, EntityDataSerializers.FLOAT)
 	}
 }

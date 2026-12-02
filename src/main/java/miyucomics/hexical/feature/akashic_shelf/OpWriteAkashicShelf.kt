@@ -11,8 +11,8 @@ import at.petrak.hexcasting.api.casting.mishaps.MishapBadBlock
 import at.petrak.hexcasting.common.blocks.akashic.BlockEntityAkashicBookshelf
 import at.petrak.hexcasting.common.lib.HexBlocks
 import miyucomics.hexical.misc.CastingUtils
-import net.minecraft.block.BlockState
-import net.minecraft.util.math.BlockPos
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.core.BlockPos
 
 object OpWriteAkashicShelf : SpellAction {
 	override val argc = 3
@@ -20,7 +20,7 @@ object OpWriteAkashicShelf : SpellAction {
 		val pos = args.getBlockPos(0, argc)
 		env.assertPosInRange(pos)
 		val state = env.world.getBlockState(pos)
-		if (!state.isOf(HexBlocks.AKASHIC_BOOKSHELF))
+		if (!state.`is`(HexBlocks.AKASHIC_BOOKSHELF.get()))
 			throw MishapBadBlock.of(pos, "akashic_bookshelf")
 
 		val key = args.getPattern(1, argc)
@@ -33,9 +33,9 @@ object OpWriteAkashicShelf : SpellAction {
 		override fun cast(env: CastingEnvironment) {
 			shelf.clearIota()
 			shelf.setNewMapping(key, iota)
-			shelf.markDirty()
-			env.world!!.updateNeighborsAlways(pos, HexBlocks.AKASHIC_BOOKSHELF)
-			env.world!!.updateListeners(pos, state, state, 3)
+			shelf.setChanged()
+			env.world!!.updateNeighborsAt(pos, HexBlocks.AKASHIC_BOOKSHELF.get())
+			env.world!!.sendBlockUpdated(pos, state, state, 3)
 		}
 	}
 }

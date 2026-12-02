@@ -3,33 +3,33 @@ package miyucomics.hexical.feature.evocation
 import miyucomics.hexical.HexicalMain
 import miyucomics.hexical.init.HexicalSounds
 import miyucomics.hexical.misc.CastingUtils
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
+import miyucomics.hexical.neoforge.fabric.PacketByteBufs
+import miyucomics.hexical.neoforge.fabric.ServerPlayNetworking
 import net.minecraft.server.MinecraftServer
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.sound.SoundCategory
-import net.minecraft.util.Identifier
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.sounds.SoundSource
+import net.minecraft.resources.ResourceLocation
 
 object ServerEvocationManager {
-	val START_EVOKE_CHANNEL: Identifier = HexicalMain.id("start_evoking")
-	val END_EVOKING_CHANNEL: Identifier = HexicalMain.id("end_evoking")
+	val START_EVOKE_CHANNEL: ResourceLocation = HexicalMain.id("start_evoking")
+	val END_EVOKING_CHANNEL: ResourceLocation = HexicalMain.id("end_evoking")
 	const val EVOKE_DURATION: Int = 20
 
-	fun startEvocation(player: ServerPlayerEntity, server: MinecraftServer) {
+	fun startEvocation(player: ServerPlayer, server: MinecraftServer) {
 		if (!CastingUtils.isEnlightened(player))
 			return
 		player.evocationActive = true
 		player.evocationDuration = EVOKE_DURATION
-		player.world.playSound(null, player.x, player.y, player.z, HexicalSounds.EVOKING_MURMUR, SoundCategory.PLAYERS, 1f, 1f)
-		for (receiver in server.playerManager.playerList)
-			ServerPlayNetworking.send(receiver, START_EVOKE_CHANNEL, PacketByteBufs.create().also { it.writeUuid(player.uuid) })
+		player.level().playSound(null, player.x, player.y, player.z, HexicalSounds.EVOKING_MURMUR, SoundSource.PLAYERS, 1f, 1f)
+		for (receiver in server.playerList.players)
+			ServerPlayNetworking.tell(receiver, START_EVOKE_CHANNEL, PacketByteBufs.create().also { it.writeUUID(player.uuid) })
 	}
 
-	fun endEvocation(player: ServerPlayerEntity, server: MinecraftServer) {
+	fun endEvocation(player: ServerPlayer, server: MinecraftServer) {
 		if (!CastingUtils.isEnlightened(player))
 			return
 		player.evocationActive = false
-		for (receiver in server.playerManager.playerList)
-			ServerPlayNetworking.send(receiver, END_EVOKING_CHANNEL, PacketByteBufs.create().also { it.writeUuid(player.uuid) })
+		for (receiver in server.playerList.players)
+			ServerPlayNetworking.tell(receiver, END_EVOKING_CHANNEL, PacketByteBufs.create().also { it.writeUUID(player.uuid) })
 	}
 }

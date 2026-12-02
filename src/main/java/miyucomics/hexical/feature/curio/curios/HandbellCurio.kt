@@ -4,36 +4,34 @@ import at.petrak.hexcasting.api.casting.iota.Iota
 import miyucomics.hexical.HexicalMain
 import miyucomics.hexical.feature.curio.CurioItem
 import miyucomics.hexical.init.HexicalSounds
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
-import net.minecraft.entity.player.PlayerEntity
-import net.minecraft.item.ItemStack
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.sound.SoundCategory
-import net.minecraft.util.Hand
-import net.minecraft.util.TypedActionResult
-import net.minecraft.world.World
+import miyucomics.hexical.neoforge.fabric.PacketByteBufs
+import miyucomics.hexical.neoforge.fabric.ServerPlayNetworking
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.ItemStack
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.sounds.SoundSource
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.InteractionResultHolder
+import net.minecraft.world.level.Level
 
 object HandbellCurio : CurioItem() {
 	@JvmField
 	val CHANNEL = HexicalMain.id("handbell")
 
-	override fun use(world: World, user: PlayerEntity, hand: Hand): TypedActionResult<ItemStack> {
-		if (world.isClient)
-			return TypedActionResult.pass(user.getStackInHand(hand))
-		playSound(world as ServerWorld, user as ServerPlayerEntity)
-		return TypedActionResult.pass(user.getStackInHand(hand))
+	override fun use(world: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+		if (world.isClientSide)
+			return InteractionResultHolder.pass(user.getItemInHand(hand))
+		playSound(world as ServerLevel, user as ServerPlayer)
+		return InteractionResultHolder.pass(user.getItemInHand(hand))
 	}
 
-	override fun postCharmCast(user: ServerPlayerEntity, item: ItemStack, hand: Hand, world: ServerWorld, stack: List<Iota>) {
+	override fun postCharmCast(user: ServerPlayer, item: ItemStack, hand: InteractionHand, world: ServerLevel, stack: List<Iota>) {
 		playSound(world, user)
 	}
 
-	private fun playSound(world: ServerWorld, user: ServerPlayerEntity) {
-		world.players.forEach {
-			world.sendToPlayerIfNearby(it, false, user.x, user.y, user.z, ServerPlayNetworking.createS2CPacket(CHANNEL, PacketByteBufs.create().apply { writeUuid(user.uuid) }))
-		}
-		world.playSound(null, user.x, user.y, user.z, HexicalSounds.HANDBELL_CHIMES, SoundCategory.MASTER, 1f, 0.8f + HexicalMain.RANDOM.nextFloat() * 0.3f)
+	private fun playSound(world: ServerLevel, user: ServerPlayer) {
+		ServerPlayNetworking.sendNear(world, user.x, user.y, user.z, CHANNEL, PacketByteBufs.create().apply { writeUUID(user.uuid) })
+		world.playSound(null, user.x, user.y, user.z, HexicalSounds.HANDBELL_CHIMES, SoundSource.MASTER, 1f, 0.8f + HexicalMain.RANDOM.nextFloat() * 0.3f)
 	}
 }

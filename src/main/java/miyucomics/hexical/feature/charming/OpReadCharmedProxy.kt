@@ -13,6 +13,6 @@ object OpReadCharmedProxy : ConstMediaAction {
 		if (env !is CharmCastEnv)
 			throw NeedsCharmedItemMishap()
 		val dataHolder = IXplatAbstractions.INSTANCE.findDataHolder(env.stack) ?: throw MishapBadOffhandItem.of(env.stack, "iota.read")
-		return listOf(dataHolder.readIota(env.world) ?: return listOf(NullIota()))
+		return listOf(dataHolder.readIota() ?: return listOf(NullIota()))
 	}
 }

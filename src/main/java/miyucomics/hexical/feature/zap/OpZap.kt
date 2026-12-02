@@ -6,7 +6,7 @@ import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.getVec3
 import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.misc.MediaConstants
-import net.minecraft.util.math.Vec3d
+import net.minecraft.world.phys.Vec3
 import org.joml.Vector3f
 
 object OpZap : SpellAction {
@@ -20,9 +20,9 @@ object OpZap : SpellAction {
 		return SpellAction.Result(Spell(a, b.subtract(a), color), MediaConstants.DUST_UNIT / 100, listOf())
 	}
 
-	private data class Spell(val position: Vec3d, val offset: Vec3d, val color: Vec3d) : RenderedSpell {
+	private data class Spell(val position: Vec3, val offset: Vec3, val color: Vec3) : RenderedSpell {
 		override fun cast(env: CastingEnvironment) {
-			env.world.spawnParticles(ZapParticleEffect(Vector3f(offset.x.toFloat(), offset.y.toFloat(), offset.z.toFloat()), Vector3f(color.x.toFloat(), color.y.toFloat(), color.z.toFloat())), position.x, position.y, position.z, 1, 0.0, 0.0, 0.0, 0.0)
+			env.world.sendParticles(ZapParticleEffect(Vector3f(offset.x.toFloat(), offset.y.toFloat(), offset.z.toFloat()), Vector3f(color.x.toFloat(), color.y.toFloat(), color.z.toFloat())), position.x, position.y, position.z, 1, 0.0, 0.0, 0.0, 0.0)
 		}
 	}
 }

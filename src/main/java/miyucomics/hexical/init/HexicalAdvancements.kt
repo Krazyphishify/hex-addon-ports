@@ -1,60 +1,46 @@
 package miyucomics.hexical.init
 
-import com.google.gson.JsonObject
+import com.mojang.serialization.Codec
+import com.mojang.serialization.codecs.RecordCodecBuilder
 import miyucomics.hexical.HexicalMain
-import net.minecraft.advancement.criterion.AbstractCriterion
-import net.minecraft.advancement.criterion.AbstractCriterionConditions
-import net.minecraft.advancement.criterion.Criteria
-import net.minecraft.predicate.entity.AdvancementEntityPredicateDeserializer
-import net.minecraft.predicate.entity.LootContextPredicate
-import net.minecraft.registry.Registries
-import net.minecraft.registry.Registry
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.util.Identifier
+import miyucomics.hexical.neoforge.HexicalRegistrar
+import net.minecraft.advancements.critereon.ContextAwarePredicate
+import net.minecraft.advancements.critereon.EntityPredicate
+import net.minecraft.advancements.critereon.SimpleCriterionTrigger
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.server.level.ServerPlayer
+import java.util.Optional
 
 object HexicalAdvancements {
-	val AR: SpecklikeCriterion = Criteria.register(SpecklikeCriterion())
-	val CONJURE_CAKE: ConjureCakeCriterion = Criteria.register(ConjureCakeCriterion())
-	val HEXTITO_QUINE: HextitoQuineCriterion = Criteria.register(HextitoQuineCriterion())
-	val TRANSITION_SHEEP: TransitionSheepCriterion = Criteria.register(TransitionSheepCriterion())
-	val WISH: WishCriterion = Criteria.register(WishCriterion())
+	val AR = trigger("specklike")
+	val CONJURE_CAKE = trigger("conjure_cake")
+	val HEXTITO_QUINE = trigger("hextito_quine")
+	val TRANSITION_SHEEP = trigger("transition_sheep")
+	val WISH = trigger("wish")
 
-	val EVOCATION_STATISTIC: Identifier = HexicalMain.id("evocation")
+	val EVOCATION_STATISTIC: ResourceLocation = HexicalMain.id("evocation")
+
+	// NeoForge 1.21.1 port: triggers are registered through the trigger_type registry (via RegisterEvent).
+	private fun trigger(name: String) = HexicalRegistrar.register(BuiltInRegistries.TRIGGER_TYPES, HexicalMain.id(name), HexicalTrigger())
 
 	fun init() {
-		Registry.register(Registries.CUSTOM_STAT, EVOCATION_STATISTIC, EVOCATION_STATISTIC)
+		HexicalRegistrar.register(BuiltInRegistries.CUSTOM_STAT, EVOCATION_STATISTIC, EVOCATION_STATISTIC)
 	}
 }
 
-abstract class BaseCriterion<T : BaseCriterion.BaseCondition>(private val id: Identifier) : AbstractCriterion<T>() {
-	override fun conditionsFromJson(obj: JsonObject, playerPredicate: LootContextPredicate, predicateDeserializer: AdvancementEntityPredicateDeserializer): T = createCondition()
-	abstract class BaseCondition(id: Identifier) : AbstractCriterionConditions(id, LootContextPredicate.EMPTY)
-	fun trigger(player: ServerPlayerEntity) = trigger(player) { true }
-	protected abstract fun createCondition(): T
-	override fun getId(): Identifier = id
-}
+/** A trigger with no conditions besides the optional player predicate (1.21 replacement for upstream's BaseCriterion). */
+class HexicalTrigger : SimpleCriterionTrigger<HexicalTrigger.Instance>() {
+	override fun codec(): Codec<Instance> = Instance.CODEC
+	fun trigger(player: ServerPlayer) = trigger(player) { true }
 
-class ConjureCakeCriterion : BaseCriterion<ConjureCakeCriterion.Condition>(HexicalMain.id("conjure_cake")) {
-	override fun createCondition() = Condition()
-	class Condition : BaseCondition(HexicalMain.id("conjure_cake"))
-}
+	data class Instance(private val playerPredicate: Optional<ContextAwarePredicate>) : SimpleCriterionTrigger.SimpleInstance {
+		override fun player() = playerPredicate
 
-class HextitoQuineCriterion : BaseCriterion<HextitoQuineCriterion.Condition>(HexicalMain.id("hextito_quine")) {
-	override fun createCondition() = Condition()
-	class Condition : BaseCondition(HexicalMain.id("hextito_quine"))
-}
-
-class SpecklikeCriterion : BaseCriterion<SpecklikeCriterion.Condition>(HexicalMain.id("specklike")) {
-	override fun createCondition() = Condition()
-	class Condition : BaseCondition(HexicalMain.id("specklike"))
-}
-
-class TransitionSheepCriterion : BaseCriterion<TransitionSheepCriterion.Condition>(HexicalMain.id("transition_sheep")) {
-	override fun createCondition() = Condition()
-	class Condition : BaseCondition(HexicalMain.id("transition_sheep"))
-}
-
-class WishCriterion : BaseCriterion<WishCriterion.Condition>(HexicalMain.id("wish")) {
-	override fun createCondition() = Condition()
-	class Condition : BaseCondition(HexicalMain.id("wish"))
+		companion object {
+			val CODEC: Codec<Instance> = RecordCodecBuilder.create { inst ->
+				inst.group(EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Instance::player)).apply(inst, ::Instance)
+			}
+		}
+	}
 }

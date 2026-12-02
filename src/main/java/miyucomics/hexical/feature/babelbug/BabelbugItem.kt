@@ -1,37 +1,38 @@
 package miyucomics.hexical.feature.babelbug
 
+import miyucomics.hexical.neoforge.customTagOrEmpty
+import miyucomics.hexical.neoforge.editTag
 import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.iota.ListIota
 import at.petrak.hexcasting.api.item.IotaHolderItem
 import at.petrak.hexcasting.api.utils.putList
 import miyucomics.hexical.init.HexicalSounds
 import miyucomics.hexical.misc.HexSerialization
-import net.minecraft.entity.player.PlayerEntity
-import net.minecraft.item.Item
-import net.minecraft.item.ItemStack
-import net.minecraft.sound.SoundCategory
-import net.minecraft.util.Hand
-import net.minecraft.util.Rarity
-import net.minecraft.util.TypedActionResult
-import net.minecraft.world.World
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemStack
+import net.minecraft.sounds.SoundSource
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.item.Rarity
+import net.minecraft.world.InteractionResultHolder
+import net.minecraft.world.level.Level
 
-object BabelbugItem : Item(Settings().maxCount(1).rarity(Rarity.UNCOMMON)), IotaHolderItem {
-	override fun use(world: World, user: PlayerEntity, hand: Hand): TypedActionResult<ItemStack> {
-		val stack = user.getStackInHand(hand)
-		val nbt = stack.orCreateNbt
-		nbt.putBoolean("active", !nbt.getBoolean("active"))
-		if (world.isClient)
-			world.playSound(user.x, user.y, user.z, HexicalSounds.BABELBUG_CHIRPS, SoundCategory.MASTER, 1f, 1f, true)
-		return TypedActionResult.success(stack)
+object BabelbugItem : Item(Properties().stacksTo(1).rarity(Rarity.UNCOMMON)), IotaHolderItem {
+	override fun use(world: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+		val stack = user.getItemInHand(hand)
+		stack.editTag { nbt -> nbt.putBoolean("active", !nbt.getBoolean("active")) }
+		if (world.isClientSide)
+			world.playLocalSound(user.x, user.y, user.z, HexicalSounds.BABELBUG_CHIRPS, SoundSource.MASTER, 1f, 1f, true)
+		return InteractionResultHolder.success(stack)
 	}
 
 	override fun writeable(stack: ItemStack) = true
-	override fun readIotaTag(stack: ItemStack) = null
+	override fun readIota(stack: ItemStack): Iota? = null
 	override fun canWrite(stack: ItemStack, iota: Iota?) = iota == null || iota is ListIota
 	override fun writeDatum(stack: ItemStack, iota: Iota?) {
 		if (iota == null)
-			stack.orCreateNbt.remove("program")
+			stack.editTag { it.remove("program") }
 		else
-			stack.orCreateNbt.putList("program", HexSerialization.serializeHex((iota as ListIota).list.toList()))
+			stack.editTag { it.putList("program", HexSerialization.serializeHex((iota as ListIota).list.toList())) }
 	}
 }

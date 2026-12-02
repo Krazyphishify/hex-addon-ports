@@ -11,7 +11,7 @@ import miyucomics.hexical.feature.specklike.BaseSpecklike
 object OpKillSpecklike : SpellAction {
 	override val argc = 1
 	override fun execute(args: List<Iota>, env: CastingEnvironment): SpellAction.Result {
-		val specklike = args.getEntity(0, argc)
+		val specklike = args.getEntity(env.world, 0, argc)
 		if (specklike !is BaseSpecklike)
 			throw MishapBadEntity.of(specklike, "specklike")
 		return SpellAction.Result(Spell(specklike), 0, listOf())

@@ -1,5 +1,6 @@
 package miyucomics.hexical.feature.specialized_breaking
 
+import net.minecraft.core.registries.Registries
 import at.petrak.hexcasting.api.casting.RenderedSpell
 import at.petrak.hexcasting.api.casting.castables.SpellAction
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
@@ -9,12 +10,12 @@ import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.misc.MediaConstants
 import at.petrak.hexcasting.api.mod.HexConfig
 import at.petrak.hexcasting.xplat.IXplatAbstractions
-import net.minecraft.block.Block
-import net.minecraft.enchantment.Enchantments
-import net.minecraft.item.ItemStack
-import net.minecraft.item.Items
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.util.math.BlockPos
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.item.enchantment.Enchantments
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.core.BlockPos
 
 object OpBreakFortune : SpellAction {
 	override val argc = 2
@@ -31,13 +32,13 @@ object OpBreakFortune : SpellAction {
 			val tier = HexConfig.server().opBreakHarvestLevel()
 			if (
 				!state.isAir
-                && state.getHardness(env.world, pos) >= 0f
-                && IXplatAbstractions.INSTANCE.isCorrectTierForDrops(tier, state)
-                && IXplatAbstractions.INSTANCE.isBreakingAllowed(env.world, pos, state, env.castingEntity as? ServerPlayerEntity)
+                && state.getDestroySpeed(env.world, pos) >= 0f
+                && !state.`is`(tier.incorrectBlocksForDrops) // NeoForge 1.21.1 port: tiers are now an incorrect-for-drops block tag
+                && IXplatAbstractions.INSTANCE.isBreakingAllowed(env.world, pos, state, env.castingEntity as? ServerPlayer)
 			) {
 				val blockEntity = env.world.getBlockEntity(pos)
-				Block.dropStacks(state, env.world, pos, blockEntity, null, ItemStack(Items.DIAMOND_PICKAXE).apply { addEnchantment(Enchantments.FORTUNE, level + 1) })
-				env.world.breakBlock(pos, false)
+				Block.dropResources(state, env.world, pos, blockEntity, null, ItemStack(Items.DIAMOND_PICKAXE).apply { enchant(env.world.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.FORTUNE), level + 1) })
+				env.world.destroyBlock(pos, false)
 			}
 		}
 	}

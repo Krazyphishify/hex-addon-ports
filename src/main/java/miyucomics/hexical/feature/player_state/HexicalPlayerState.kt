@@ -10,8 +10,8 @@ import miyucomics.hexical.feature.player_state.types.PlayerTicker
 import miyucomics.hexical.feature.telepathy.KeybindField
 import miyucomics.hexical.feature.telepathy.KeybindTicker
 import miyucomics.hexical.feature.wristpocket.WristpocketField
-import net.minecraft.entity.player.PlayerEntity
-import net.minecraft.nbt.NbtCompound
+import net.minecraft.world.entity.player.Player
+import net.minecraft.nbt.CompoundTag
 import kotlin.reflect.KClass
 
 class HexicalPlayerState {
@@ -34,25 +34,25 @@ class HexicalPlayerState {
 		registerTicker(PlayerItemCacheTicker())
 	}
 
-	fun tick(player: PlayerEntity) {
+	fun tick(player: Player) {
 		for (ticker in tickers)
 			ticker.tick(player)
 	}
 
-	fun readNbt(compound: NbtCompound) {
+	fun readNbt(compound: CompoundTag) {
 		for (field in fields.values)
 			field.readNbt(compound)
 	}
 
-	fun writeNbt(compound: NbtCompound) {
+	fun writeNbt(compound: CompoundTag) {
 		for (field in fields.values)
 			field.writeNbt(compound)
 	}
 
-	fun handleRespawn(new: PlayerEntity, old: PlayerEntity) {
+	fun handleRespawn(new: Player, old: Player) {
 		for (field in fields.values)
 			field.handleRespawn(new, old)
 	}
 }
 
-fun PlayerEntity.getHexicalPlayerState() = (this as PlayerEntityMinterface).getHexicalPlayerState()
+fun Player.getHexicalPlayerState() = (this as PlayerEntityMinterface).getHexicalPlayerState()

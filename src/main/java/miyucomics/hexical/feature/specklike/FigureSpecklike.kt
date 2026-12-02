@@ -1,59 +1,60 @@
 package miyucomics.hexical.feature.specklike
 
+import miyucomics.hexical.neoforge.IotaNbt
 import at.petrak.hexcasting.api.pigment.FrozenPigment
 import at.petrak.hexcasting.api.utils.putCompound
-import net.minecraft.entity.EntityType
-import net.minecraft.entity.data.DataTracker
-import net.minecraft.entity.data.TrackedData
-import net.minecraft.entity.data.TrackedDataHandlerRegistry
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.world.World
+import net.minecraft.world.entity.EntityType
+import net.minecraft.network.syncher.SynchedEntityData
+import net.minecraft.network.syncher.EntityDataAccessor
+import net.minecraft.network.syncher.EntityDataSerializers
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.level.Level
 
 // Specks that do not render text or blocks or entities, and instead just render lines, polygons, etc...
 // Comes with utilities like thickness, storing and automatic compatibility with pigments and the pigment splashing pattern
 // Also comes with an NBT compound data tracker for storing information and a utility method to update client-sided caches
-abstract class FigureSpecklike(entityType: EntityType<out FigureSpecklike>, world: World) : BaseSpecklike(entityType, world) {
+abstract class FigureSpecklike(entityType: EntityType<out FigureSpecklike>, world: Level) : BaseSpecklike(entityType, world) {
 	var clientPigment: FrozenPigment = FrozenPigment.DEFAULT.get()
 	var clientThickness = 1f
 
-	fun setThickness(thickness: Float) = dataTracker.set(thicknessDataTracker, thickness)
-	fun setPigment(pigment: FrozenPigment) = dataTracker.set(pigmentDataTracker, pigment.serializeToNBT())
+	fun setThickness(thickness: Float) = entityData.set(thicknessDataTracker, thickness)
+	fun setPigment(pigment: FrozenPigment) = entityData.set(pigmentDataTracker, IotaNbt.serializePigment(pigment) as CompoundTag)
 
-	override fun readCustomDataFromNbt(nbt: NbtCompound) {
-		super.readCustomDataFromNbt(nbt)
-		dataTracker.set(shapeDataTracker, nbt.getCompound("shape"))
-		dataTracker.set(pigmentDataTracker, nbt.getCompound("pigment"))
-		dataTracker.set(thicknessDataTracker, nbt.getFloat("thickness"))
+	override fun readAdditionalSaveData(nbt: CompoundTag) {
+		super.readAdditionalSaveData(nbt)
+		entityData.set(shapeDataTracker, nbt.getCompound("shape"))
+		entityData.set(pigmentDataTracker, nbt.getCompound("pigment"))
+		entityData.set(thicknessDataTracker, nbt.getFloat("thickness"))
 	}
 
-	override fun writeCustomDataToNbt(nbt: NbtCompound) {
-		super.writeCustomDataToNbt(nbt)
-		nbt.putCompound("shape", dataTracker.get(shapeDataTracker))
-		nbt.putCompound("pigment", dataTracker.get(pigmentDataTracker))
-		nbt.putFloat("thickness", dataTracker.get(thicknessDataTracker))
+	override fun addAdditionalSaveData(nbt: CompoundTag) {
+		super.addAdditionalSaveData(nbt)
+		nbt.putCompound("shape", entityData.get(shapeDataTracker))
+		nbt.putCompound("pigment", entityData.get(pigmentDataTracker))
+		nbt.putFloat("thickness", entityData.get(thicknessDataTracker))
 	}
 
-	override fun initDataTracker() {
-		super.initDataTracker()
-		dataTracker.startTracking(shapeDataTracker, NbtCompound())
-		dataTracker.startTracking(pigmentDataTracker, NbtCompound())
-		dataTracker.startTracking(thicknessDataTracker, 1f)
+	override fun defineSynchedData(builder: SynchedEntityData.Builder) {
+		super.defineSynchedData(builder)
+		builder.define(shapeDataTracker, CompoundTag())
+		builder.define(pigmentDataTracker, CompoundTag())
+		builder.define(thicknessDataTracker, 1f)
 	}
 
-	override fun onTrackedDataSet(data: TrackedData<*>) {
+	override fun onSyncedDataUpdated(data: EntityDataAccessor<*>) {
 		when (data) {
-			shapeDataTracker -> processShape(dataTracker.get(shapeDataTracker))
-			pigmentDataTracker -> this.clientPigment = FrozenPigment.fromNBT(dataTracker.get(pigmentDataTracker))
-			thicknessDataTracker -> this.clientThickness = dataTracker.get(thicknessDataTracker)
-			else -> super.onTrackedDataSet(data)
+			shapeDataTracker -> processShape(entityData.get(shapeDataTracker))
+			pigmentDataTracker -> this.clientPigment = IotaNbt.deserializePigment(entityData.get(pigmentDataTracker))
+			thicknessDataTracker -> this.clientThickness = entityData.get(thicknessDataTracker)
+			else -> super.onSyncedDataUpdated(data)
 		}
 	}
 
-	abstract fun processShape(shape: NbtCompound)
+	abstract fun processShape(shape: CompoundTag)
 
 	companion object {
-		val shapeDataTracker: TrackedData<NbtCompound> = DataTracker.registerData(BaseSpecklike::class.java, TrackedDataHandlerRegistry.NBT_COMPOUND)
-		private val pigmentDataTracker: TrackedData<NbtCompound> = DataTracker.registerData(BaseSpecklike::class.java, TrackedDataHandlerRegistry.NBT_COMPOUND)
-		private val thicknessDataTracker: TrackedData<Float> = DataTracker.registerData(BaseSpecklike::class.java, TrackedDataHandlerRegistry.FLOAT)
+		val shapeDataTracker: EntityDataAccessor<CompoundTag> = SynchedEntityData.defineId(BaseSpecklike::class.java, EntityDataSerializers.COMPOUND_TAG)
+		private val pigmentDataTracker: EntityDataAccessor<CompoundTag> = SynchedEntityData.defineId(BaseSpecklike::class.java, EntityDataSerializers.COMPOUND_TAG)
+		private val thicknessDataTracker: EntityDataAccessor<Float> = SynchedEntityData.defineId(BaseSpecklike::class.java, EntityDataSerializers.FLOAT)
 	}
 }

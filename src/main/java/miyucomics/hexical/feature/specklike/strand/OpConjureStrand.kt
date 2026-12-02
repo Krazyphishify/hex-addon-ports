@@ -9,8 +9,8 @@ import at.petrak.hexcasting.api.casting.iota.EntityIota
 import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.misc.MediaConstants
 import miyucomics.hexical.init.HexicalAdvancements
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.util.math.Vec3d
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.phys.Vec3
 
 object OpConjureStrand : SpellAction {
 	override val argc = 1
@@ -20,18 +20,18 @@ object OpConjureStrand : SpellAction {
 		return SpellAction.Result(Spell(position), MediaConstants.DUST_UNIT / 4, listOf())
 	}
 
-	private data class Spell(val position: Vec3d) : RenderedSpell {
+	private data class Spell(val position: Vec3) : RenderedSpell {
 		override fun cast(env: CastingEnvironment) {}
 		override fun cast(env: CastingEnvironment, image: CastingImage): CastingImage {
-			if (env.castingEntity is ServerPlayerEntity)
-				HexicalAdvancements.AR.trigger(env.castingEntity as ServerPlayerEntity)
+			if (env.castingEntity is ServerPlayer)
+				HexicalAdvancements.AR.trigger(env.castingEntity as ServerPlayer)
 
 			val strand = StrandEntity(env.world)
-			strand.setPosition(position)
+			strand.setPos(position)
 			strand.setPigment(env.pigment)
 
-			env.world.spawnEntity(strand)
-			return image.copy(stack = image.stack.toList().plus(EntityIota(strand)))
+			env.world.addFreshEntity(strand)
+			return image.copy(stack = image.stack.appended(EntityIota(strand)))
 		}
 	}
 }

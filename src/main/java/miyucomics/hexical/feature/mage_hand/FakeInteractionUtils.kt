@@ -1,85 +1,81 @@
 package miyucomics.hexical.feature.mage_hand
 
 import com.mojang.authlib.GameProfile
-import net.fabricmc.fabric.api.entity.FakePlayer
-import net.fabricmc.fabric.api.event.player.UseBlockCallback
-import net.fabricmc.fabric.api.event.player.UseEntityCallback
-import net.minecraft.entity.EntityPose
-import net.minecraft.entity.projectile.ProjectileUtil
-import net.minecraft.item.ItemStack
-import net.minecraft.item.ItemUsageContext
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.util.ActionResult
-import net.minecraft.util.Hand
-import net.minecraft.util.hit.BlockHitResult
-import net.minecraft.util.hit.EntityHitResult
-import net.minecraft.util.hit.HitResult
-import net.minecraft.util.math.BlockPos
-import net.minecraft.util.math.Box
-import net.minecraft.util.math.Direction
-import net.minecraft.util.math.Vec3d
-import net.minecraft.world.RaycastContext
+import net.neoforged.neoforge.common.CommonHooks
+import net.neoforged.neoforge.common.util.FakePlayer
+import net.neoforged.neoforge.common.util.FakePlayerFactory
+import net.minecraft.world.entity.Pose
+import net.minecraft.world.entity.projectile.ProjectileUtil
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.context.UseOnContext
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.InteractionResult
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.EntityHitResult
+import net.minecraft.world.phys.HitResult
+import net.minecraft.core.BlockPos
+import net.minecraft.world.phys.AABB
+import net.minecraft.core.Direction
+import net.minecraft.world.phys.Vec3
+import net.minecraft.world.level.ClipContext
 import kotlin.math.atan2
 import kotlin.math.sqrt
 
 object FakeInteractionUtils {
-	private fun createFakePlayer(world: ServerWorld, pos: Vec3d, lookDir: Vec3d, stack: ItemStack, owner: ServerPlayerEntity?, sneak: Boolean): FakePlayer {
+	private fun createFakePlayer(world: ServerLevel, pos: Vec3, lookDir: Vec3, stack: ItemStack, owner: ServerPlayer?, sneak: Boolean): FakePlayer {
 		val fakePlayer = if (owner == null)
-			FakePlayer.get(world)
+			FakePlayerFactory.getMinecraft(world)
 		else
-			FakePlayer.get(world, GameProfile(owner.uuid, "[Hexical Mage Hand]"))
+			FakePlayerFactory.get(world, GameProfile(owner.uuid, "[Hexical Mage InteractionHand]"))
 
-		val pose = if (sneak) EntityPose.CROUCHING else EntityPose.STANDING
+		val pose = if (sneak) Pose.CROUCHING else Pose.STANDING
 		fakePlayer.setPos(pos.x, pos.y - fakePlayer.getEyeHeight(pose), pos.z)
-		fakePlayer.isSneaking = sneak
+		fakePlayer.isShiftKeyDown = sneak
 
 		val horizon = sqrt(lookDir.x * lookDir.x + lookDir.z * lookDir.z)
 		val yaw = Math.toDegrees(atan2(-lookDir.x, lookDir.z)).toFloat()
 		val pitch = Math.toDegrees(atan2(-lookDir.y, horizon)).toFloat()
-		fakePlayer.yaw = yaw
-		fakePlayer.headYaw = yaw
-		fakePlayer.pitch = pitch
+		fakePlayer.yRot = yaw
+		fakePlayer.yHeadRot = yaw
+		fakePlayer.xRot = pitch
 
-		fakePlayer.setStackInHand(Hand.MAIN_HAND, stack)
+		fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, stack)
 		return fakePlayer
 	}
 
-	fun rightClickAt(world: ServerWorld, stack: ItemStack, owner: ServerPlayerEntity?, position: Vec3d, rotation: Vec3d, reach: Double = 4.5, sneak: Boolean = false): List<ItemStack> {
+	fun rightClickAt(world: ServerLevel, stack: ItemStack, owner: ServerPlayer?, position: Vec3, rotation: Vec3, reach: Double = 4.5, sneak: Boolean = false): List<ItemStack> {
 		val fakePlayer = createFakePlayer(world, position, rotation.normalize(), stack, owner, sneak)
-		val raycastEnd = position.add(rotation.multiply(reach))
-		val box = Box(position, raycastEnd).expand(1.0)
+		val raycastEnd = position.add(rotation.scale(reach))
+		val box = AABB(position, raycastEnd).inflate(1.0)
 
-		val blockHit = world.raycast(RaycastContext(position, raycastEnd, RaycastContext.ShapeType.OUTLINE, RaycastContext.FluidHandling.NONE, fakePlayer))
-		val entityHit = ProjectileUtil.raycast(fakePlayer, position, raycastEnd, box, { entity -> !entity.isSpectator && entity.canHit() }, blockHit?.pos?.squaredDistanceTo(position) ?: (reach * reach))
-		val hitResult = entityHit ?: blockHit ?: BlockHitResult.createMissed(raycastEnd, Direction.getFacing(rotation.x, rotation.y, rotation.z), BlockPos.ofFloored(raycastEnd))
+		val blockHit = world.clip(ClipContext(position, raycastEnd, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, fakePlayer))
+		val entityHit = ProjectileUtil.getEntityHitResult(fakePlayer, position, raycastEnd, box, { entity -> !entity.isSpectator && entity.isPickable }, blockHit?.location?.distanceToSqr(position) ?: (reach * reach))
+		val hitResult = entityHit ?: blockHit ?: BlockHitResult.miss(raycastEnd, Direction.getNearest(rotation.x, rotation.y, rotation.z), BlockPos.containing(raycastEnd))
 
-		var actionResult = ActionResult.PASS
+		var actionResult = InteractionResult.PASS
 		when (hitResult) {
 			is EntityHitResult -> {
 				val target = hitResult.entity
-				actionResult = UseEntityCallback.EVENT.invoker().interact(fakePlayer, world, Hand.MAIN_HAND, target, hitResult)
-				if (actionResult == ActionResult.PASS) actionResult = target.interactAt(fakePlayer, hitResult.pos, Hand.MAIN_HAND)
-				if (actionResult == ActionResult.PASS) actionResult = fakePlayer.interact(target, Hand.MAIN_HAND)
+				// NeoForge 1.21.1 port: Fabric's UseEntityCallback becomes NeoForge's EntityInteractSpecific event
+				actionResult = CommonHooks.onInteractEntityAt(fakePlayer, target, hitResult, InteractionHand.MAIN_HAND) ?: InteractionResult.PASS
+				if (actionResult == InteractionResult.PASS) actionResult = target.interactAt(fakePlayer, hitResult.location.subtract(target.position()), InteractionHand.MAIN_HAND)
+				if (actionResult == InteractionResult.PASS) actionResult = fakePlayer.interactOn(target, InteractionHand.MAIN_HAND)
 			}
 			is BlockHitResult if hitResult.type != HitResult.Type.MISS -> {
-				actionResult = UseBlockCallback.EVENT.invoker().interact(fakePlayer, world, Hand.MAIN_HAND, hitResult)
-				if (actionResult == ActionResult.PASS) {
-					val blockState = world.getBlockState(hitResult.blockPos)
-					if (!fakePlayer.isSneaking || fakePlayer.mainHandStack.isEmpty) actionResult = blockState.onUse(world, fakePlayer, Hand.MAIN_HAND, hitResult)
-					if (actionResult == ActionResult.PASS) {
-						actionResult = fakePlayer.getStackInHand(Hand.MAIN_HAND).useOnBlock(ItemUsageContext(fakePlayer, Hand.MAIN_HAND, hitResult))
-					}
-				}
+				// NeoForge 1.21.1 port: the game mode's useItemOn fires the RightClickBlock event (Fabric's UseBlockCallback),
+				// then tries the block (unless sneaking with an item) and then the held item, like the upstream steps did.
+				actionResult = fakePlayer.gameMode.useItemOn(fakePlayer, world, fakePlayer.mainHandItem, InteractionHand.MAIN_HAND, hitResult)
 			}
 		}
 
-		if (actionResult == ActionResult.PASS) {
-			val itemResult = fakePlayer.getStackInHand(Hand.MAIN_HAND).use(world, fakePlayer, Hand.MAIN_HAND)
-			if (itemResult.result.isAccepted)
-				fakePlayer.setStackInHand(Hand.MAIN_HAND, itemResult.value)
+		if (actionResult == InteractionResult.PASS) {
+			val itemResult = fakePlayer.mainHandItem.use(world, fakePlayer, InteractionHand.MAIN_HAND)
+			if (itemResult.result.consumesAction())
+				fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, itemResult.getObject())
 		}
 
-		return fakePlayer.inventory.main + fakePlayer.inventory.armor + fakePlayer.inventory.offHand
+		return fakePlayer.inventory.items + fakePlayer.inventory.armor + fakePlayer.inventory.offhand
 	}
 }

@@ -1,91 +1,63 @@
 package miyucomics.hexical.feature.transmuting
 
-import com.google.gson.*
-import com.mojang.serialization.JsonOps
-import net.minecraft.item.ItemStack
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.nbt.NbtElement
-import net.minecraft.nbt.NbtOps
-import net.minecraft.network.PacketByteBuf
-import net.minecraft.recipe.Ingredient
-import net.minecraft.recipe.RecipeSerializer
-import net.minecraft.registry.Registries
-import net.minecraft.util.Identifier
+import com.mojang.datafixers.util.Either
+import com.mojang.serialization.Codec
+import com.mojang.serialization.MapCodec
+import com.mojang.serialization.codecs.RecordCodecBuilder
+import net.minecraft.core.component.DataComponentPatch
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.network.RegistryFriendlyByteBuf
+import net.minecraft.network.codec.ByteBufCodecs
+import net.minecraft.network.codec.StreamCodec
+import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.crafting.Ingredient
+import net.minecraft.world.item.crafting.RecipeSerializer
 
+/**
+ * NeoForge 1.21.1 port: the Gson-based reader and FriendlyByteBuf read/write became a MapCodec and StreamCodec.
+ * The JSON format is unchanged: "input" (an ingredient), "cost" (optional, default 0) and "output", which is one item
+ * or a list of items. Each item is an id string or {"item", "count", ...}. Upstream's optional "nbt" field became
+ * "components" (an item component patch), since 1.21 stacks have no NBT; none of Hexical's own recipes use it.
+ */
 class TransmutingSerializer : RecipeSerializer<TransmutingRecipe> {
-	override fun read(recipeId: Identifier, json: JsonObject): TransmutingRecipe {
-		val recipeJson: DataFormat = Gson().fromJson(json, DataFormat::class.java)
-		if (recipeJson.input == null)
-			throw JsonSyntaxException("Input is missing in recipe $recipeId")
-		if (recipeJson.output == null)
-			throw JsonSyntaxException("Output is missing in recipe $recipeId")
-
-		val outputs = when (val output = recipeJson.output) {
-			is JsonArray -> output.map { deriveSingleItem(it, recipeId) }
-			else -> listOf(deriveSingleItem(output, recipeId))
-		}
-
-		return TransmutingRecipe(recipeId, Ingredient.fromJson(recipeJson.input), recipeJson.cost, outputs)
-	}
-
-	override fun write(buf: PacketByteBuf, recipe: TransmutingRecipe) {
-		recipe.input.write(buf)
-		buf.writeLong(recipe.cost)
-		buf.writeInt(recipe.output.size)
-		for (item in recipe.output)
-			buf.writeItemStack(item)
-	}
-
-	override fun read(id: Identifier, buf: PacketByteBuf): TransmutingRecipe {
-		val input = Ingredient.fromPacket(buf)
-		val mediaCost = buf.readLong()
-
-		val outputs = mutableListOf<ItemStack>()
-		val length = buf.readInt()
-		for (i in 0 until length)
-			outputs.add(buf.readItemStack())
-
-		return TransmutingRecipe(id, input, mediaCost, outputs)
-	}
+	override fun codec(): MapCodec<TransmutingRecipe> = CODEC
+	override fun streamCodec(): StreamCodec<RegistryFriendlyByteBuf, TransmutingRecipe> = STREAM_CODEC
 
 	companion object {
 		val INSTANCE: TransmutingSerializer = TransmutingSerializer()
 
-		fun deriveSingleItem(thing: JsonElement, recipeId: Identifier): ItemStack {
-			return when (thing) {
-				is JsonObject -> deriveComplexItem(thing, recipeId)
-				is JsonPrimitive -> ItemStack(Registries.ITEM.getOrEmpty(Identifier(thing.asString)).orElseThrow { JsonSyntaxException("No such item $thing") })
-				else -> throw IllegalStateException("$thing is not a valid single item stack format.")
-			}
+		private val COMPLEX_ITEM: Codec<ItemStack> = RecordCodecBuilder.create { inst ->
+			inst.group(
+				BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").forGetter(ItemStack::getItem),
+				Codec.INT.optionalFieldOf("count", 1).forGetter(ItemStack::getCount),
+				DataComponentPatch.CODEC.optionalFieldOf("components", DataComponentPatch.EMPTY).forGetter(ItemStack::getComponentsPatch)
+			).apply(inst) { item: Item, count: Int, patch: DataComponentPatch -> ItemStack(BuiltInRegistries.ITEM.wrapAsHolder(item), count, patch) }
 		}
 
-		private fun deriveComplexItem(output: JsonObject, recipeId: Identifier): ItemStack {
-			var outputCount = 1
-			var outputNBT: NbtElement? = null
+		private val SINGLE_ITEM: Codec<ItemStack> = Codec.either(BuiltInRegistries.ITEM.byNameCodec(), COMPLEX_ITEM).xmap(
+			{ either -> either.map({ ItemStack(it) }, { it }) },
+			{ stack -> if (stack.count == 1 && stack.componentsPatch.isEmpty) Either.left(stack.item) else Either.right(stack) }
+		)
 
-			val outputItemID: String = output.get("item").asString
-			val outputItem = Registries.ITEM.getOrEmpty(Identifier(outputItemID)).orElseThrow { JsonSyntaxException("No such item $outputItemID") }
+		private val OUTPUTS: Codec<List<ItemStack>> = Codec.either(SINGLE_ITEM.listOf(), SINGLE_ITEM).xmap(
+			{ either -> either.map({ it }, { listOf(it) }) },
+			{ list -> if (list.size == 1) Either.right(list[0]) else Either.left(list) }
+		)
 
-			if (output.has("count"))
-				outputCount = output.get("count").asInt
-			if (output.has("nbt"))
-				outputNBT = JsonOps.INSTANCE.convertTo(NbtOps.INSTANCE, output.get("nbt"))
-
-			val outputStack = ItemStack(outputItem, outputCount)
-			if (outputNBT != null) {
-				if (outputNBT is NbtCompound)
-					outputStack.nbt = outputNBT
-				else
-					throw IllegalStateException("Weird NBT: $outputItemID in recipe $recipeId")
-			}
-
-			return outputStack
+		val CODEC: MapCodec<TransmutingRecipe> = RecordCodecBuilder.mapCodec { inst ->
+			inst.group(
+				Ingredient.CODEC_NONEMPTY.fieldOf("input").forGetter(TransmutingRecipe::input),
+				Codec.LONG.optionalFieldOf("cost", 0L).forGetter(TransmutingRecipe::cost),
+				OUTPUTS.fieldOf("output").forGetter(TransmutingRecipe::output)
+			).apply(inst, ::TransmutingRecipe)
 		}
+
+		val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, TransmutingRecipe> = StreamCodec.composite(
+			Ingredient.CONTENTS_STREAM_CODEC, TransmutingRecipe::input,
+			ByteBufCodecs.VAR_LONG, TransmutingRecipe::cost,
+			ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()), TransmutingRecipe::output,
+			::TransmutingRecipe
+		)
 	}
-}
-
-private class DataFormat {
-	val input: JsonObject? = null
-	val output: JsonElement? = null
-	val cost: Long = 0
 }

@@ -1,0 +1,92 @@
+# Unofficial NeoForge 1.21.1 port
+
+This branch (`neoforge-1.21.1`) is an unofficial port of **Hexical** by **miyucomics**
+(https://github.com/miyucomics/hexical) from Fabric 1.20.1 to NeoForge 1.21.1.
+All credit for the mod's design, code and assets goes to the original author.
+
+License: MIT (upstream `LICENSE`, shipped in the jar as `LICENSE_hexical`).
+
+Please report port-specific bugs to the port, not to the original author.
+
+Ported from upstream commit 75642dfc6 (`main`).
+
+## Targets
+- Minecraft 1.21.1, NeoForge 21.1.230+
+- Hex Casting 0.12.0-devel-pre-68 (Jenkins build, jar in `libs/`)
+- Hexpose (NeoForge port) and MoreIotas (NeoForge port rebuilt for Hex #68), jars in `libs/`, required as upstream
+- Patchouli (already required by Hex Casting)
+- Kotlin for Forge 5.x
+- Player Animator `2.0.4+1.21.1` (bundled with jarJar, so it does not need installing separately)
+
+## How the port is put together
+Upstream source was converted from Yarn to Mojang names with a script, then fixed by hand. `src/client` was merged
+into `src/main`, and the generated resources were merged into `src/main/resources`. Upstream's data generators and
+EMI integration were not ported (EMI has no 1.21.1 NeoForge build used here).
+
+Small shims in `miyucomics.hexical.neoforge` stand in for the Fabric APIs upstream used:
+- `HexicalRegistrar`: queues upstream's `Registry.register` calls and flushes them in `RegisterEvent`. Because
+  blocks, items and entity types can only be built while registries are open, Hexical's content objects are first
+  touched from the first `RegisterEvent` (`beforeFirstRegister`), not from the mod constructor.
+- `Net`, `fabric/FabricNetShims`, `fabric/ClientPlayNetworking`: Fabric networking. Each upstream channel is its own
+  NeoForge payload carrying the same bytes, so the read/write code is unchanged.
+- `IotaNbt`: NBT (de)serialisation of iotas, pigments and patterns through Hex 0.12's codecs.
+- `StackNbt`, `StackNbtExt`: per-item NBT now lives in the `minecraft:custom_data` component under the same keys.
+- `fabric/ResourceReloadShims`: Fabric's `ResourceManagerHelper` (dyeing, flora and prestidigitation data),
+  backed by `AddReloadListenerEvent`.
+- `fabric/ItemTooltipCallback`: backed by `ItemTooltipEvent`.
+- `Registries`: registry access for codecs (server, else client).
+
+## Notable changes
+- **Cardinal Components** are gone. "Muted" is a synced NeoForge data attachment (`hexical:muted`). Specks,
+  strands, meshes, the hexburst and the gummy use Hex Casting's NeoForge iota/media capabilities.
+- **Hex 0.12 API**: codec-based iota types (dye, pigment), `TreeList` stacks, new `Mishap.execute` signature,
+  `HexPattern` built from a packed signature (`PatternCompat` rebuilds the old helpers), Hex's items/blocks are
+  suppliers. `CastingImage.userData` no longer exists, so the spell circle's "impetus hand" pedestal position is a
+  typed image component (`hexical:impetus_hand`).
+- **Media jar**: its data is now the `minecraft:block_entity_data` component instead of `BlockEntityTag` NBT. The
+  item renderer is a NeoForge client item extension.
+- **Transmuting recipes**: same JSON format, read with codecs. Upstream's optional per-item `"nbt"` field became
+  `"components"` (1.21 stacks have no NBT). None of Hexical's own recipes use it.
+- **Lei**: `ArmorMaterial` is now a record; the values and the texture location
+  (`minecraft:textures/models/armor/lei_layer_1.png`) are unchanged. The scrying zoom modifier is keyed by id.
+- **Access widener** translated to `META-INF/accesstransformer.cfg` (plus Parrot pitch and Wolf/Cat collar setters,
+  which are private in 1.21).
+- **Action tags** moved to `data/hexcasting/tags/hexcasting/action/` (1.21 tag folder layout); without this the
+  great-spell and per-world-pattern tags did not apply.
+- **Mixins**: all targets re-pointed at Mojang names and 1.21 signatures (e.g. `onUse` → Hex's `use` helper,
+  `drawHeart` → `renderHeart`, `damage`/`tryUseTotem` → `hurt`/`checkTotemDeathProtection`).
+- Fabric events → NeoForge: world render (`RenderLevelStageEvent`), tick, respawn (`PlayerEvent.Clone`),
+  login/dimension change, chat decoration (Babelbug → `ServerChatEvent`), mouse scroll, POI registration,
+  shader and extra model registration.
+
+Small behaviour notes (choices I made where the old API had no direct equivalent):
+- Babelbug: upstream cancelled a chat message by returning null when the hex left an empty stack; the port cancels
+  the `ServerChatEvent` instead.
+- Mage hand on entities passes the hit position relative to the entity (what vanilla does), where upstream passed
+  the absolute position. Block use goes through the game mode's `useItemOn`, which fires NeoForge's block event and
+  then tries the block and the item like upstream's steps.
+- Packets upstream sent through `ServerLevel.sendParticles(player, false, ...)` (private in 1.21) go to players
+  within 32 blocks, the same range that method used.
+- Toasts: `toasts.png` was split into sprites; the toast background is `toast/recipe`, the region upstream drew.
+- English names for the dye and pigment iota types (`hexcasting.iota.hexical:dye` / `:pigment`) were added by the
+  port; upstream had none.
+
+## Known issues
+- **Pattern clash with Hexpose**: Hexical's "absorb arm" (`aaqqadaqwqa`, WEST) has the same signature as
+  Hexpose's "enchantment compatibility". This is in the upstream versions ported; Hex Casting keeps the one
+  registered last (Hexpose), so absorb arm can't be cast while Hexpose is installed. Not changed by the port.
+- Speck entities log a harmless `defineId called for ...` warning (upstream defines a data key on the wrong class).
+
+## Tested (dedicated server + client, 1.21.1 NeoForge)
+Mod loads on both sides. No mixin errors at startup or when opening the casting GUI, summoning a sniffer,
+wandering trader and cat, and casting Erase (the spell circle and akashic shelf mixins were not exercised).
+Specks (with text), confetti, sparkle, lesser sentinels (render + resync on join), shaders on/off, wristpocket
+(saved to player data), mute / is-mute, prestidigitation on a hex candle, media jar (insert media, transmute
+obsidian via recipe, break → item keeps its media), pedestal holding and rendering an item, recipes loading,
+hex candle / sentinel bed / pedestal / jar block rendering.
+
+## Not tested
+Lamps and wishes, grimoires, charms and charmed-item input, driver dots, telepathy keybinds, evocation, magic
+missile, spikes, strands and meshes, conjured flora / dyeing (data loads, spells not cast), spell circle "absorb
+arm" (blocked by the clash above), patchouli pages added by Hexical, curio models and handbell animation, toasts,
+redstone pins, sniffer compelling, block mimicry ops.

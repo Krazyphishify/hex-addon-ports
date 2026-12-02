@@ -2,37 +2,37 @@ package miyucomics.hexical.feature.specklike.speck
 
 import miyucomics.hexical.feature.specklike.BaseSpecklike
 import miyucomics.hexical.init.HexicalEntities
-import net.minecraft.entity.EntityType
-import net.minecraft.entity.data.DataTracker
-import net.minecraft.entity.data.TrackedData
-import net.minecraft.entity.data.TrackedDataHandlerRegistry
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.text.Text
-import net.minecraft.world.World
+import net.minecraft.world.entity.EntityType
+import net.minecraft.network.syncher.SynchedEntityData
+import net.minecraft.network.syncher.EntityDataAccessor
+import net.minecraft.network.syncher.EntityDataSerializers
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.network.chat.Component
+import net.minecraft.world.level.Level
 
-class SpeckEntity(entityType: EntityType<out SpeckEntity>, world: World) : BaseSpecklike(entityType, world) {
-	constructor(world: World) : this(HexicalEntities.SPECK_ENTITY, world)
+class SpeckEntity(entityType: EntityType<out SpeckEntity>, world: Level) : BaseSpecklike(entityType, world) {
+	constructor(world: Level) : this(HexicalEntities.SPECK_ENTITY, world)
 
-	override fun readCustomDataFromNbt(nbt: NbtCompound) {
-		super.readCustomDataFromNbt(nbt)
-		dataTracker.set(textDataTracker, Text.Serializer.fromJson(nbt.getString("text")))
+	override fun readAdditionalSaveData(nbt: CompoundTag) {
+		super.readAdditionalSaveData(nbt)
+		entityData.set(textDataTracker, Component.Serializer.fromJson(nbt.getString("text"), level().registryAccess()))
 	}
 
-	override fun writeCustomDataToNbt(nbt: NbtCompound) {
-		super.writeCustomDataToNbt(nbt)
-		nbt.putString("text", Text.Serializer.toJson(dataTracker.get(textDataTracker)))
+	override fun addAdditionalSaveData(nbt: CompoundTag) {
+		super.addAdditionalSaveData(nbt)
+		nbt.putString("text", Component.Serializer.toJson(entityData.get(textDataTracker), level().registryAccess()))
 	}
 
-	fun setText(text: Text) {
-		dataTracker.set(textDataTracker, text)
+	fun setText(text: Component) {
+		entityData.set(textDataTracker, text)
 	}
 
-	override fun initDataTracker() {
-		super.initDataTracker()
-		dataTracker.startTracking(textDataTracker, Text.empty())
+	override fun defineSynchedData(builder: SynchedEntityData.Builder) {
+		super.defineSynchedData(builder)
+		builder.define(textDataTracker, Component.empty())
 	}
 
 	companion object {
-		val textDataTracker: TrackedData<Text> = DataTracker.registerData(BaseSpecklike::class.java, TrackedDataHandlerRegistry.TEXT_COMPONENT)
+		val textDataTracker: EntityDataAccessor<Component> = SynchedEntityData.defineId(BaseSpecklike::class.java, EntityDataSerializers.COMPONENT)
 	}
 }

@@ -3,7 +3,7 @@ package miyucomics.hexical.feature.item_cache
 import at.petrak.hexcasting.api.casting.iota.Iota
 import miyucomics.hexical.feature.player_state.getHexicalPlayerState
 import miyucomics.hexical.feature.player_state.types.PlayerField
-import net.minecraft.entity.player.PlayerEntity
+import net.minecraft.world.entity.player.Player
 
 // Hexical adds a lot of items that require quick and easy access, e.g. driver dots, babelbugs, and grimoires
 // Rather than do an inventory scan *per-pattern* which would outrageously tank performance,
@@ -20,4 +20,4 @@ class PlayerItemCacheField : PlayerField {
 	var netheriteDriverDotProgram: List<Iota>? = null
 }
 
-fun PlayerEntity.itemCache(): PlayerItemCacheField = this.getHexicalPlayerState().get(PlayerItemCacheField::class)
+fun Player.itemCache(): PlayerItemCacheField = this.getHexicalPlayerState().get(PlayerItemCacheField::class)

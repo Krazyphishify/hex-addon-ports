@@ -4,25 +4,33 @@ import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.iota.IotaType
 import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
 import at.petrak.hexcasting.api.casting.mishaps.MishapNotEnoughArgs
-import at.petrak.hexcasting.api.utils.asInt
-import net.minecraft.nbt.NbtElement
-import net.minecraft.nbt.NbtInt
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.text.Text
-import net.minecraft.util.DyeColor
+import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
+import com.mojang.serialization.Codec
+import com.mojang.serialization.MapCodec
+import net.minecraft.network.RegistryFriendlyByteBuf
+import net.minecraft.network.codec.ByteBufCodecs
+import net.minecraft.network.codec.StreamCodec
+import java.util.function.Supplier
+import net.minecraft.nbt.Tag
+import net.minecraft.nbt.IntTag
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.network.chat.Component
+import net.minecraft.world.item.DyeColor
 import kotlin.enums.enumEntries
 
-class DyeIota(dye: DyeOption) : Iota(TYPE, dye) {
-	override fun isTruthy() = true
-	val dye: DyeOption = this.payload as DyeOption
+// NeoForge 1.21.1 port: Hex 0.12 iotas are (de)serialized with codecs; the dye is still stored by ordinal like upstream
+class DyeIota(val dye: DyeOption) : Iota(Supplier { TYPE }) {
+	override fun isTruthy(env: CastingEnvironment?) = true
 	override fun toleratesOther(that: Iota) = (typesMatch(this, that) && that is DyeIota) && this.dye == that.dye
-	override fun serialize(): NbtElement = NbtInt.of(dye.ordinal)
+	override fun display(): Component = dye.text
+	override fun hashCode() = dye.hashCode()
 
 	companion object {
+		@JvmField
 		val TYPE: IotaType<DyeIota> = object : IotaType<DyeIota>() {
 			override fun color() = -1
-			override fun deserialize(tag: NbtElement, world: ServerWorld) = DyeIota(enumEntries<DyeOption>()[tag.asInt])
-			override fun display(tag: NbtElement): Text = enumEntries<DyeOption>()[tag.asInt].text
+			override fun codec(): MapCodec<DyeIota> = Codec.INT.fieldOf("dye").xmap({ DyeIota(enumEntries<DyeOption>()[it]) }, { it.dye.ordinal })
+			override fun streamCodec(): StreamCodec<RegistryFriendlyByteBuf, DyeIota> = ByteBufCodecs.VAR_INT.map({ DyeIota(enumEntries<DyeOption>()[it]) }, { it.dye.ordinal }).cast()
 		}
 	}
 }

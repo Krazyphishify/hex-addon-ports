@@ -8,8 +8,8 @@ import at.petrak.hexcasting.api.casting.getBlockPos
 import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
 import at.petrak.hexcasting.api.misc.MediaConstants
-import net.minecraft.util.math.BlockPos
-import net.minecraft.util.math.Direction
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 
 object OpPiston : SpellAction {
 	override val argc = 2
@@ -17,8 +17,8 @@ object OpPiston : SpellAction {
 		val position = args.getBlockPos(0, argc)
 		env.assertPosInRange(position)
 		val offset = args.getBlockPos(1, argc)
-		val direction = Direction.fromVector(offset.x, offset.y, offset.z) ?: throw MishapInvalidIota.of(args[1], 1, "axis_vector")
-		return SpellAction.Result(Spell(position, direction), MediaConstants.DUST_UNIT / 8, listOf(ParticleSpray.cloud(position.toCenterPos(), 1.0)))
+		val direction = Direction.fromDelta(offset.x, offset.y, offset.z) ?: throw MishapInvalidIota.of(args[1], 1, "axis_vector")
+		return SpellAction.Result(Spell(position, direction), MediaConstants.DUST_UNIT / 8, listOf(ParticleSpray.cloud(position.getCenter(), 1.0)))
 	}
 
 	private data class Spell(val position: BlockPos, val direction: Direction) : RenderedSpell {

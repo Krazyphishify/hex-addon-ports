@@ -6,42 +6,42 @@ import at.petrak.hexcasting.api.casting.eval.vm.CastingImage.ParenthesizedIota
 import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.mishaps.MishapOthersName
 import at.petrak.hexcasting.xplat.IXplatAbstractions
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.nbt.NbtElement
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.util.Hand
+import at.petrak.hexcasting.api.utils.TreeList
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.Tag
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.InteractionHand
 
 object CastingUtils {
 	fun assertNoTruename(iota: Iota, env: CastingEnvironment) {
-		val truename = MishapOthersName.getTrueNameFromDatum(iota, env.castingEntity as? ServerPlayerEntity)
-		if (truename != null)
-			throw MishapOthersName(truename)
+		val mishap = MishapOthersName.getTrueNameMishapFromDatum(env.world, iota, env.castingEntity as? ServerPlayer)
+		if (mishap != null)
+			throw mishap
 	}
 
-	fun isEnlightened(player: ServerPlayerEntity): Boolean {
-		val advancement = player.getServer()!!.advancementLoader[HexAPI.modLoc("enlightenment")]
-		val tracker = player.advancementTracker
-		return tracker.getProgress(advancement) != null && tracker.getProgress(advancement).isDone
+	fun isEnlightened(player: ServerPlayer): Boolean {
+		val advancement = player.server.advancements.get(HexAPI.modLoc("enlightenment")) ?: return false
+		return player.advancements.getOrStartProgress(advancement).isDone
 	}
 
 	@JvmStatic
-	fun giveIota(player: ServerPlayerEntity, iota: Iota) {
-		val image = IXplatAbstractions.INSTANCE.getStaffcastVM(player, Hand.MAIN_HAND).image
+	fun giveIota(player: ServerPlayer, iota: Iota) {
+		val image = IXplatAbstractions.INSTANCE.getStaffcastVM(player, InteractionHand.MAIN_HAND).image
 		val newImage = if (image.parenCount == 0) {
 			val stack = image.stack.toMutableList()
 			stack.add(iota)
-			image.copy(stack = stack)
+			image.copy(stack = TreeList.from(stack))
 		} else {
 			val parenthesized = image.parenthesized.toMutableList()
 			parenthesized.add(ParenthesizedIota(iota, false))
-			image.copy(parenthesized = parenthesized)
+			image.copy(parenthesized = TreeList.from(parenthesized))
 		}
 		IXplatAbstractions.INSTANCE.setStaffcastImage(player, newImage)
 	}
 
 
-	fun getHex(nbt: NbtCompound, world: ServerWorld) = HexSerialization.deserializeHex(nbt.getList("hex", NbtElement.COMPOUND_TYPE.toInt()), world)
-	fun getMedia(nbt: NbtCompound) = nbt.getLong("media")
-	fun getMaxMedia(nbt: NbtCompound) = nbt.getLong("max_media")
+	fun getHex(nbt: CompoundTag, world: ServerLevel) = HexSerialization.deserializeHex(nbt.getList("hex", Tag.TAG_COMPOUND.toInt()), world)
+	fun getMedia(nbt: CompoundTag) = nbt.getLong("media")
+	fun getMaxMedia(nbt: CompoundTag) = nbt.getLong("max_media")
 }

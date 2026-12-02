@@ -15,7 +15,7 @@ object OpClearAkashicShelf : SpellAction {
 		val pos = args.getBlockPos(0, argc)
 		env.assertPosInRange(pos)
 		val state = env.world.getBlockState(pos)
-		if (!state.isOf(HexBlocks.AKASHIC_BOOKSHELF))
+		if (!state.`is`(HexBlocks.AKASHIC_BOOKSHELF.get()))
 			throw MishapBadBlock.of(pos, "akashic_bookshelf")
 		return SpellAction.Result(Spell(env.world.getBlockEntity(pos)!! as BlockEntityAkashicBookshelf), 0, listOf())
 	}
@@ -23,7 +23,7 @@ object OpClearAkashicShelf : SpellAction {
 	private data class Spell(val shelf: BlockEntityAkashicBookshelf) : RenderedSpell {
 		override fun cast(env: CastingEnvironment) {
 			shelf.clearIota()
-			shelf.markDirty()
+			shelf.setChanged()
 		}
 	}
 }

@@ -13,7 +13,7 @@ import miyucomics.hexical.feature.specklike.FigureSpecklike
 object OpSetSpecklikePigment : SpellAction {
 	override val argc = 2
 	override fun execute(args: List<Iota>, env: CastingEnvironment): SpellAction.Result {
-		val specklike = args.getEntity(0, argc)
+		val specklike = args.getEntity(env.world, 0, argc)
 		if (specklike !is FigureSpecklike)
 			throw MishapBadEntity.of(specklike, "specklike")
 		val pigment = args.getPigment(1, argc)

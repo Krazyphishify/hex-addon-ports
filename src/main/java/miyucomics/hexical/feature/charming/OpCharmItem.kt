@@ -1,5 +1,7 @@
 package miyucomics.hexical.feature.charming
 
+import miyucomics.hexical.neoforge.editTag
+import miyucomics.hexical.neoforge.customTagOrEmpty
 import at.petrak.hexcasting.api.casting.RenderedSpell
 import at.petrak.hexcasting.api.casting.castables.SpellAction
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
@@ -14,8 +16,8 @@ import at.petrak.hexcasting.api.utils.putCompound
 import at.petrak.hexcasting.api.utils.putList
 import miyucomics.hexical.misc.CastingUtils
 import miyucomics.hexical.misc.HexSerialization
-import net.minecraft.item.ItemStack
-import net.minecraft.nbt.NbtCompound
+import net.minecraft.world.item.ItemStack
+import net.minecraft.nbt.CompoundTag
 
 object OpCharmItem : SpellAction {
 	override val argc = 4
@@ -37,13 +39,13 @@ object OpCharmItem : SpellAction {
 
 	private data class Spell(val stack: ItemStack, val hex: List<Iota>, val battery: Long, val normalInputs: List<Int>, val sneakInputs: List<Int>) : RenderedSpell {
 		override fun cast(env: CastingEnvironment) {
-			stack.orCreateNbt.putCompound("charmed", NbtCompound().apply {
+			stack.editTag { it.putCompound("charmed", CompoundTag().apply {
 				putLong("media", battery)
 				putLong("max_media", battery)
 				putList("hex", HexSerialization.serializeHex(hex))
 				putIntArray("normal_inputs", normalInputs)
 				putIntArray("sneak_inputs", sneakInputs)
-			})
+			}) }
 		}
 	}
 }

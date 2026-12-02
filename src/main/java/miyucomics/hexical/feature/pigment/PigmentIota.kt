@@ -5,34 +5,30 @@ import at.petrak.hexcasting.api.casting.iota.IotaType
 import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
 import at.petrak.hexcasting.api.casting.mishaps.MishapNotEnoughArgs
 import at.petrak.hexcasting.api.pigment.FrozenPigment
-import at.petrak.hexcasting.api.utils.putCompound
+import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
+import com.mojang.serialization.MapCodec
+import net.minecraft.network.RegistryFriendlyByteBuf
+import net.minecraft.network.codec.StreamCodec
+import java.util.function.Supplier
 import miyucomics.hexical.misc.TextUtilities.getPigmentedText
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.nbt.NbtElement
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.text.Text
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.Tag
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.network.chat.Component
 
-class PigmentIota(pigment: FrozenPigment) : Iota(TYPE, pigment) {
-	override fun isTruthy() = true
-	val pigment: FrozenPigment = this.payload as FrozenPigment
+// NeoForge 1.21.1 port: Hex 0.12 iotas are (de)serialized with codecs instead of NBT
+class PigmentIota(val pigment: FrozenPigment) : Iota(Supplier { TYPE }) {
+	override fun isTruthy(env: CastingEnvironment?) = true
 	override fun toleratesOther(that: Iota) = typesMatch(this, that) && this.pigment == (that as PigmentIota).pigment
-
-	override fun serialize(): NbtElement {
-		val compound = NbtCompound()
-		compound.putCompound("pigment", pigment.serializeToNBT())
-		compound.putString("name", pigment.item.translationKey)
-		return compound
-	}
+	override fun display(): Component = getPigmentedText(Component.translatable(pigment.item.descriptionId).string, pigment)
+	override fun hashCode() = pigment.hashCode()
 
 	companion object {
+		@JvmField
 		val TYPE: IotaType<PigmentIota> = object : IotaType<PigmentIota>() {
 			override fun color() = 0xff_c466e3.toInt()
-			override fun deserialize(tag: NbtElement, world: ServerWorld) = PigmentIota(FrozenPigment.fromNBT((tag as NbtCompound).getCompound("pigment")))
-			override fun display(tag: NbtElement): Text {
-				val compound = tag as NbtCompound
-				val name = Text.translatable(compound.getString("name")).string
-				return getPigmentedText(name, FrozenPigment.fromNBT(compound.getCompound("pigment")))
-			}
+			override fun codec(): MapCodec<PigmentIota> = FrozenPigment.CODEC.fieldOf("pigment").xmap(::PigmentIota, PigmentIota::pigment)
+			override fun streamCodec(): StreamCodec<RegistryFriendlyByteBuf, PigmentIota> = FrozenPigment.STREAM_CODEC.map(::PigmentIota, PigmentIota::pigment)
 		}
 	}
 }

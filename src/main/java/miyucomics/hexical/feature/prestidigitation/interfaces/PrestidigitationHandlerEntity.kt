@@ -1,7 +1,7 @@
 package miyucomics.hexical.feature.prestidigitation.interfaces
 
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
-import net.minecraft.entity.Entity
+import net.minecraft.world.entity.Entity
 
 abstract class PrestidigitationHandlerEntity<T>(private val handledClass: Class<T>) : PrestidigitationHandler {
 	open fun canAffectEntity(env: CastingEnvironment, entity: Entity): Boolean = handledClass.isInstance(entity)

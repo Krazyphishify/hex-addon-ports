@@ -9,8 +9,8 @@ import miyucomics.hexical.feature.prestidigitation.interfaces.PrestidigitationHa
 import miyucomics.hexical.feature.prestidigitation.interfaces.PrestidigitationHandlerBlock
 import miyucomics.hexical.feature.prestidigitation.interfaces.PrestidigitationHandlerEntity
 import miyucomics.hexical.misc.InitHook
-import net.minecraft.entity.Entity
-import net.minecraft.util.math.BlockPos
+import net.minecraft.world.entity.Entity
+import net.minecraft.core.BlockPos
 
 object PrestidigitationHandlers : InitHook() {
 	private val handlers = mutableListOf<PrestidigitationHandler>()

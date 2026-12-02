@@ -10,21 +10,21 @@ import at.petrak.hexcasting.api.casting.iota.NullIota
 import at.petrak.hexcasting.api.casting.mishaps.MishapBadCaster
 import at.petrak.hexcasting.api.casting.mishaps.MishapOthersName
 import at.petrak.hexcasting.xplat.IXplatAbstractions
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.util.Hand
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.InteractionHand
 
 object OpGrokSetParenthesized : SpellAction {
 	override val argc = 1
 	override fun execute(args: List<Iota>, env: CastingEnvironment): SpellAction.Result {
-		if (env.castingEntity !is ServerPlayerEntity)
+		if (env.castingEntity !is ServerPlayer)
 			throw MishapBadCaster()
-		val new = args.getList(0, argc).map { if (MishapOthersName.getTrueNameFromDatum(it, env.castingEntity as ServerPlayerEntity) == null) it else NullIota() }
+		val new = args.getList(0, argc).map { if (MishapOthersName.getTrueNameMishapFromDatum((env.castingEntity as ServerPlayer).serverLevel(), it, env.castingEntity as ServerPlayer) == null) it else NullIota() }
 		return SpellAction.Result(Spell { image -> image.copy(parenthesized = new.map { CastingImage.ParenthesizedIota(it, true) }) }, 0, listOf())
 	}
 
 	data class Spell(val modify: (CastingImage) -> CastingImage) : RenderedSpell {
 		override fun cast(env: CastingEnvironment) {
-			IXplatAbstractions.INSTANCE.setStaffcastImage(env.castingEntity as ServerPlayerEntity, modify(IXplatAbstractions.INSTANCE.getStaffcastVM(env.castingEntity as ServerPlayerEntity, Hand.MAIN_HAND).image))
+			IXplatAbstractions.INSTANCE.setStaffcastImage(env.castingEntity as ServerPlayer, modify(IXplatAbstractions.INSTANCE.getStaffcastVM(env.castingEntity as ServerPlayer, InteractionHand.MAIN_HAND).image))
 		}
 	}
 }

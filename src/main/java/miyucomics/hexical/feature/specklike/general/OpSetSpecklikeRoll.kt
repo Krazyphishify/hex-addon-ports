@@ -12,7 +12,7 @@ import miyucomics.hexical.feature.specklike.BaseSpecklike
 object OpSetSpecklikeRoll : SpellAction {
 	override val argc = 2
 	override fun execute(args: List<Iota>, env: CastingEnvironment): SpellAction.Result {
-		val specklike = args.getEntity(0, argc)
+		val specklike = args.getEntity(env.world, 0, argc)
 		if (specklike !is BaseSpecklike)
 			throw MishapBadEntity.of(specklike, "specklike")
 		val roll = args.getDoubleBetween(1, 0.0, 1.0, argc).toFloat() * 360

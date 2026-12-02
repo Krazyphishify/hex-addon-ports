@@ -1,9 +1,9 @@
 package miyucomics.hexical.init
 
 import miyucomics.hexical.HexicalMain
-import net.minecraft.registry.Registries
-import net.minecraft.registry.Registry
-import net.minecraft.sound.SoundEvent
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.core.Registry
+import net.minecraft.sounds.SoundEvent
 
 object HexicalSounds {
 	val AMETHYST_MELT: SoundEvent = register("amethyst_melt")
@@ -23,8 +23,8 @@ object HexicalSounds {
 
 	private fun register(name: String): SoundEvent {
 		val id = HexicalMain.id(name)
-		val event = SoundEvent.of(id)
-		Registry.register(Registries.SOUND_EVENT, id, event)
+		val event = SoundEvent.createVariableRangeEvent(id)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.SOUND_EVENT, id, event)
 		return event
 	}
 }

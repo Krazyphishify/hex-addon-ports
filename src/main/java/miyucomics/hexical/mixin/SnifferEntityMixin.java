@@ -4,13 +4,13 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import miyucomics.hexical.feature.periwinkle.SnifferEntityMinterface;
-import net.minecraft.entity.ai.brain.Brain;
-import net.minecraft.entity.ai.brain.MemoryModuleType;
-import net.minecraft.entity.passive.SnifferEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.loot.LootTable;
-import net.minecraft.loot.context.LootContextParameterSet;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.sniffer.Sniffer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.server.level.ServerLevel;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -19,12 +19,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(SnifferEntity.class)
+@Mixin(Sniffer.class)
 @SuppressWarnings("AddedMixinMembersNamePattern")
 public abstract class SnifferEntityMixin implements SnifferEntityMinterface {
 	@SuppressWarnings("UnusedReturnValue")
-	@Shadow public abstract SnifferEntity startState(SnifferEntity.State state);
-	@Shadow public abstract Brain<SnifferEntity> getBrain();
+	@Shadow public abstract Sniffer transitionTo(Sniffer.State state);
+	@Shadow public abstract Brain<Sniffer> getBrain();
 	@Unique private ItemStack customItem = null;
 	@Unique private boolean isDiggingCustom = false;
 
@@ -38,33 +38,33 @@ public abstract class SnifferEntityMixin implements SnifferEntityMinterface {
 		this.customItem = stack;
 		this.isDiggingCustom = true;
 
-		getBrain().remember(MemoryModuleType.SNIFFER_DIGGING, true);
-		getBrain().forget(MemoryModuleType.SNIFF_COOLDOWN);
-		getBrain().forget(MemoryModuleType.DIG_COOLDOWN);
-		getBrain().forget(MemoryModuleType.WALK_TARGET);
-		getBrain().forget(MemoryModuleType.SNIFFER_SNIFFING_TARGET);
-		getBrain().forget(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+		getBrain().setMemory(MemoryModuleType.SNIFFER_DIGGING, true);
+		getBrain().eraseMemory(MemoryModuleType.SNIFF_COOLDOWN);
+		getBrain().eraseMemory(MemoryModuleType.DIG_COOLDOWN);
+		getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+		getBrain().eraseMemory(MemoryModuleType.SNIFFER_SNIFFING_TARGET);
+		getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
 
-		SnifferEntity sniffer = (SnifferEntity) (Object) this;
-		getBrain().stopAllTasks((ServerWorld) sniffer.getWorld(), sniffer);
-		getBrain().resetPossibleActivities();
-		startState(SnifferEntity.State.DIGGING);
+		Sniffer sniffer = (Sniffer) (Object) this;
+		getBrain().stopAll((ServerLevel) sniffer.level(), sniffer);
+		getBrain().useDefaultActivity();
+		transitionTo(Sniffer.State.DIGGING);
 	}
 
-	@Inject(method = "canTryToDig", at = @At("HEAD"), cancellable = true)
+	@Inject(method = "canSniff", at = @At("HEAD"), cancellable = true)
 	public void youWantToDig(CallbackInfoReturnable<Boolean> cir) {
 		if (isDiggingCustom)
 			cir.setReturnValue(true);
 	}
 
-	@Inject(method = "canDig", at = @At("HEAD"), cancellable = true)
+	@Inject(method = "canDig()Z", at = @At("HEAD"), cancellable = true)
 	public void youCanDig(CallbackInfoReturnable<Boolean> cir) {
 		if (isDiggingCustom)
 			cir.setReturnValue(true);
 	}
 
-	@WrapOperation(method = "dropSeeds", at = @At(value = "INVOKE", target = "Lnet/minecraft/loot/LootTable;generateLoot(Lnet/minecraft/loot/context/LootContextParameterSet;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;"))
-	public ObjectArrayList<ItemStack> alterDrops(LootTable instance, LootContextParameterSet parameters, Operation<ObjectArrayList<ItemStack>> original) {
+	@WrapOperation(method = "dropSeed", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/storage/loot/LootTable;getRandomItems(Lnet/minecraft/world/level/storage/loot/LootParams;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;"))
+	public ObjectArrayList<ItemStack> alterDrops(LootTable instance, LootParams parameters, Operation<ObjectArrayList<ItemStack>> original) {
 		if (isDiggingCustom) {
 			ObjectArrayList<ItemStack> newDrops = new ObjectArrayList<>();
 			newDrops.add(customItem);

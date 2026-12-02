@@ -1,5 +1,9 @@
 package miyucomics.hexical.feature.misc
 
+import it.unimi.dsi.fastutil.ints.IntArrayList
+import net.minecraft.core.component.DataComponents
+import net.minecraft.world.item.component.FireworkExplosion
+import net.minecraft.world.item.component.Fireworks
 import at.petrak.hexcasting.api.casting.*
 import at.petrak.hexcasting.api.casting.castables.SpellAction
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
@@ -7,14 +11,14 @@ import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.iota.Vec3Iota
 import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
 import at.petrak.hexcasting.api.misc.MediaConstants
-import net.minecraft.entity.projectile.FireworkRocketEntity
-import net.minecraft.item.FireworkRocketItem
-import net.minecraft.item.ItemStack
-import net.minecraft.item.Items
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.nbt.NbtList
-import net.minecraft.util.math.ColorHelper
-import net.minecraft.util.math.Vec3d
+import net.minecraft.world.entity.projectile.FireworkRocketEntity
+import net.minecraft.world.item.FireworkRocketItem
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.ListTag
+import net.minecraft.util.FastColor
+import net.minecraft.world.phys.Vec3
 
 object OpConjureFirework : SpellAction {
 	override val argc = 8
@@ -27,7 +31,7 @@ object OpConjureFirework : SpellAction {
 		val shape = args.getPositiveIntUnderInclusive(3, 4, argc)
 
 		val colors = args.getList(4, argc)
-		if (!colors.nonEmpty)
+		if (colors.isEmpty())
 			throw MishapInvalidIota.of(args[3], 3, "nonempty_list")
 		val trueColors = colors.map {
 			if (it !is Vec3Iota)
@@ -47,27 +51,16 @@ object OpConjureFirework : SpellAction {
 		return SpellAction.Result(Spell(position, velocity, duration, shape, trueColors, fades, flicker, trail), MediaConstants.SHARD_UNIT, listOf(ParticleSpray.burst(position, 1.0)))
 	}
 
-	private data class Spell(val position: Vec3d, val desiredVelocity: Vec3d, val duration: Int, val shape: Int, val colors: List<Int>, val fades: List<Int>, val flicker: Boolean, val trail: Boolean) :
+	private data class Spell(val position: Vec3, val desiredVelocity: Vec3, val duration: Int, val shape: Int, val colors: List<Int>, val fades: List<Int>, val flicker: Boolean, val trail: Boolean) :
 		RenderedSpell {
 		override fun cast(env: CastingEnvironment) {
-			val fireworkNbt = NbtCompound().apply {
-				put(FireworkRocketItem.EXPLOSIONS_KEY, NbtList().apply {
-					add(NbtCompound().apply {
-						putInt(FireworkRocketItem.TYPE_KEY, shape)
-						putIntArray(FireworkRocketItem.COLORS_KEY, colors)
-						if (fades.isNotEmpty()) putIntArray(FireworkRocketItem.FADE_COLORS_KEY, fades)
-						if (flicker) putByte(FireworkRocketItem.FLICKER_KEY, 0b1)
-						if (trail) putByte(FireworkRocketItem.TRAIL_KEY, 0b1)
-					})
-				})
-				putByte(FireworkRocketItem.FLIGHT_KEY, duration.toByte())
-			}
-
+			// NeoForge 1.21.1 port: firework data is the minecraft:fireworks component instead of NBT
+			val explosion = FireworkExplosion(FireworkExplosion.Shape.byId(shape), IntArrayList(colors), IntArrayList(fades), trail, flicker)
 			val fireworkStack = ItemStack(Items.FIREWORK_ROCKET).also { stack ->
-				stack.orCreateNbt.put(FireworkRocketItem.FIREWORKS_KEY, fireworkNbt)
+				stack.set(DataComponents.FIREWORKS, Fireworks(duration, listOf(explosion)))
 			}
 
-			env.world.spawnEntity(
+			env.world.addFreshEntity(
 				FireworkRocketEntity(
 					env.world,
 					fireworkStack,
@@ -76,12 +69,12 @@ object OpConjureFirework : SpellAction {
 					position.z,
 					true
 				).apply {
-				setVelocity(desiredVelocity.x, desiredVelocity.y, desiredVelocity.z)
+				setDeltaMovement(desiredVelocity.x, desiredVelocity.y, desiredVelocity.z)
 			})
 		}
 	}
 
-	private fun translateVectorToColor(vector: Vec3d): Int {
-		return ColorHelper.Argb.getArgb(255, (vector.x.coerceIn(0.0, 1.0) * 255).toInt(), (vector.y.coerceIn(0.0, 1.0) * 255).toInt(), (vector.z.coerceIn(0.0, 1.0) * 255).toInt())
+	private fun translateVectorToColor(vector: Vec3): Int {
+		return FastColor.ARGB32.color(255, (vector.x.coerceIn(0.0, 1.0) * 255).toInt(), (vector.y.coerceIn(0.0, 1.0) * 255).toInt(), (vector.z.coerceIn(0.0, 1.0) * 255).toInt())
 	}
 }

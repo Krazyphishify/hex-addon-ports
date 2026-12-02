@@ -1,5 +1,7 @@
 package miyucomics.hexical.feature.grimoire
 
+import miyucomics.hexical.neoforge.customTagOrEmpty
+import miyucomics.hexical.neoforge.editTag
 import at.petrak.hexcasting.api.casting.castables.ConstMediaAction
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.iota.Iota
@@ -11,35 +13,35 @@ import at.petrak.hexcasting.api.casting.mishaps.MishapBadOffhandItem
 import at.petrak.hexcasting.api.utils.getOrCreateCompound
 import at.petrak.hexcasting.api.utils.putCompound
 import miyucomics.hexical.init.HexicalItems
-import net.minecraft.item.ItemStack
-import net.minecraft.nbt.NbtCompound
+import net.minecraft.world.item.ItemStack
+import net.minecraft.nbt.CompoundTag
 
 object OpGrimoireIndex : ConstMediaAction {
 	override val argc = 0
 	override fun execute(args: List<Iota>, env: CastingEnvironment): List<Iota> {
-		val itemInfo = env.getHeldItemToOperateOn { stack -> stack.isOf(HexicalItems.GRIMOIRE_ITEM) }
+		val itemInfo = env.getHeldItemToOperateOn { stack -> stack.`is`(HexicalItems.GRIMOIRE_ITEM) }
 		if (itemInfo == null)
 			throw MishapBadOffhandItem.of(null, "grimoire")
 
 		val stack = itemInfo.stack
 		populateGrimoireMetadata(stack)
-		val metadata = stack.orCreateNbt.getCompound("metadata")
+		val metadata = stack.customTagOrEmpty.getCompound("metadata")
 
 		val result = mutableListOf<PatternIota>()
-		for (pattern in metadata.keys)
-			result.add(PatternIota(HexPattern.fromAngles(pattern, HexDir.entries[metadata.getCompound(pattern).getInt("direction")])))
+		for (pattern in metadata.allKeys)
+			result.add(PatternIota(HexPattern.fromAngleString(pattern, HexDir.entries[metadata.getCompound(pattern).getInt("direction")])))
 		return listOf(ListIota(result.toList()))
 	}
 
 	fun populateGrimoireMetadata(grimoire: ItemStack) {
-		if (grimoire.orCreateNbt.contains("metadata"))
+		if (grimoire.customTagOrEmpty.contains("metadata"))
 			return
-		val metadata = NbtCompound()
-		for (key in grimoire.orCreateNbt.getOrCreateCompound("expansions").keys) {
-			val data = NbtCompound()
+		val metadata = CompoundTag()
+		for (key in grimoire.customTagOrEmpty.getOrCreateCompound("expansions").allKeys) {
+			val data = CompoundTag()
 			data.putInt("direction", HexDir.EAST.ordinal)
 			metadata.putCompound(key, data)
 		}
-		grimoire.orCreateNbt.putCompound("metadata", metadata)
+		grimoire.editTag { it.putCompound("metadata", metadata) }
 	}
 }

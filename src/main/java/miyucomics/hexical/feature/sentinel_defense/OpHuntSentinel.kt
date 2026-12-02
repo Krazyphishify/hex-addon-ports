@@ -15,9 +15,9 @@ object OpHuntSentinel : ConstMediaAction {
 	override fun execute(args: List<Iota>, env: CastingEnvironment): List<Iota> {
 		val center = args.getVec3(0, argc)
 		env.assertVecInRange(center)
-		val sentinel = env.world.players.mapNotNull(IXplatAbstractions.INSTANCE::getSentinel)
-			.filter { it.extendsRange && it.dimension == env.world.registryKey && it.position().squaredDistanceTo(center) <= 256 }
-			.minByOrNull { it.position.squaredDistanceTo(center) }
+		val sentinel = env.world.players().mapNotNull(IXplatAbstractions.INSTANCE::getSentinel)
+			.filter { it.extendsRange && it.dimension == env.world.dimension() && it.position().distanceToSqr(center) <= 256 }
+			.minByOrNull { it.position.distanceToSqr(center) }
 			?: return listOf(NullIota())
 		return sentinel.position.subtract(center).normalize().asActionResult
 	}

@@ -9,14 +9,14 @@ import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.mishaps.MishapBadBlock
 import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
 import miyucomics.hexpose.iotas.getBlockType
-import net.minecraft.block.Block
-import net.minecraft.block.BlockState
-import net.minecraft.block.FlowerPotBlock
-import net.minecraft.block.TallPlantBlock
-import net.minecraft.registry.tag.BlockTags
-import net.minecraft.util.math.BlockPos
-import net.minecraft.util.math.Direction
-import net.minecraft.util.math.Vec3d
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.block.FlowerPotBlock
+import net.minecraft.world.level.block.DoublePlantBlock
+import net.minecraft.tags.BlockTags
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
+import net.minecraft.world.phys.Vec3
 
 object OpConjureFlora : SpellAction {
 	override val argc = 2
@@ -27,32 +27,32 @@ object OpConjureFlora : SpellAction {
 		val block = args.getBlockType(1, argc)
 		val cost = ConjureFloraUtils.CONJURABLE_FLORA[block] ?:  throw MishapInvalidIota.of(args[1], 0, "conjurable_flora_type")
 
-		if (env.world.getBlockState(position).isIn(BlockTags.FLOWER_POTS) && FlowerPotBlock.CONTENT_TO_POTTED.contains(block))
-			return SpellAction.Result(PotPlant(position, block.defaultState), cost, listOf(ParticleSpray.cloud(Vec3d.ofCenter(position), 1.0)))
+		if (env.world.getBlockState(position).`is`(BlockTags.FLOWER_POTS) && FlowerPotBlock.POTTED_BY_CONTENT.contains(block))
+			return SpellAction.Result(PotPlant(position, block.defaultBlockState()), cost, listOf(ParticleSpray.cloud(Vec3.atCenterOf(position), 1.0)))
 
-		if (!env.world.getBlockState(position).isReplaceable)
+		if (!env.world.getBlockState(position).canBeReplaced())
 			throw MishapBadBlock.of(position, "flower_spawnable")
-		if (block.defaultState.properties.contains(TallPlantBlock.HALF) && !env.world.getBlockState(position.up()).isReplaceable)
-			throw MishapBadBlock.of(position.up(), "flower_spawnable")
-		if (!env.world.getBlockState(position.down()).isSideSolidFullSquare(env.world, position.down(), Direction.UP))
-			throw MishapBadBlock.of(position.down(), "solid_platform")
+		if (block.defaultBlockState().properties.contains(DoublePlantBlock.HALF) && !env.world.getBlockState(position.above()).canBeReplaced())
+			throw MishapBadBlock.of(position.above(), "flower_spawnable")
+		if (!env.world.getBlockState(position.below()).isFaceSturdy(env.world, position.below(), Direction.UP))
+			throw MishapBadBlock.of(position.below(), "solid_platform")
 
-		return SpellAction.Result(GroundPlant(position, block.defaultState), cost, listOf(ParticleSpray.cloud(Vec3d.ofCenter(position), 1.0)))
+		return SpellAction.Result(GroundPlant(position, block.defaultBlockState()), cost, listOf(ParticleSpray.cloud(Vec3.atCenterOf(position), 1.0)))
 	}
 
 	private data class GroundPlant(val position: BlockPos, val flower: BlockState) : RenderedSpell {
 		override fun cast(env: CastingEnvironment) {
-			if (flower.block is TallPlantBlock) {
-				TallPlantBlock.placeAt(env.world, flower, position, Block.NOTIFY_LISTENERS or Block.FORCE_STATE)
+			if (flower.block is DoublePlantBlock) {
+				DoublePlantBlock.placeAt(env.world, flower, position, Block.UPDATE_CLIENTS or Block.UPDATE_KNOWN_SHAPE)
 			} else {
-				env.world.setBlockState(position, flower)
+				env.world.setBlockAndUpdate(position, flower)
 			}
 		}
 	}
 
 	private data class PotPlant(val position: BlockPos, val flower: BlockState) : RenderedSpell {
 		override fun cast(env: CastingEnvironment) {
-			env.world.setBlockState(position, FlowerPotBlock.CONTENT_TO_POTTED[flower.block]!!.defaultState)
+			env.world.setBlockAndUpdate(position, FlowerPotBlock.POTTED_BY_CONTENT[flower.block]!!.defaultBlockState())
 		}
 	}
 }

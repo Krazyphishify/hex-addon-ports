@@ -11,5 +11,5 @@ import at.petrak.hexcasting.api.casting.math.HexPattern
 object OpDisintegratePattern : ConstMediaAction {
 	override val argc = 1
 	override fun execute(args: List<Iota>, env: CastingEnvironment) =
-		args.getPattern(0, argc).directions().map { PatternIota(HexPattern.fromAngles("", it)) }.asActionResult
+		PatternCompat.directions(args.getPattern(0, argc)).map { PatternIota(HexPattern.fromAngleString("", it)) }.asActionResult
 }

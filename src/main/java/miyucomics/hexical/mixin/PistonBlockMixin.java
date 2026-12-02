@@ -3,19 +3,19 @@ package miyucomics.hexical.mixin;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import miyucomics.hexical.feature.redstone_pin.RedstonePinManager;
-import net.minecraft.block.PistonBlock;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.RedstoneView;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.SignalGetter;
 import org.spongepowered.asm.mixin.Mixin;
 
-@Mixin(PistonBlock.class)
+@Mixin(PistonBaseBlock.class)
 public class PistonBlockMixin {
-	@WrapMethod(method = "shouldExtend")
-	private boolean addRedstonePower(RedstoneView world, BlockPos pos, Direction pistonFace, Operation<Boolean> original) {
-		if (!(world instanceof ServerWorld))
+	@WrapMethod(method = "getNeighborSignal")
+	private boolean addRedstonePower(SignalGetter world, BlockPos pos, Direction pistonFace, Operation<Boolean> original) {
+		if (!(world instanceof ServerLevel))
 			return original.call(world, pos, pistonFace);
-		return original.call(world, pos, pistonFace) || RedstonePinManager.hasMagicalPower((ServerWorld) world, pos);
+		return original.call(world, pos, pistonFace) || RedstonePinManager.hasMagicalPower((ServerLevel) world, pos);
 	}
 }

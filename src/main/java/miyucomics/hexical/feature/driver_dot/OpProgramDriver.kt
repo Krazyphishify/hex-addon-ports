@@ -1,5 +1,8 @@
 package miyucomics.hexical.feature.driver_dot
 
+import miyucomics.hexical.neoforge.IotaNbt
+import miyucomics.hexical.neoforge.editTag
+import miyucomics.hexical.neoforge.customTagOrEmpty
 import at.petrak.hexcasting.api.casting.RenderedSpell
 import at.petrak.hexcasting.api.casting.castables.SpellAction
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
@@ -12,7 +15,7 @@ import at.petrak.hexcasting.api.utils.putCompound
 import at.petrak.hexcasting.api.utils.putList
 import miyucomics.hexical.misc.CastingUtils
 import miyucomics.hexical.misc.HexSerialization
-import net.minecraft.item.ItemStack
+import net.minecraft.world.item.ItemStack
 
 object OpProgramDriver : SpellAction {
 	override val argc = 2
@@ -26,11 +29,11 @@ object OpProgramDriver : SpellAction {
 
 	private data class Spell(val dot: ItemStack, val pattern: HexPattern, val program: List<Iota>) : RenderedSpell {
 		override fun cast(env: CastingEnvironment) {
-			dot.orCreateNbt.apply {
-				putList("program", HexSerialization.serializeHex(program))
+			dot.editTag {
+				it.putList("program", HexSerialization.serializeHex(program))
 				if ((dot.item as DriverDotItem).hasKey) {
-					putString("pattern", pattern.anglesSignature())
-					putCompound("display", pattern.serializeToNBT())
+					it.putString("pattern", pattern.signature.toAnglesString())
+					it.put("display", IotaNbt.serializePattern(pattern))
 				}
 			}
 		}

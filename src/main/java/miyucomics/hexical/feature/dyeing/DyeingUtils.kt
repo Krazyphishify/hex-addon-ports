@@ -1,23 +1,24 @@
 package miyucomics.hexical.feature.dyeing
 
+import miyucomics.hexical.neoforge.customTag
 import com.google.gson.JsonParser
 import miyucomics.hexical.HexicalMain
 import miyucomics.hexical.misc.InitHook
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper
-import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener
-import net.minecraft.block.Block
-import net.minecraft.item.BlockItem
-import net.minecraft.item.Item
-import net.minecraft.item.ItemStack
-import net.minecraft.registry.Registries
-import net.minecraft.registry.Registry
-import net.minecraft.resource.ResourceManager
-import net.minecraft.resource.ResourceType
-import net.minecraft.util.Identifier
+import miyucomics.hexical.neoforge.fabric.ResourceManagerHelper
+import miyucomics.hexical.neoforge.fabric.SimpleSynchronousResourceReloadListener
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.item.BlockItem
+import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemStack
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.core.Registry
+import net.minecraft.server.packs.resources.ResourceManager
+import net.minecraft.server.packs.PackType
+import net.minecraft.resources.ResourceLocation
 
 object DyeingUtils : InitHook() {
-	private val blocks = DyeRegistryWrapper(Registries.BLOCK, "dyeing/block")
-	private val items = DyeRegistryWrapper(Registries.ITEM, "dyeing/item")
+	private val blocks = DyeRegistryWrapper(BuiltInRegistries.BLOCK, "dyeing/block")
+	private val items = DyeRegistryWrapper(BuiltInRegistries.ITEM, "dyeing/item")
 
 	fun getDye(block: Block) = blocks.dyeOf(block)
 	fun getDye(item: Item): DyeOption? = items.dyeOf(item) ?: (item as? BlockItem)?.let { blocks.dyeOf(it.block) }
@@ -27,11 +28,11 @@ object DyeingUtils : InitHook() {
 		val item = items.convert(stack.item, dye)
 			?: (stack.item as? BlockItem)?.let { blocks.convert(it.block, dye) }?.asItem()
 			?: return null
-		return ItemStack(item, stack.count).also { it.nbt = stack.nbt?.copy() }
+		return stack.transmuteCopy(item, stack.count)
 	}
 
 	override fun init() {
-		ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(object : SimpleSynchronousResourceReloadListener {
+		ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(object : SimpleSynchronousResourceReloadListener {
 			override fun getFabricId() = HexicalMain.id("dyes")
 			override fun reload(manager: ResourceManager) {
 				blocks.reload(manager)
@@ -51,12 +52,12 @@ private class DyeRegistryWrapper<T : Any>(private val registry: Registry<T>, pri
 	fun reload(manager: ResourceManager) {
 		dyes.clear()
 		families.clear()
-		manager.findResources(folder) { it.path.endsWith(".json") }.values.forEach { resource ->
-			val json = resource.reader.use { JsonParser.parseReader(it).asJsonObject }
+		manager.listResources(folder) { it.path.endsWith(".json") }.values.forEach { resource ->
+			val json = resource.openAsReader().use { JsonParser.parseReader(it).asJsonObject }
 			val family = json.entrySet().mapNotNull { (key, value) ->
 				val dye = DyeOption.fromKey(key) ?: return@mapNotNull null
-				val id = Identifier.tryParse(value.asString) ?: return@mapNotNull null
-				val thing = registry.getOrEmpty(id).orElse(null) ?: return@mapNotNull null
+				val id = ResourceLocation.tryParse(value.asString) ?: return@mapNotNull null
+				val thing = registry.getOptional(id).orElse(null) ?: return@mapNotNull null
 				dye to thing
 			}.toMap()
 

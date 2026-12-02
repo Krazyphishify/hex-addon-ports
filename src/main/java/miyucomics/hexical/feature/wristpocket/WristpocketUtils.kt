@@ -4,21 +4,20 @@ import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.eval.env.CircleCastEnv
 import at.petrak.hexcasting.api.casting.eval.env.PlayerBasedCastEnv
 import miyucomics.hexical.feature.pedestal.PedestalBlockEntity
-import net.minecraft.entity.player.PlayerEntity
-import net.minecraft.item.ItemStack
-import net.minecraft.util.math.BlockPos
+import miyucomics.hexical.feature.spell_circle.HexicalImageComponents
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.ItemStack
+import net.minecraft.core.BlockPos
 
 object WristpocketUtils {
 	fun getWristpocketStack(env: CastingEnvironment): ItemStack? {
 		return when (env) {
-			is PlayerBasedCastEnv -> (env.castingEntity as PlayerEntity).wristpocket
+			is PlayerBasedCastEnv -> (env.castingEntity as Player).wristpocket
 			is CircleCastEnv -> {
-				val data = env.circleState().currentImage.userData
-				if (data.contains("impetus_hand")) {
-					val position = data.getIntArray("impetus_hand")
-					val pedestal = env.world.getBlockEntity(BlockPos(position[0], position[1], position[2]))
-					(pedestal as PedestalBlockEntity).getStack(0)
-				} else
+				val position = env.circleState().currentImage.getComponent(HexicalImageComponents.IMPETUS_HAND)
+				if (position != null)
+					(env.world.getBlockEntity(position) as PedestalBlockEntity).getItem(0)
+				else
 					null
 			}
 			else -> null
@@ -27,14 +26,11 @@ object WristpocketUtils {
 
 	fun setWristpocketStack(env: CastingEnvironment, stack: ItemStack) {
 		when (env) {
-			is PlayerBasedCastEnv -> (env.castingEntity as PlayerEntity).wristpocket = stack
+			is PlayerBasedCastEnv -> (env.castingEntity as Player).wristpocket = stack
 			is CircleCastEnv -> {
-				val data = env.circleState().currentImage.userData
-				if (data.contains("impetus_hand")) {
-					val position = data.getIntArray("impetus_hand")
-					val pedestal = env.world.getBlockEntity(BlockPos(position[0], position[1], position[2]))
-					(pedestal as PedestalBlockEntity).setStack(0, stack)
-				}
+				val position = env.circleState().currentImage.getComponent(HexicalImageComponents.IMPETUS_HAND)
+				if (position != null)
+					(env.world.getBlockEntity(position) as PedestalBlockEntity).setItem(0, stack)
 			}
 		}
 	}

@@ -1,5 +1,8 @@
 package miyucomics.hexical.feature.itemmind
 
+import net.minecraft.server.level.ServerPlayer
+import miyucomics.hexical.neoforge.IotaNbt
+import miyucomics.hexical.neoforge.customTag
 import at.petrak.hexcasting.api.casting.castables.ConstMediaAction
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.eval.env.PackagedItemCastEnv
@@ -13,12 +16,12 @@ object OpReadItemmind : ConstMediaAction {
 	override fun execute(args: List<Iota>, env: CastingEnvironment): List<Iota> {
 		val stack = when (env) {
 			is CharmCastEnv -> env.stack
-			is PackagedItemCastEnv -> env.caster!!.getStackInHand(env.castingHand)
+			is PackagedItemCastEnv -> (env.castingEntity as ServerPlayer).getItemInHand(env.castingHand)
 			else -> throw NeedsItemBoundCastEnvMishap()
-		}.nbt ?: throw NeedsItemBoundCastEnvMishap()
+		}.customTag ?: throw NeedsItemBoundCastEnvMishap()
 
 		if (stack.contains("itemmind"))
-			return listOf(IotaType.deserialize(stack.getCompound("itemmind"), env.world))
+			return listOf(IotaNbt.deserialize(stack.getCompound("itemmind"), env.world))
 
 		return listOf(NullIota())
 	}

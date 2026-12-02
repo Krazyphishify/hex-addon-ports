@@ -1,6 +1,6 @@
 package miyucomics.hexical.feature.dyeing
 
-import net.minecraft.entity.Entity
+import net.minecraft.world.entity.Entity
 
 class DyeEntityHandler<T : Entity>(private val type: Class<T>, private val color: (T) -> DyeOption?, private val canDye: (T, DyeOption) -> Boolean, private val dye: (T, DyeOption) -> Unit) {
 	fun appliesTo(entity: Entity, dye: DyeOption) = type.isInstance(entity) && canDye(type.cast(entity), dye)

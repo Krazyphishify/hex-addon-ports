@@ -4,13 +4,13 @@ import at.petrak.hexcasting.api.pigment.FrozenPigment
 import at.petrak.hexcasting.common.lib.HexItems
 import miyucomics.hexical.feature.specklike.FigureSpecklike
 import miyucomics.hexical.misc.InitHook
-import net.minecraft.entity.Entity
-import net.minecraft.entity.ItemEntity
-import net.minecraft.entity.mob.ShulkerEntity
-import net.minecraft.entity.passive.CatEntity
-import net.minecraft.entity.passive.SheepEntity
-import net.minecraft.entity.passive.WolfEntity
-import net.minecraft.item.ItemStack
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.item.ItemEntity
+import net.minecraft.world.entity.monster.Shulker
+import net.minecraft.world.entity.animal.Cat
+import net.minecraft.world.entity.animal.Sheep
+import net.minecraft.world.entity.animal.Wolf
+import net.minecraft.world.item.ItemStack
 import java.util.*
 
 object DyeingEntityRegistry : InitHook() {
@@ -19,30 +19,30 @@ object DyeingEntityRegistry : InitHook() {
 
 	override fun init() {
 		register(dyeHandler<ItemEntity>(
-			color = { DyeingUtils.getDye(it.stack.item) },
-			canDye = { entity, dye -> DyeingUtils.getResult(entity.stack, dye) != null },
-			dye = { entity, dye -> entity.stack = DyeingUtils.getResult(entity.stack, dye)!! }
+			color = { DyeingUtils.getDye(it.item.item) },
+			canDye = { entity, dye -> DyeingUtils.getResult(entity.item, dye) != null },
+			dye = { entity, dye -> entity.item = DyeingUtils.getResult(entity.item, dye)!! }
 		))
 
-		register(dyeHandler<CatEntity>(
+		register(dyeHandler<Cat>(
 			color = { DyeOption.fromDyeColor(it.collarColor) },
 			canDye = notUncolored(),
 			dye = { entity, dye -> entity.collarColor = dye.dye!! }
 		))
 
-		register(dyeHandler<WolfEntity>(
+		register(dyeHandler<Wolf>(
 			color = { DyeOption.fromDyeColor(it.collarColor) },
 			canDye = notUncolored(),
 			dye = { entity, dye -> entity.collarColor = dye.dye!! }
 		))
 
-		register(dyeHandler<SheepEntity>(
+		register(dyeHandler<Sheep>(
 			color = { DyeOption.fromDyeColor(it.color) },
 			canDye = notUncolored(),
 			dye = { entity, dye -> entity.color = dye.dye!! }
 		))
 
-		register(dyeHandler<ShulkerEntity>(
+		register(dyeHandler<Shulker>(
 			color = { DyeOption.fromDyeColor(it.variant.orElse(null)) },
 			dye = { entity, dye -> entity.variant = Optional.ofNullable(dye.dye) }
 		))
@@ -50,7 +50,7 @@ object DyeingEntityRegistry : InitHook() {
 		// TODO: figure out how to coerce a dye pigment back into a pigment efficiently
 		register(dyeHandler<FigureSpecklike>(
 			canDye = notUncolored(),
-			dye = { e, dye -> e.setPigment(FrozenPigment(ItemStack(HexItems.DYE_PIGMENTS[dye.dye]!!), UUID.randomUUID())) }
+			dye = { e, dye -> e.setPigment(FrozenPigment(ItemStack(HexItems.DYE_PIGMENTS[dye.dye]!!.get()), UUID.randomUUID())) }
 		))
 	}
 

@@ -1,5 +1,10 @@
 package miyucomics.hexical.feature.genie_lamp
 
+import miyucomics.hexical.neoforge.IotaNbt
+import miyucomics.hexical.neoforge.editTag
+import miyucomics.hexical.neoforge.customTag
+import miyucomics.hexical.neoforge.customTagOrEmpty
+import miyucomics.hexical.neoforge.hasCustomTag
 import at.petrak.hexcasting.api.casting.eval.vm.CastingImage
 import at.petrak.hexcasting.api.casting.eval.vm.CastingVM
 import at.petrak.hexcasting.api.casting.iota.IotaType
@@ -13,87 +18,88 @@ import at.petrak.hexcasting.common.items.magic.ItemMediaHolder
 import miyucomics.hexical.init.HexicalSounds
 import miyucomics.hexical.misc.CastingUtils
 import miyucomics.hexical.misc.TextUtilities
-import net.minecraft.client.item.TooltipContext
-import net.minecraft.entity.LivingEntity
-import net.minecraft.entity.player.PlayerEntity
-import net.minecraft.item.Item
-import net.minecraft.item.ItemStack
-import net.minecraft.nbt.NbtElement
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.sound.SoundCategory
-import net.minecraft.text.Text
-import net.minecraft.text.TextColor
-import net.minecraft.util.Hand
-import net.minecraft.util.Rarity
-import net.minecraft.util.TypedActionResult
-import net.minecraft.util.UseAction
-import net.minecraft.world.World
+import net.minecraft.world.item.TooltipFlag
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.Item
+import net.minecraft.world.item.ItemStack
+import net.minecraft.nbt.Tag
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.sounds.SoundSource
+import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.TextColor
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.item.Rarity
+import net.minecraft.world.InteractionResultHolder
+import net.minecraft.world.item.UseAnim
+import net.minecraft.world.level.Level
 
-object HandLampItem : Item(Settings().maxCount(1).rarity(Rarity.RARE)) {
-	override fun use(world: World, user: PlayerEntity, hand: Hand): TypedActionResult<ItemStack> {
-		val stack = user.getStackInHand(hand)
-		if (stack.nbt?.contains("hex", NbtElement.LIST_TYPE.toInt()) != true)
-			return TypedActionResult.fail(stack)
+object HandLampItem : Item(Properties().stacksTo(1).rarity(Rarity.RARE)) {
+	override fun use(world: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
+		val stack = user.getItemInHand(hand)
+		if (stack.customTag?.contains("hex", Tag.TAG_LIST.toInt()) != true)
+			return InteractionResultHolder.fail(stack)
 
-		val nbt = stack.orCreateNbt
-		world.playSound(user.x, user.y, user.z, HexicalSounds.LAMP_ACTIVATE, SoundCategory.MASTER, 1f, 1f, true)
-		if (!world.isClient) {
-			nbt.putCompound("position", user.eyePos.serializeToNBT())
-			nbt.putCompound("rotation", user.rotationVector.serializeToNBT())
-			nbt.putCompound("velocity", user.velocity.serializeToNBT())
-			nbt.putCompound("storage", IotaType.serialize(NullIota()))
-			nbt.putLong("start_time", world.time)
+		world.playLocalSound(user.x, user.y, user.z, HexicalSounds.LAMP_ACTIVATE, SoundSource.MASTER, 1f, 1f, true)
+		if (!world.isClientSide) {
+			stack.editTag { nbt ->
+				nbt.putCompound("position", user.eyePosition.serializeToNBT())
+				nbt.putCompound("rotation", user.lookAngle.serializeToNBT())
+				nbt.putCompound("velocity", user.deltaMovement.serializeToNBT())
+				nbt.putCompound("storage", IotaNbt.serialize(NullIota()))
+				nbt.putLong("start_time", world.gameTime)
+			}
 		}
 
-		user.setCurrentHand(hand)
-		return TypedActionResult.success(stack)
+		user.startUsingItem(hand)
+		return InteractionResultHolder.success(stack)
 	}
 
-	override fun usageTick(world: World, user: LivingEntity, stack: ItemStack, remainingUseTicks: Int) {
-		if (world.isClient)
+	override fun onUseTick(world: Level, user: LivingEntity, stack: ItemStack, remainingUseTicks: Int) {
+		if (world.isClientSide)
 			return
-		if (stack.nbt!!.getLong("media") == 0L)
+		if (stack.customTag!!.getLong("media") == 0L)
 			return
-		val vm = CastingVM(CastingImage(), LampCastEnv(user as ServerPlayerEntity, user.activeHand, false, stack))
-		vm.queueExecuteAndWrapIotas(CastingUtils.getHex(stack.nbt!!, world as ServerWorld), world)
+		val vm = CastingVM(CastingImage(), LampCastEnv(user as ServerPlayer, user.usedItemHand, false, stack))
+		vm.queueExecuteAndWrapIotas(CastingUtils.getHex(stack.customTag!!, world as ServerLevel), world)
 	}
 
-	override fun onStoppedUsing(stack: ItemStack, world: World, user: LivingEntity, remainingUseTicks: Int) {
-		if (!world.isClient) {
-			val vm = CastingVM(CastingImage(), LampCastEnv(user as ServerPlayerEntity, user.activeHand, true, stack))
-			vm.queueExecuteAndWrapIotas(CastingUtils.getHex(stack.nbt!!, world as ServerWorld), world)
+	override fun releaseUsing(stack: ItemStack, world: Level, user: LivingEntity, remainingUseTicks: Int) {
+		if (!world.isClientSide) {
+			val vm = CastingVM(CastingImage(), LampCastEnv(user as ServerPlayer, user.usedItemHand, true, stack))
+			vm.queueExecuteAndWrapIotas(CastingUtils.getHex(stack.customTag!!, world as ServerLevel), world)
 		}
 
-		world.playSound(user.x, user.y, user.z, HexicalSounds.LAMP_DEACTIVATE, SoundCategory.MASTER, 1f, 1f, true)
+		world.playLocalSound(user.x, user.y, user.z, HexicalSounds.LAMP_DEACTIVATE, SoundSource.MASTER, 1f, 1f, true)
 	}
 
-	override fun isItemBarVisible(stack: ItemStack) = stack.hasNbt() && CastingUtils.getMaxMedia(stack.nbt!!) > 0
+	override fun isBarVisible(stack: ItemStack) = stack.hasCustomTag() && CastingUtils.getMaxMedia(stack.customTag!!) > 0
 
-	override fun getItemBarColor(stack: ItemStack): Int {
-		if (stack.hasNbt())
-			return mediaBarColor(CastingUtils.getMedia(stack.nbt!!), CastingUtils.getMaxMedia(stack.nbt!!))
+	override fun getBarColor(stack: ItemStack): Int {
+		if (stack.hasCustomTag())
+			return mediaBarColor(CastingUtils.getMedia(stack.customTag!!), CastingUtils.getMaxMedia(stack.customTag!!))
 		return 0
 	}
 
-	override fun getItemBarStep(stack: ItemStack): Int {
-		if (stack.hasNbt())
-			return mediaBarWidth(CastingUtils.getMedia(stack.nbt!!), CastingUtils.getMaxMedia(stack.nbt!!))
+	override fun getBarWidth(stack: ItemStack): Int {
+		if (stack.hasCustomTag())
+			return mediaBarWidth(CastingUtils.getMedia(stack.customTag!!), CastingUtils.getMaxMedia(stack.customTag!!))
 		return 0
 	}
 
-	override fun appendTooltip(stack: ItemStack, world: World?, tooltip: MutableList<Text>, context: TooltipContext) {
-		if (!stack.hasNbt())
+	override fun appendHoverText(stack: ItemStack, tooltipCtx: Item.TooltipContext, tooltip: MutableList<Component>, context: TooltipFlag) {
+		if (!stack.hasCustomTag())
 			return
-		val media = CastingUtils.getMedia(stack.nbt!!)
-		val maxMedia = CastingUtils.getMaxMedia(stack.nbt!!)
-		tooltip.add(Text.translatable("hexcasting.tooltip.media_amount.advanced",
-			Text.literal(TextUtilities.DUST_AMOUNT.format((media / MediaConstants.DUST_UNIT.toFloat()).toDouble())).styled { style -> style.withColor(ItemMediaHolder.HEX_COLOR) },
-			Text.translatable("hexcasting.tooltip.media", TextUtilities.DUST_AMOUNT.format((maxMedia / MediaConstants.DUST_UNIT.toFloat()).toDouble())).styled { style -> style.withColor(ItemMediaHolder.HEX_COLOR) },
-			Text.literal(TextUtilities.PERCENTAGE.format((100f * media / maxMedia).toDouble()) + "%").styled { style -> style.withColor(TextColor.fromRgb(mediaBarColor(media, maxMedia))) }
+		val media = CastingUtils.getMedia(stack.customTag!!)
+		val maxMedia = CastingUtils.getMaxMedia(stack.customTag!!)
+		tooltip.add(Component.translatable("hexcasting.tooltip.media_amount.advanced",
+			Component.literal(TextUtilities.DUST_AMOUNT.format((media / MediaConstants.DUST_UNIT.toFloat()).toDouble())).withStyle { style -> style.withColor(ItemMediaHolder.HEX_COLOR) },
+			Component.translatable("hexcasting.tooltip.media", TextUtilities.DUST_AMOUNT.format((maxMedia / MediaConstants.DUST_UNIT.toFloat()).toDouble())).withStyle { style -> style.withColor(ItemMediaHolder.HEX_COLOR) },
+			Component.literal(TextUtilities.PERCENTAGE.format((100f * media / maxMedia).toDouble()) + "%").withStyle { style -> style.withColor(TextColor.fromRgb(mediaBarColor(media, maxMedia))) }
 		))
 	}
 
-	override fun getMaxUseTime(stack: ItemStack) = Int.MAX_VALUE
-	override fun getUseAction(stack: ItemStack) = UseAction.BOW
+	override fun getUseDuration(stack: ItemStack, entity: net.minecraft.world.entity.LivingEntity) = Int.MAX_VALUE
+	override fun getUseAnimation(stack: ItemStack) = UseAnim.BOW
 }

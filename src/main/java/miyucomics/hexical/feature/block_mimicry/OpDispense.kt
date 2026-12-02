@@ -9,26 +9,26 @@ import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
 import at.petrak.hexcasting.api.misc.MediaConstants
 import miyucomics.hexical.mixin.DispenserBlockInvoker
-import net.minecraft.block.BlockState
-import net.minecraft.block.Blocks
-import net.minecraft.block.DispenserBlock
-import net.minecraft.block.dispenser.DispenserBehavior
-import net.minecraft.block.entity.BlockEntity
-import net.minecraft.block.entity.DispenserBlockEntity
-import net.minecraft.entity.ItemEntity
-import net.minecraft.item.ArrowItem
-import net.minecraft.util.math.BlockPointerImpl
-import net.minecraft.util.math.BlockPos
-import net.minecraft.util.math.Direction
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.DispenserBlock
+import net.minecraft.core.dispenser.DispenseItemBehavior
+import net.minecraft.world.level.block.entity.BlockEntity
+import net.minecraft.world.level.block.entity.DispenserBlockEntity
+import net.minecraft.world.entity.item.ItemEntity
+import net.minecraft.world.item.ArrowItem
+import net.minecraft.core.dispenser.BlockSource
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 
 object OpDispense : SpellAction {
 	override val argc = 3
 	override fun execute(args: List<Iota>, env: CastingEnvironment): SpellAction.Result {
-		val item = args.getItemEntity(0, argc)
+		val item = args.getItemEntity(env.world, 0, argc)
 		env.assertEntityInRange(item)
-		val stack = item.stack
-		val behavior = (Blocks.DISPENSER as DispenserBlockInvoker).invokeGetBehaviorForItem(stack)
-		if (behavior == DispenserBehavior.NOOP || stack.isEmpty)
+		val stack = item.item
+		val behavior = (Blocks.DISPENSER as DispenserBlockInvoker).invokeGetBehaviorForItem(env.world, stack)
+		if (behavior == DispenseItemBehavior.NOOP || stack.isEmpty)
 			return SpellAction.Result(Noop(item), 0, listOf())
 
 		var cost = MediaConstants.DUST_UNIT / 2
@@ -39,7 +39,7 @@ object OpDispense : SpellAction {
 		env.assertPosInRange(position)
 
 		val dirRaw = args.getBlockPos(2, argc)
-		val direction = Direction.fromVector(dirRaw.x, dirRaw.y, dirRaw.z) ?: throw MishapInvalidIota.of(args[2], 0, "axis_vector")
+		val direction = Direction.fromDelta(dirRaw.x, dirRaw.y, dirRaw.z) ?: throw MishapInvalidIota.of(args[2], 0, "axis_vector")
 
 		return SpellAction.Result(Spell(item, behavior, position, direction), cost, listOf())
 	}
@@ -48,25 +48,23 @@ object OpDispense : SpellAction {
 		override fun cast(env: CastingEnvironment) {}
 	}
 
-	private data class Spell(val item: ItemEntity, val behavior: DispenserBehavior, val position: BlockPos, val direction: Direction) : RenderedSpell {
+	private data class Spell(val item: ItemEntity, val behavior: DispenseItemBehavior, val position: BlockPos, val direction: Direction) : RenderedSpell {
 		override fun cast(env: CastingEnvironment) {
-			val stack = item.stack
-			val fakeDispenser: BlockState = Blocks.DISPENSER.defaultState.with(DispenserBlock.FACING, direction)
+			val stack = item.item
+			val fakeDispenser: BlockState = Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, direction)
 			val blockEntity = DispenserBlockEntity(position, fakeDispenser)
 
-			val blockPointer = object : BlockPointerImpl(env.world, blockEntity.pos) {
-				override fun <T : BlockEntity> getBlockEntity() = blockEntity as T
-				override fun getBlockState() = fakeDispenser
-			}
+			// NeoForge 1.21.1 port: BlockSource is now a record holding the level, position, state and block entity
+			val blockPointer = BlockSource(env.world, blockEntity.blockPos, fakeDispenser, blockEntity)
 
-			item.stack = behavior.dispense(blockPointer, stack)
+			item.item = behavior.dispense(blockPointer, stack)
 
-			val spawnPos = position.toCenterPos()
-			for (i in 0 until blockEntity.size()) {
-				val leftoverStack = blockEntity.getStack(i)
+			val spawnPos = position.getCenter()
+			for (i in 0 until blockEntity.containerSize) {
+				val leftoverStack = blockEntity.getItem(i)
 				if (leftoverStack.isEmpty)
 					continue
-				env.world.spawnEntity(ItemEntity(env.world, spawnPos.x, spawnPos.y, spawnPos.z, leftoverStack))
+				env.world.addFreshEntity(ItemEntity(env.world, spawnPos.x, spawnPos.y, spawnPos.z, leftoverStack))
 			}
 		}
 	}

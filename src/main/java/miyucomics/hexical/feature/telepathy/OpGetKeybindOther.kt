@@ -11,7 +11,7 @@ class OpGetKeybindOther(private val key: String) : ConstMediaAction {
 	override val argc = 1
 	override val mediaCost = MediaConstants.DUST_UNIT / 10
 	override fun execute(args: List<Iota>, env: CastingEnvironment): List<Iota> {
-		val target = args.getPlayer(0, argc)
+		val target = args.getPlayer(env.world, 0, argc)
 		if (!target.serverKeybindActive().getOrDefault(key, false))
 			return (-1).asActionResult
 		return target.serverKeybindDuration().getOrDefault(key, 0.0).asActionResult

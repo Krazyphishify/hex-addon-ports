@@ -1,43 +1,54 @@
 package miyucomics.hexical.feature.hex_candle
 
+import com.mojang.serialization.MapCodec
+import net.minecraft.world.ItemInteractionResult
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.block.AbstractCandleBlock
+import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.CandleCakeBlock
+import net.minecraft.world.level.block.EntityBlock
+import net.minecraft.world.level.block.state.BlockState
 import at.petrak.hexcasting.api.pigment.ColorProvider
 import at.petrak.hexcasting.api.pigment.FrozenPigment
 import at.petrak.hexcasting.common.particles.ConjureParticleOptions
 import at.petrak.hexcasting.xplat.IXplatAbstractions
 import miyucomics.hexical.init.HexicalBlocks
-import net.minecraft.block.*
-import net.minecraft.block.entity.BlockEntity
-import net.minecraft.entity.player.PlayerEntity
-import net.minecraft.sound.SoundCategory
-import net.minecraft.sound.SoundEvents
-import net.minecraft.util.ActionResult
-import net.minecraft.util.Hand
-import net.minecraft.util.hit.BlockHitResult
-import net.minecraft.util.math.BlockPos
-import net.minecraft.util.math.Vec3d
-import net.minecraft.util.math.random.Random
-import net.minecraft.world.World
-import net.minecraft.world.event.GameEvent
+import net.minecraft.world.level.block.entity.BlockEntity
+import net.minecraft.world.entity.player.Player
+import net.minecraft.sounds.SoundSource
+import net.minecraft.sounds.SoundEvents
+import net.minecraft.world.InteractionResult
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.core.BlockPos
+import net.minecraft.world.phys.Vec3
+import net.minecraft.util.RandomSource
+import net.minecraft.world.level.Level
+import net.minecraft.world.level.gameevent.GameEvent
 
-class HexCandleCakeBlock : CandleCakeBlock(HexicalBlocks.HEX_CANDLE_BLOCK, Settings.copy(Blocks.CANDLE_CAKE)), BlockEntityProvider {
-	override fun onUse(state: BlockState, world: World, pos: BlockPos, player: PlayerEntity, hand: Hand, hit: BlockHitResult): ActionResult {
-		if (player.isSneaking)
-			return super.onUse(state, world, pos, player, hand, hit)
-		if (!state.get(AbstractCandleBlock.LIT))
-			return super.onUse(state, world, pos, player, hand, hit)
+class HexCandleCakeBlock : CandleCakeBlock(HexicalBlocks.HEX_CANDLE_BLOCK, Properties.ofFullCopy(Blocks.CANDLE_CAKE)), EntityBlock {
+	@Suppress("UNCHECKED_CAST")
+	override fun codec(): MapCodec<CandleCakeBlock> = simpleCodec { HexCandleCakeBlock() } as MapCodec<CandleCakeBlock>
 
-		val stack = player.getStackInHand(hand)
+	// NeoForge 1.21.1 port: was onUse. useItemOn also runs with an empty hand, and passing to super falls back to
+	// eating the cake (useWithoutItem) like upstream's super.onUse did.
+	override fun useItemOn(stack: ItemStack, state: BlockState, world: Level, pos: BlockPos, player: Player, hand: InteractionHand, hit: BlockHitResult): ItemInteractionResult {
+		if (player.isShiftKeyDown)
+			return super.useItemOn(stack, state, world, pos, player, hand, hit)
+		if (!state.getValue(AbstractCandleBlock.LIT))
+			return super.useItemOn(stack, state, world, pos, player, hand, hit)
+
 		val candle = (world.getBlockEntity(pos)!! as HexCandleCakeBlockEntity)
 		if (IXplatAbstractions.INSTANCE.isPigment(stack))
 			candle.setPigment(FrozenPigment(stack.copy(), player.uuid))
 		else
 			candle.setPigment(IXplatAbstractions.INSTANCE.getPigment(player))
-		world.emitGameEvent(player, GameEvent.BLOCK_CHANGE, pos)
-		return ActionResult.SUCCESS
+		world.gameEvent(player, GameEvent.BLOCK_CHANGE, pos)
+		return ItemInteractionResult.SUCCESS
 	}
 
-	override fun randomDisplayTick(state: BlockState, world: World, pos: BlockPos, random: Random) {
-		if (!state.get(AbstractCandleBlock.LIT))
+	override fun animateTick(state: BlockState, world: Level, pos: BlockPos, random: RandomSource) {
+		if (!state.getValue(AbstractCandleBlock.LIT))
 			return
 
 		val blockEntity = world.getBlockEntity(pos)
@@ -45,17 +56,17 @@ class HexCandleCakeBlock : CandleCakeBlock(HexicalBlocks.HEX_CANDLE_BLOCK, Setti
 			return
 
 		val colorProvider = blockEntity.getPigment().colorProvider
-		getParticleOffsets(state).forEach { offset: Vec3d -> spawnCandleParticles(world, Vec3d.of(pos).add(offset), random, colorProvider) }
+		getParticleOffsets(state).forEach { offset: Vec3 -> spawnCandleParticles(world, Vec3.atLowerCornerOf(pos).add(offset), random, colorProvider) }
 	}
 
-	override fun createBlockEntity(pos: BlockPos, state: BlockState): BlockEntity = HexCandleCakeBlockEntity(pos, state)
+	override fun newBlockEntity(pos: BlockPos, state: BlockState): BlockEntity = HexCandleCakeBlockEntity(pos, state)
 
 	companion object {
-		fun spawnCandleParticles(world: World, position: Vec3d, random: Random, colorProvider: ColorProvider) {
+		fun spawnCandleParticles(world: Level, position: Vec3, random: RandomSource, colorProvider: ColorProvider) {
 			if (random.nextFloat() < 0.17f)
-				world.playSound(position.x + 0.5, position.y + 0.5, position.z + 0.5, SoundEvents.BLOCK_CANDLE_AMBIENT, SoundCategory.BLOCKS, 1.0f + random.nextFloat(), random.nextFloat() * 0.7f + 0.3f, true)
+				world.playLocalSound(position.x + 0.5, position.y + 0.5, position.z + 0.5, SoundEvents.CANDLE_AMBIENT, SoundSource.BLOCKS, 1.0f + random.nextFloat(), random.nextFloat() * 0.7f + 0.3f, true)
 			world.addParticle(
-				ConjureParticleOptions(colorProvider.getColor(world.time.toFloat(), position)),
+				ConjureParticleOptions(colorProvider.getColor(world.gameTime.toFloat(), position)),
 				position.x, position.y, position.z,
 				0.0, world.random.nextFloat() * 0.02, 0.0
 			)

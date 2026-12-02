@@ -1,11 +1,11 @@
 package miyucomics.hexical.feature.prestidigitation.interfaces
 
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
-import net.minecraft.block.Block
-import net.minecraft.block.BlockState
-import net.minecraft.block.entity.BlockEntity
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.util.math.BlockPos
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.block.entity.BlockEntity
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.core.BlockPos
 
 abstract class PrestidigitationHandlerBlock : PrestidigitationHandler {
 	abstract fun canAffectBlock(env: CastingEnvironment, pos: BlockPos): Boolean
@@ -15,11 +15,11 @@ abstract class PrestidigitationHandlerBlock : PrestidigitationHandler {
 		fun getBlockState(env: CastingEnvironment, pos: BlockPos): BlockState = env.world.getBlockState(pos)
 		fun getBlock(env: CastingEnvironment, pos: BlockPos): Block = this.getBlockState(env, pos).block
 		fun setBlockState(env: CastingEnvironment, pos: BlockPos, state: BlockState) {
-			env.world.setBlockState(pos, state)
-			env.world.updateNeighborsAlways(pos, state.block)
+			env.world.setBlockAndUpdate(pos, state)
+			env.world.updateNeighborsAt(pos, state.block)
 		}
 
-		fun <T : BlockEntity> blockEntity(handledClass: Class<T>, effect: (ServerWorld, BlockPos, T) -> Unit) = object : PrestidigitationHandlerBlock() {
+		fun <T : BlockEntity> blockEntity(handledClass: Class<T>, effect: (ServerLevel, BlockPos, T) -> Unit) = object : PrestidigitationHandlerBlock() {
 			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = handledClass.isInstance(env.world.getBlockEntity(pos))
 			override fun affect(env: CastingEnvironment, pos: BlockPos) = effect(env.world, pos, env.world.getBlockEntity(pos) as T)
 		}

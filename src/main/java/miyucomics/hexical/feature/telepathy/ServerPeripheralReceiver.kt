@@ -3,17 +3,17 @@ package miyucomics.hexical.feature.telepathy
 import miyucomics.hexical.HexicalMain
 import miyucomics.hexical.feature.evocation.ServerEvocationManager
 import miyucomics.hexical.misc.InitHook
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
-import net.minecraft.util.Identifier
+import miyucomics.hexical.neoforge.fabric.ServerPlayNetworking
+import net.minecraft.resources.ResourceLocation
 
 object ServerPeripheralReceiver : InitHook() {
-	val PRESSED_KEY_CHANNEL: Identifier = HexicalMain.id("press_key")
-	val RELEASED_KEY_CHANNEL: Identifier = HexicalMain.id("release_key")
-	val SCROLL_CHANNEL: Identifier = HexicalMain.id("scroll")
+	val PRESSED_KEY_CHANNEL: ResourceLocation = HexicalMain.id("press_key")
+	val RELEASED_KEY_CHANNEL: ResourceLocation = HexicalMain.id("release_key")
+	val SCROLL_CHANNEL: ResourceLocation = HexicalMain.id("scroll")
 
 	override fun init() {
 		ServerPlayNetworking.registerGlobalReceiver(PRESSED_KEY_CHANNEL) { server, player, _, buf, _ ->
-			val key = buf.readString()
+			val key = buf.readUtf()
 			player.serverKeybindActive()[key] = true
 			player.serverKeybindDuration()[key] = 0
 			if (key == "key.hexical.telepathy")
@@ -23,7 +23,7 @@ object ServerPeripheralReceiver : InitHook() {
 		}
 
 		ServerPlayNetworking.registerGlobalReceiver(RELEASED_KEY_CHANNEL) { server, player, _, buf, _ ->
-			val key = buf.readString()
+			val key = buf.readUtf()
 			player.serverKeybindActive()[key] = false
 			player.serverKeybindDuration()[key] = 0
 			if (key == "key.hexical.evoke")

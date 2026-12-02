@@ -1,16 +1,16 @@
 package miyucomics.hexical.feature.dda
 
-import net.minecraft.util.math.BlockPos
-import net.minecraft.util.math.Vec3d
+import net.minecraft.core.BlockPos
+import net.minecraft.world.phys.Vec3
 import kotlin.math.abs
 import kotlin.math.floor
 
 object DdaUtils {
-	fun raycast(position: Vec3d, direction: Vec3d, n: Int): Pair<List<BlockPos>, List<Vec3d>> {
+	fun raycast(position: Vec3, direction: Vec3, n: Int): Pair<List<BlockPos>, List<Vec3>> {
 		val positions = mutableListOf<BlockPos>()
-		val normals = mutableListOf<Vec3d>()
+		val normals = mutableListOf<Vec3>()
 
-		val delta = Vec3d(abs(1 / direction.x), abs(1 / direction.y), abs(1 / direction.z))
+		val delta = Vec3(abs(1 / direction.x), abs(1 / direction.y), abs(1 / direction.z))
 
 		var voxelX = floor(position.x).toInt()
 		var voxelY = floor(position.y).toInt()
@@ -57,17 +57,17 @@ object DdaUtils {
 				'X' -> {
 					voxelX += step
 					sideDistanceX += offset
-					Vec3d(-step.toDouble(), 0.0, 0.0)
+					Vec3(-step.toDouble(), 0.0, 0.0)
 				}
 				'Y' -> {
 					voxelY += step
 					sideDistanceY += offset
-					Vec3d(0.0, -step.toDouble(), 0.0)
+					Vec3(0.0, -step.toDouble(), 0.0)
 				}
 				'Z' -> {
 					voxelZ += step
 					sideDistanceZ += offset
-					Vec3d(0.0, 0.0, -step.toDouble())
+					Vec3(0.0, 0.0, -step.toDouble())
 				}
 				else -> throw IllegalStateException()
 			}

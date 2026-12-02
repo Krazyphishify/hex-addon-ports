@@ -17,11 +17,11 @@ object PatternArithmetic : Arithmetic {
 	val implementations: HashMap<HexPattern, Operator> = HashMap()
 
 	init {
-		implementations[Arithmetic.ABS] = patternIntoIota { DoubleIota(it.anglesSignature().length.toDouble() + 1) }
+		implementations[Arithmetic.ABS] = patternIntoIota { DoubleIota(it.signature.toAnglesString().length.toDouble() + 1) }
 		implementations[Arithmetic.ADD] = patternPatternIntoIota { a, b -> PatternIota(addPatterns(a, b)) }
-		implementations[Arithmetic.SUB] = patternPatternIntoIota { a, b -> DoubleIota(b.startDir.minus(a.startDir).ordinal.toDouble()) }
-		implementations[Arithmetic.MUL] = patternNumberIntoIota { pat, rot -> PatternIota(pat.copy(startDir = pat.startDir * HexAngle.entries[((6 - rot) % 6).toInt()])) }
-		implementations[Arithmetic.DIV] = patternNumberIntoIota { pat, rot -> PatternIota(pat.copy(startDir = pat.startDir * HexAngle.entries[(rot % 6).toInt()])) }
+		implementations[Arithmetic.SUB] = patternPatternIntoIota { a, b -> DoubleIota(b.orientation.minus(a.orientation).ordinal.toDouble()) }
+		implementations[Arithmetic.MUL] = patternNumberIntoIota { pat, rot -> PatternIota(PatternCompat.withOrientation(pat, pat.orientation * HexAngle.entries[((6 - rot) % 6).toInt()])) }
+		implementations[Arithmetic.DIV] = patternNumberIntoIota { pat, rot -> PatternIota(PatternCompat.withOrientation(pat, pat.orientation * HexAngle.entries[(rot % 6).toInt()])) }
 		implementations[Arithmetic.INDEX] = OpPatternHead
 		implementations[Arithmetic.REMOVE] = OpPatternTail
 	}
@@ -37,7 +37,7 @@ object PatternArithmetic : Arithmetic {
 	private fun patternNumberIntoIota(op: (HexPattern, Double) -> Iota) =
 		OperatorBinary(IotaMultiPredicate.pair(IotaPredicate.ofType(PatternIota.TYPE), IotaPredicate.ofType(DoubleIota.TYPE))) { pattern, number -> op((pattern as PatternIota).pattern, (number as DoubleIota).double) }
 
-	fun addPatterns(a: HexPattern, b: HexPattern) = HexPattern(a.startDir, a.angles.plus(b.startDir.angleFrom(a.finalDir())).plus(b.angles).toMutableList())
+	fun addPatterns(a: HexPattern, b: HexPattern) = PatternCompat.of(a.orientation, a.signature.toList().plus(b.orientation.angleFrom(PatternCompat.finalDir(a))).plus(b.signature.toList()))
 }
 
 fun Iterator<IndexedValue<Iota>>.nextPattern(argc: Int = 0): HexPattern {

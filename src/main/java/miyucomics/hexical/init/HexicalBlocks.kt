@@ -13,18 +13,18 @@ import miyucomics.hexical.feature.pedestal.CarpetedPedestalBlockEntity
 import miyucomics.hexical.feature.pedestal.PedestalBlock
 import miyucomics.hexical.feature.pedestal.PedestalBlockEntity
 import miyucomics.hexical.feature.sentinel_bed.SentinelBedBlock
-import net.minecraft.block.AbstractBlock.Settings
-import net.minecraft.block.DyedCarpetBlock
-import net.minecraft.block.FlowerbedBlock
-import net.minecraft.block.MapColor
-import net.minecraft.block.entity.BlockEntityType
-import net.minecraft.block.piston.PistonBehavior
-import net.minecraft.item.BlockItem
-import net.minecraft.item.Item
-import net.minecraft.registry.Registries
-import net.minecraft.registry.Registry
-import net.minecraft.sound.BlockSoundGroup
-import net.minecraft.util.DyeColor
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties
+import net.minecraft.world.level.block.WoolCarpetBlock
+import net.minecraft.world.level.block.PinkPetalsBlock
+import net.minecraft.world.level.material.MapColor
+import net.minecraft.world.level.block.entity.BlockEntityType
+import net.minecraft.world.level.material.PushReaction
+import net.minecraft.world.item.BlockItem
+import net.minecraft.world.item.Item
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.core.Registry
+import net.minecraft.world.level.block.SoundType
+import net.minecraft.world.item.DyeColor
 
 object HexicalBlocks {
 	val HEX_CANDLE_BLOCK: HexCandleBlock = HexCandleBlock()
@@ -33,63 +33,63 @@ object HexicalBlocks {
 	val MEDIA_JAR_BLOCK: MediaJarBlock = MediaJarBlock()
 
 	@JvmField
-	val CASTING_CARPET = DyedCarpetBlock(DyeColor.PURPLE, Settings.create().mapColor(MapColor.PURPLE).strength(0.1f).sounds(BlockSoundGroup.WOOL).burnable())
-	val CASTING_CARPET_ITEM = BlockItem(CASTING_CARPET, Item.Settings())
+	val CASTING_CARPET = WoolCarpetBlock(DyeColor.PURPLE, Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(0.1f).sound(SoundType.WOOL).ignitedByLava())
+	val CASTING_CARPET_ITEM = BlockItem(CASTING_CARPET, Item.Properties())
 
 	@JvmField
 	val SENTINEL_BED_BLOCK = SentinelBedBlock()
 
-	val PERIWINKLE_FLOWER = FlowerbedBlock(Settings.create().mapColor(MapColor.PURPLE).noCollision().sounds(BlockSoundGroup.PINK_PETALS).pistonBehavior(PistonBehavior.DESTROY))
-	val PERIWINKLE_FLOWER_ITEM = BlockItem(PERIWINKLE_FLOWER, Item.Settings())
+	val PERIWINKLE_FLOWER = PinkPetalsBlock(Properties.of().mapColor(MapColor.COLOR_PURPLE).noCollission().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.DESTROY))
+	val PERIWINKLE_FLOWER_ITEM = BlockItem(PERIWINKLE_FLOWER, Item.Properties())
 
 	val MEDIA_JAR_ITEM = MediaJarItem()
-	val HEX_CANDLE_ITEM = BlockItem(HEX_CANDLE_BLOCK, Item.Settings())
-	val SENTINEL_BED_ITEM = BlockItem(SENTINEL_BED_BLOCK, Item.Settings())
+	val HEX_CANDLE_ITEM = BlockItem(HEX_CANDLE_BLOCK, Item.Properties())
+	val SENTINEL_BED_ITEM = BlockItem(SENTINEL_BED_BLOCK, Item.Properties())
 
-	val HEX_CANDLE_BLOCK_ENTITY: BlockEntityType<HexCandleBlockEntity> = BlockEntityType.Builder.create(::HexCandleBlockEntity, HEX_CANDLE_BLOCK).build(null)
-	val HEX_CANDLE_CAKE_BLOCK_ENTITY: BlockEntityType<HexCandleCakeBlockEntity> = BlockEntityType.Builder.create(::HexCandleCakeBlockEntity, HEX_CANDLE_CAKE_BLOCK).build(null)
-	val MEDIA_JAR_BLOCK_ENTITY: BlockEntityType<MediaJarBlockEntity> = BlockEntityType.Builder.create(::MediaJarBlockEntity, MEDIA_JAR_BLOCK).build(null)
+	val HEX_CANDLE_BLOCK_ENTITY: BlockEntityType<HexCandleBlockEntity> = BlockEntityType.Builder.of(::HexCandleBlockEntity, HEX_CANDLE_BLOCK).build(null)
+	val HEX_CANDLE_CAKE_BLOCK_ENTITY: BlockEntityType<HexCandleCakeBlockEntity> = BlockEntityType.Builder.of(::HexCandleCakeBlockEntity, HEX_CANDLE_CAKE_BLOCK).build(null)
+	val MEDIA_JAR_BLOCK_ENTITY: BlockEntityType<MediaJarBlockEntity> = BlockEntityType.Builder.of(::MediaJarBlockEntity, MEDIA_JAR_BLOCK).build(null)
 
 	val PEDESTAL_BLOCK = PedestalBlock()
-	val PEDESTAL_ITEM = BlockItem(PEDESTAL_BLOCK, Item.Settings())
-	val PEDESTAL_BLOCK_ENTITY: BlockEntityType<PedestalBlockEntity> = BlockEntityType.Builder.create({ pos, state -> PedestalBlockEntity(PEDESTAL_BLOCK_ENTITY, pos, state) }, PEDESTAL_BLOCK).build(null)
+	val PEDESTAL_ITEM = BlockItem(PEDESTAL_BLOCK, Item.Properties())
+	val PEDESTAL_BLOCK_ENTITY: BlockEntityType<PedestalBlockEntity> = BlockEntityType.Builder.of({ pos, state -> PedestalBlockEntity(PEDESTAL_BLOCK_ENTITY, pos, state) }, PEDESTAL_BLOCK).build(null)
 	lateinit var CARPETED_PEDESTAL_BLOCK_ENTITY: BlockEntityType<CarpetedPedestalBlockEntity>
 
 	val PEDESTAL_BLOCKS: MutableList<Pair<String, PedestalBlock>> = mutableListOf()
 	val PEDESTAL_BLOCK_ITEMS: MutableList<BlockItem> = mutableListOf()
 
 	fun init() {
-		Registry.register(Registries.BLOCK, HexicalMain.id("hex_candle"), HEX_CANDLE_BLOCK)
-		Registry.register(Registries.BLOCK, HexicalMain.id("hex_candle_cake"), HEX_CANDLE_CAKE_BLOCK)
-		Registry.register(Registries.BLOCK, HexicalMain.id("media_jar"), MEDIA_JAR_BLOCK)
-		Registry.register(Registries.BLOCK, HexicalMain.id("sentinel_bed"), SENTINEL_BED_BLOCK)
-		Registry.register(Registries.BLOCK, HexicalMain.id("periwinkle"), PERIWINKLE_FLOWER)
-		Registry.register(Registries.BLOCK, HexicalMain.id("casting_carpet"), CASTING_CARPET)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK, HexicalMain.id("hex_candle"), HEX_CANDLE_BLOCK)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK, HexicalMain.id("hex_candle_cake"), HEX_CANDLE_CAKE_BLOCK)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK, HexicalMain.id("media_jar"), MEDIA_JAR_BLOCK)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK, HexicalMain.id("sentinel_bed"), SENTINEL_BED_BLOCK)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK, HexicalMain.id("periwinkle"), PERIWINKLE_FLOWER)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK, HexicalMain.id("casting_carpet"), CASTING_CARPET)
 
-		Registry.register(Registries.ITEM, HexicalMain.id("hex_candle"), HEX_CANDLE_ITEM)
-		Registry.register(Registries.ITEM, HexicalMain.id("sentinel_bed"), SENTINEL_BED_ITEM)
-		Registry.register(Registries.ITEM, HexicalMain.id("media_jar"), MEDIA_JAR_ITEM)
-		Registry.register(Registries.ITEM, HexicalMain.id("periwinkle"), PERIWINKLE_FLOWER_ITEM)
-		Registry.register(Registries.ITEM, HexicalMain.id("casting_carpet"), CASTING_CARPET_ITEM)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.ITEM, HexicalMain.id("hex_candle"), HEX_CANDLE_ITEM)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.ITEM, HexicalMain.id("sentinel_bed"), SENTINEL_BED_ITEM)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.ITEM, HexicalMain.id("media_jar"), MEDIA_JAR_ITEM)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.ITEM, HexicalMain.id("periwinkle"), PERIWINKLE_FLOWER_ITEM)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.ITEM, HexicalMain.id("casting_carpet"), CASTING_CARPET_ITEM)
 
-		Registry.register(Registries.BLOCK_ENTITY_TYPE, HexicalMain.id("hex_candle"), HEX_CANDLE_BLOCK_ENTITY)
-		Registry.register(Registries.BLOCK_ENTITY_TYPE, HexicalMain.id("hex_candle_cake"), HEX_CANDLE_CAKE_BLOCK_ENTITY)
-		Registry.register(Registries.BLOCK_ENTITY_TYPE, HexicalMain.id("media_jar"), MEDIA_JAR_BLOCK_ENTITY)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, HexicalMain.id("hex_candle"), HEX_CANDLE_BLOCK_ENTITY)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, HexicalMain.id("hex_candle_cake"), HEX_CANDLE_CAKE_BLOCK_ENTITY)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, HexicalMain.id("media_jar"), MEDIA_JAR_BLOCK_ENTITY)
 
 		PEDESTAL_BLOCKS.add(Pair("pedestal", PEDESTAL_BLOCK))
-		Registry.register(Registries.BLOCK, HexicalMain.id("pedestal"), PEDESTAL_BLOCK)
-		Registry.register(Registries.ITEM, HexicalMain.id("pedestal"), PEDESTAL_ITEM)
-		Registry.register(Registries.BLOCK_ENTITY_TYPE, HexicalMain.id("pedestal"), PEDESTAL_BLOCK_ENTITY)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK, HexicalMain.id("pedestal"), PEDESTAL_BLOCK)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.ITEM, HexicalMain.id("pedestal"), PEDESTAL_ITEM)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, HexicalMain.id("pedestal"), PEDESTAL_BLOCK_ENTITY)
 
 		DyeColor.entries.forEach { color ->
 			val name = color.getName() + "_carpeted_pedestal"
 			val id = HexicalMain.id(name)
 			val block = CarpetedPedestalBlock()
-			Registry.register(Registries.BLOCK, id, block)
+			miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK, id, block)
 			PEDESTAL_BLOCKS.add(Pair(name, block))
-			PEDESTAL_BLOCK_ITEMS.add(Registry.register(Registries.ITEM, id, BlockItem(block, Item.Settings())))
+			PEDESTAL_BLOCK_ITEMS.add(miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.ITEM, id, BlockItem(block, Item.Properties())))
 		}
 
-		CARPETED_PEDESTAL_BLOCK_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, HexicalMain.id("carpeted_pedestal"), BlockEntityType.Builder.create(::CarpetedPedestalBlockEntity, *PEDESTAL_BLOCKS.map { (_, block) -> block }.toTypedArray()).build(null))
+		CARPETED_PEDESTAL_BLOCK_ENTITY = miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, HexicalMain.id("carpeted_pedestal"), BlockEntityType.Builder.of(::CarpetedPedestalBlockEntity, *PEDESTAL_BLOCKS.map { (_, block) -> block }.toTypedArray()).build(null))
 	}
 }

@@ -1,5 +1,8 @@
 package miyucomics.hexical.init
 
+import net.minecraft.world.phys.Vec3
+import miyucomics.hexical.neoforge.customTagOrEmpty
+import miyucomics.hexical.neoforge.IotaNbt
 import at.petrak.hexcasting.api.casting.ActionRegistryEntry
 import at.petrak.hexcasting.api.casting.asActionResult
 import at.petrak.hexcasting.api.casting.castables.Action
@@ -99,17 +102,17 @@ import miyucomics.hexical.feature.wristpocket.OpGetWristpocket
 import miyucomics.hexical.feature.wristpocket.OpSleight
 import miyucomics.hexical.feature.wristpocket.OpWristpocket
 import miyucomics.hexical.feature.zap.OpZap
-import net.minecraft.entity.EntityType
-import net.minecraft.entity.projectile.FireballEntity
-import net.minecraft.entity.projectile.LlamaSpitEntity
-import net.minecraft.entity.projectile.thrown.EggEntity
-import net.minecraft.entity.projectile.thrown.SnowballEntity
-import net.minecraft.recipe.RecipeType
-import net.minecraft.registry.Registry
+import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.projectile.LargeFireball
+import net.minecraft.world.entity.projectile.LlamaSpit
+import net.minecraft.world.entity.projectile.ThrownEgg
+import net.minecraft.world.entity.projectile.Snowball
+import net.minecraft.world.item.crafting.RecipeType
+import net.minecraft.core.Registry
 
 object HexicalActions {
 	fun init() {
-		Registry.register(HexArithmetics.REGISTRY, HexicalMain.id("patterns"), PatternArithmetic)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(HexArithmetics.REGISTRY, HexicalMain.id("patterns"), PatternArithmetic)
 
 		register("program_driver", "aqqqqaw", HexDir.NORTH_WEST, OpProgramDriver)
 
@@ -123,9 +126,9 @@ object HexicalActions {
 		register("get_lamp_position", "qaqwddedqdd", HexDir.NORTH_EAST, OpGetLampData { _, nbt -> vecFromNBT(nbt.getCompound("position")).asActionResult })
 		register("get_lamp_rotation", "qaqwddedadw", HexDir.NORTH_EAST, OpGetLampData { _, nbt -> vecFromNBT(nbt.getCompound("rotation")).asActionResult })
 		register("get_lamp_velocity", "qaqwddedqew", HexDir.NORTH_EAST, OpGetLampData { _, nbt -> vecFromNBT(nbt.getCompound("velocity")).asActionResult })
-		register("get_lamp_use_time", "qaqwddedqwddwa", HexDir.NORTH_EAST, OpGetLampData { env, nbt -> (env.world.time - (nbt.getDouble("start_time") + 1.0)).asActionResult })
-		register("get_lamp_media", "qaqwddedaeeeee", HexDir.NORTH_EAST, OpGetLampData { env, _ -> (env.stack.getLong("media") / MediaConstants.DUST_UNIT).asActionResult })
-		register("get_lamp_storage", "qaqwddedqwaqqqqq", HexDir.NORTH_EAST, OpGetLampData { env, nbt -> listOf(IotaType.deserialize(nbt.getCompound("storage"), env.world)) })
+		register("get_lamp_use_time", "qaqwddedqwddwa", HexDir.NORTH_EAST, OpGetLampData { env, nbt -> (env.world.gameTime - (nbt.getDouble("start_time") + 1.0)).asActionResult })
+		register("get_lamp_media", "qaqwddedaeeeee", HexDir.NORTH_EAST, OpGetLampData { env, _ -> (env.stack.customTagOrEmpty.getLong("media") / MediaConstants.DUST_UNIT).asActionResult })
+		register("get_lamp_storage", "qaqwddedqwaqqqqq", HexDir.NORTH_EAST, OpGetLampData { env, nbt -> listOf(IotaNbt.deserialize(nbt.getCompound("storage"), env.world)) })
 		register("set_lamp_storage", "qaqwddedqedeeeee", HexDir.NORTH_EAST, OpSetLampStorage)
 		register("lamp_finale", "aaddaddad", HexDir.EAST, OpGetFinale)
 
@@ -212,16 +215,16 @@ object HexicalActions {
 		register("gasp", "aweeeeewaweeeee", HexDir.NORTH_WEST, OpGasp)
 		register("parrot", "wweedadw", HexDir.NORTH_EAST, OpImitateParrot)
 
-		register("egg", "qqqwaqaaqeeewdedde", HexDir.SOUTH_EAST, OpConjureEntity(MediaConstants.DUST_UNIT * 2) { world, position, caster -> EggEntity(world, position.x, position.y, position.z).apply { owner = caster } })
-		register("llama_spit", "dwqaqw", HexDir.EAST, OpConjureEntity(MediaConstants.DUST_UNIT / 4) { world, position, caster -> LlamaSpitEntity(EntityType.LLAMA_SPIT, world).apply {
-			setPosition(position)
+		register("egg", "qqqwaqaaqeeewdedde", HexDir.SOUTH_EAST, OpConjureEntity(MediaConstants.DUST_UNIT * 2) { world, position, caster -> ThrownEgg(world, position.x, position.y, position.z).apply { owner = caster } })
+		register("llama_spit", "dwqaqw", HexDir.EAST, OpConjureEntity(MediaConstants.DUST_UNIT / 4) { world, position, caster -> LlamaSpit(EntityType.LLAMA_SPIT, world).apply {
+			setPos(position)
 			owner = caster
 		}})
-		register("snowball", "ddeeeeewd", HexDir.NORTH_EAST, OpConjureEntity(MediaConstants.DUST_UNIT / 2) { world, position, caster -> SnowballEntity(world, position.x, position.y, position.z).apply {
+		register("snowball", "ddeeeeewd", HexDir.NORTH_EAST, OpConjureEntity(MediaConstants.DUST_UNIT / 2) { world, position, caster -> Snowball(world, position.x, position.y, position.z).apply {
 			owner = caster
 		}})
-		register("ghast_fireball", "wqqqqqwaeaeaeaeae", HexDir.SOUTH_EAST, OpConjureEntity(MediaConstants.DUST_UNIT * 3) { world, position, caster -> FireballEntity(world, caster, 0.0, 0.0, 0.0, 1).apply {
-			setPosition(position)
+		register("ghast_fireball", "wqqqqqwaeaeaeaeae", HexDir.SOUTH_EAST, OpConjureEntity(MediaConstants.DUST_UNIT * 3) { world, position, caster -> LargeFireball(world, caster, Vec3.ZERO, 1).apply {
+			setPos(position)
 		}})
 
 		register("mute", "wddaq", HexDir.EAST, OpMute)
@@ -301,5 +304,5 @@ object HexicalActions {
 	}
 
 	private fun register(name: String, signature: String, startDir: HexDir, action: Action) =
-		Registry.register(HexActions.REGISTRY, HexicalMain.id(name), ActionRegistryEntry(HexPattern.fromAngles(signature, startDir), action))
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(HexActions.REGISTRY, HexicalMain.id(name), ActionRegistryEntry(HexPattern.fromAngleString(signature, startDir), action))
 }

@@ -1,15 +1,17 @@
 package miyucomics.hexical.mixin;
 
+import miyucomics.hexical.feature.spell_circle.HexicalImageComponents;
+
 import at.petrak.hexcasting.api.casting.circles.CircleExecutionState;
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment;
 import at.petrak.hexcasting.api.casting.eval.env.CircleCastEnv;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import miyucomics.hexical.feature.pedestal.PedestalBlockEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.core.BlockPos;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -29,20 +31,20 @@ public abstract class CircleCastEnvMixin {
 	@WrapMethod(method = "getPrimaryStacks")
 	public List<CastingEnvironment.HeldItemInfo> addHands(Operation<List<CastingEnvironment.HeldItemInfo>> original) {
 		List<CastingEnvironment.HeldItemInfo> initial = new ArrayList<>(original.call());
-		if (circleState().currentImage.getUserData().contains("impetus_hand")) {
+		if (circleState().currentImage.getComponent(HexicalImageComponents.IMPETUS_HAND) != null) {
 			PedestalBlockEntity pedestal = getPedestal();
-			initial.add(new CastingEnvironment.HeldItemInfo(pedestal.getStack(0), Hand.OFF_HAND));
+			initial.add(new CastingEnvironment.HeldItemInfo(pedestal.getItem(0), InteractionHand.OFF_HAND));
 		}
 		return initial;
 	}
 
 	@Inject(method = "replaceItem", at = @At("HEAD"), cancellable = true)
-	public void addHands(Predicate<ItemStack> stackOk, ItemStack replaceWith, @Nullable Hand hand, CallbackInfoReturnable<Boolean> cir) {
-		if (circleState().currentImage.getUserData().contains("impetus_hand")) {
+	public void addHands(Predicate<ItemStack> stackOk, ItemStack replaceWith, @Nullable InteractionHand hand, CallbackInfoReturnable<Boolean> cir) {
+		if (circleState().currentImage.getComponent(HexicalImageComponents.IMPETUS_HAND) != null) {
 			PedestalBlockEntity pedestal = getPedestal();
-			ItemStack heldStack = pedestal.getStack(0);
+			ItemStack heldStack = pedestal.getItem(0);
 			if (stackOk.test(heldStack)) {
-				pedestal.setStack(0, replaceWith);
+				pedestal.setItem(0, replaceWith);
 				cir.setReturnValue(true);
 			}
 		}
@@ -50,9 +52,10 @@ public abstract class CircleCastEnvMixin {
 
 	@Unique
 	private PedestalBlockEntity getPedestal() {
-		int[] position = circleState().currentImage.getUserData().getIntArray("impetus_hand");
-		ServerWorld world = ((CastingEnvironment) (Object) this).getWorld();
-		PedestalBlockEntity pedestal = (PedestalBlockEntity) world.getBlockEntity(new BlockPos(position[0], position[1], position[2]));
+		// NeoForge 1.21.1 port: the pedestal position is a typed image component instead of userData["impetus_hand"]
+		BlockPos position = circleState().currentImage.getComponent(HexicalImageComponents.IMPETUS_HAND);
+		ServerLevel world = ((CastingEnvironment) (Object) this).getWorld();
+		PedestalBlockEntity pedestal = (PedestalBlockEntity) world.getBlockEntity(position);
 		assert pedestal != null;
 		return pedestal;
 	}

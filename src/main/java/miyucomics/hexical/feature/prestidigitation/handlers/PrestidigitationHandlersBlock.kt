@@ -1,5 +1,18 @@
 package miyucomics.hexical.feature.prestidigitation.handlers
 
+import miyucomics.hexical.neoforge.IotaNbt
+import net.minecraft.world.level.block.AbstractFurnaceBlock
+import net.minecraft.world.level.block.BeehiveBlock
+import net.minecraft.world.level.block.BellBlock
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.ButtonBlock
+import net.minecraft.world.level.block.ConcretePowderBlock
+import net.minecraft.world.level.block.DispenserBlock
+import net.minecraft.world.level.block.JukeboxBlock
+import net.minecraft.world.level.block.RotatedPillarBlock
+import net.minecraft.world.level.block.SweetBerryBushBlock
+import net.minecraft.world.level.block.TntBlock
 import at.petrak.hexcasting.api.casting.circles.BlockEntityAbstractImpetus
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.iota.IotaType
@@ -9,33 +22,33 @@ import at.petrak.hexcasting.common.lib.HexBlocks
 import miyucomics.hexical.feature.prestidigitation.interfaces.PrestidigitationHandler
 import miyucomics.hexical.feature.prestidigitation.interfaces.PrestidigitationHandlerBlock
 import miyucomics.hexical.misc.CastingUtils
-import net.minecraft.block.*
-import net.minecraft.block.entity.AbstractFurnaceBlockEntity
-import net.minecraft.block.entity.BeehiveBlockEntity
-import net.minecraft.block.entity.BellBlockEntity
-import net.minecraft.block.entity.JukeboxBlockEntity
-import net.minecraft.block.enums.Attachment
-import net.minecraft.block.enums.ComparatorMode
-import net.minecraft.item.AxeItem
-import net.minecraft.item.ItemStack
-import net.minecraft.item.Items
-import net.minecraft.item.ShovelItem
-import net.minecraft.registry.tag.BlockTags
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.sound.SoundCategory
-import net.minecraft.sound.SoundEvents
-import net.minecraft.state.property.Properties
-import net.minecraft.util.math.BlockPos
-import net.minecraft.world.event.GameEvent
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity
+import net.minecraft.world.level.block.entity.BeehiveBlockEntity
+import net.minecraft.world.level.block.entity.BellBlockEntity
+import net.minecraft.world.level.block.entity.JukeboxBlockEntity
+import net.minecraft.world.level.block.state.properties.BellAttachType
+import net.minecraft.world.level.block.state.properties.ComparatorMode
+import net.minecraft.world.item.AxeItem
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
+import net.minecraft.world.item.ShovelItem
+import net.minecraft.tags.BlockTags
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.entity.player.Player
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.sounds.SoundSource
+import net.minecraft.sounds.SoundEvents
+import net.minecraft.world.level.block.state.properties.BlockStateProperties
+import net.minecraft.core.BlockPos
+import net.minecraft.world.level.gameevent.GameEvent
 
 object PrestidigitationHandlersBlock {
 	fun init(register: (PrestidigitationHandler) -> Unit) {
 		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).isOf(Blocks.COMPARATOR)
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).`is`(Blocks.COMPARATOR)
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
 				val state = getBlockState(env, pos)
-				setBlockState(env, pos, state.with(Properties.COMPARATOR_MODE, when (state.get(Properties.COMPARATOR_MODE)) {
+				setBlockState(env, pos, state.setValue(BlockStateProperties.MODE_COMPARATOR, when (state.getValue(BlockStateProperties.MODE_COMPARATOR)) {
 					ComparatorMode.COMPARE -> ComparatorMode.SUBTRACT
 					ComparatorMode.SUBTRACT -> ComparatorMode.COMPARE
 				}))
@@ -43,125 +56,125 @@ object PrestidigitationHandlersBlock {
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).isOf(Blocks.PUMPKIN)
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).`is`(Blocks.PUMPKIN)
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
-				setBlockState(env, pos, Blocks.CARVED_PUMPKIN.defaultState.with(Properties.HORIZONTAL_FACING, Properties.HORIZONTAL_FACING.values.random()))
+				setBlockState(env, pos, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.HORIZONTAL_FACING.possibleValues.random()))
 			}
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = AxeItem.STRIPPED_BLOCKS.containsKey(getBlock(env, pos))
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = AxeItem.STRIPPABLES.containsKey(getBlock(env, pos))
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
-				setBlockState(env, pos, AxeItem.STRIPPED_BLOCKS[getBlock(env, pos)]!!.defaultState.with(PillarBlock.AXIS, env.world.getBlockState(pos).get(PillarBlock.AXIS)))
+				setBlockState(env, pos, AxeItem.STRIPPABLES[getBlock(env, pos)]!!.defaultBlockState().setValue(RotatedPillarBlock.AXIS, env.world.getBlockState(pos).getValue(RotatedPillarBlock.AXIS)))
 			}
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = ShovelItem.PATH_STATES.containsKey(getBlock(env, pos))
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = ShovelItem.FLATTENABLES.containsKey(getBlock(env, pos))
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
-				setBlockState(env, pos, ShovelItem.PATH_STATES[getBlock(env, pos)]!!)
+				setBlockState(env, pos, ShovelItem.FLATTENABLES[getBlock(env, pos)]!!)
 			}
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).isIn(BlockTags.BUTTONS)
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).`is`(BlockTags.BUTTONS)
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
 				val state = getBlockState(env, pos)
-				(state.block as ButtonBlock).powerOn(state, env.world, pos)
-				(state.block as ButtonBlock).playClickSound(null, env.world, pos, true)
-				env.world.emitGameEvent(null, GameEvent.BLOCK_ACTIVATE, pos)
+				(state.block as ButtonBlock).press(state, env.world, pos, env.castingEntity as? Player)
+				(state.block as ButtonBlock).playSound(null, env.world, pos, true)
+				env.world.gameEvent(null, GameEvent.BLOCK_ACTIVATE, pos)
 			}
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).isIn(BlockTags.FIRE)
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).`is`(BlockTags.FIRE)
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
 				env.world.removeBlock(pos, false)
 			}
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).isIn(BlockTags.SOUL_FIRE_BASE_BLOCKS) && getBlockState(env, pos.up()).isAir
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).`is`(BlockTags.SOUL_FIRE_BASE_BLOCKS) && getBlockState(env, pos.above()).isAir
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
-				setBlockState(env, pos.up(), Blocks.SOUL_FIRE.defaultState)
+				setBlockState(env, pos.above(), Blocks.SOUL_FIRE.defaultBlockState())
 			}
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).isIn(BlockTags.PRESSURE_PLATES)
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).`is`(BlockTags.PRESSURE_PLATES)
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
 				val state = getBlockState(env, pos)
-				setBlockState(env, pos, state.with(Properties.POWERED, !state.get(Properties.POWERED)))
+				setBlockState(env, pos, state.setValue(BlockStateProperties.POWERED, !state.getValue(BlockStateProperties.POWERED)))
 			}
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).isIn(BlockTags.CAULDRONS)
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).`is`(BlockTags.CAULDRONS)
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
-				setBlockState(env, pos, Blocks.CAULDRON.defaultState)
-			}
-		})
-
-		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos): Boolean {
-				val state = getBlockState(env, pos)
-				return state.isIn(BlockTags.CANDLES) || state.isIn(BlockTags.CANDLE_CAKES) || state.isIn(BlockTags.CAMPFIRES)
-			}
-
-			override fun affect(env: CastingEnvironment, pos: BlockPos) {
-				val state = getBlockState(env, pos)
-				setBlockState(env, pos, state.with(Properties.LIT, !state.get(Properties.LIT)))
+				setBlockState(env, pos, Blocks.CAULDRON.defaultBlockState())
 			}
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
 			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos): Boolean {
 				val state = getBlockState(env, pos)
-				return state.isIn(BlockTags.DOORS) || state.isIn(BlockTags.TRAPDOORS) || state.isIn(BlockTags.FENCE_GATES)
+				return state.`is`(BlockTags.CANDLES) || state.`is`(BlockTags.CANDLE_CAKES) || state.`is`(BlockTags.CAMPFIRES)
 			}
 
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
 				val state = getBlockState(env, pos)
-				setBlockState(env, pos, state.with(Properties.OPEN, !state.get(Properties.OPEN)))
+				setBlockState(env, pos, state.setValue(BlockStateProperties.LIT, !state.getValue(BlockStateProperties.LIT)))
 			}
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
 			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos): Boolean {
 				val state = getBlockState(env, pos)
-				return state.isIn(BlockTags.BEEHIVES) && state.get(BeehiveBlock.HONEY_LEVEL) == 5
+				return state.`is`(BlockTags.DOORS) || state.`is`(BlockTags.TRAPDOORS) || state.`is`(BlockTags.FENCE_GATES)
 			}
 
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
 				val state = getBlockState(env, pos)
-				env.world.playSound(null, pos, SoundEvents.BLOCK_BEEHIVE_SHEAR, SoundCategory.BLOCKS, 1f, 1f)
+				setBlockState(env, pos, state.setValue(BlockStateProperties.OPEN, !state.getValue(BlockStateProperties.OPEN)))
+			}
+		})
+
+		register(object : PrestidigitationHandlerBlock() {
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos): Boolean {
+				val state = getBlockState(env, pos)
+				return state.`is`(BlockTags.BEEHIVES) && state.getValue(BeehiveBlock.HONEY_LEVEL) == 5
+			}
+
+			override fun affect(env: CastingEnvironment, pos: BlockPos) {
+				val state = getBlockState(env, pos)
+				env.world.playSound(null, pos, SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1f, 1f)
 				BeehiveBlock.dropHoneycomb(env.world, pos)
-				(state.block as BeehiveBlock).takeHoney(env.world, state, pos, env.castingEntity as? ServerPlayerEntity, BeehiveBlockEntity.BeeState.BEE_RELEASED)
-				env.world.emitGameEvent(null, GameEvent.SHEAR, pos)
+				(state.block as BeehiveBlock).releaseBeesAndResetHoneyLevel(env.world, state, pos, env.castingEntity as? ServerPlayer, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED)
+				env.world.gameEvent(null, GameEvent.SHEAR, pos)
 			}
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).isOf(Blocks.NOTE_BLOCK)
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).`is`(Blocks.NOTE_BLOCK)
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
-				env.world.addSyncedBlockEvent(pos, Blocks.NOTE_BLOCK, 0, 0)
-				env.world.emitGameEvent(null, GameEvent.NOTE_BLOCK_PLAY, pos)
+				env.world.blockEvent(pos, Blocks.NOTE_BLOCK, 0, 0)
+				env.world.gameEvent(null, GameEvent.NOTE_BLOCK_PLAY, pos)
 			}
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).isOf(Blocks.BELL)
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).`is`(Blocks.BELL)
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
 				val state = getBlockState(env, pos)
-				val facing = state.get(BellBlock.FACING)
-				val ringDirection = when (state.get(BellBlock.ATTACHMENT)) {
-					Attachment.SINGLE_WALL -> facing.rotateYClockwise()
-					Attachment.DOUBLE_WALL -> facing.rotateYClockwise()
+				val facing = state.getValue(BellBlock.FACING)
+				val ringDirection = when (state.getValue(BellBlock.ATTACHMENT)) {
+					BellAttachType.SINGLE_WALL -> facing.clockWise
+					BellAttachType.DOUBLE_WALL -> facing.clockWise
 					else -> facing
 				}
-				(env.world.getBlockEntity(pos) as BellBlockEntity).activate(ringDirection)
-				env.world.playSound(null, pos, SoundEvents.BLOCK_BELL_USE, SoundCategory.BLOCKS, 2.0f, 1.0f)
-				env.world.emitGameEvent(env.castingEntity, GameEvent.BLOCK_CHANGE, pos)
+				(env.world.getBlockEntity(pos) as BellBlockEntity).onHit(ringDirection)
+				env.world.playSound(null, pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0f, 1.0f)
+				env.world.gameEvent(env.castingEntity, GameEvent.BLOCK_CHANGE, pos)
 			}
 		})
 
@@ -169,77 +182,77 @@ object PrestidigitationHandlersBlock {
 			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlock(env, pos) is DispenserBlock
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
 				val state = getBlockState(env, pos)
-				(state.block as DispenserBlock).scheduledTick(state, env.world as ServerWorld, pos, null)
+				state.tick(env.world as ServerLevel, pos, env.world.random)
 			}
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).isOf(Blocks.TNT)
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).`is`(Blocks.TNT)
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
-				TntBlock.primeTnt(env.world, pos)
+				TntBlock.explode(env.world, pos)
 				env.world.removeBlock(pos, false)
 			}
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = env.castingEntity is ServerPlayerEntity && getBlockState(env, pos).isOf(HexBlocks.AKASHIC_BOOKSHELF)
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = env.castingEntity is ServerPlayer && getBlockState(env, pos).`is`(HexBlocks.AKASHIC_BOOKSHELF.get())
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
-				val caster = env.castingEntity as ServerPlayerEntity
-				val nbt = (env.world.getBlockEntity(pos) as BlockEntityAkashicBookshelf).iotaTag ?: return
-				CastingUtils.giveIota(caster, IotaType.deserialize(nbt, caster.serverWorld))
+				val caster = env.castingEntity as ServerPlayer
+				val iota = (env.world.getBlockEntity(pos) as BlockEntityAkashicBookshelf).iota ?: return
+				CastingUtils.giveIota(caster, iota)
 			}
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = env.castingEntity is ServerPlayerEntity && getBlockState(env, pos).isIn(HexTags.Blocks.IMPETI)
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = env.castingEntity is ServerPlayer && getBlockState(env, pos).`is`(HexTags.Blocks.IMPETI)
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
-				(env.world.getBlockEntity(pos) as BlockEntityAbstractImpetus).startExecution(env.castingEntity as ServerPlayerEntity)
+				(env.world.getBlockEntity(pos) as BlockEntityAbstractImpetus).startExecution(env.castingEntity as ServerPlayer)
 			}
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = env.castingEntity is ServerPlayerEntity && getBlock(env, pos) is ConcretePowderBlock
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = env.castingEntity is ServerPlayer && getBlock(env, pos) is ConcretePowderBlock
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
 				val powder = getBlock(env, pos) as ConcretePowderBlock
-				env.world.setBlockState(pos, powder.hardenedState)
+				env.world.setBlockAndUpdate(pos, powder.concrete.defaultBlockState())
 			}
 		})
 
 		register(PrestidigitationHandlerBlock.blockEntity(AbstractFurnaceBlockEntity::class.java) { world, pos, furnace ->
-			furnace.burnTime += AbstractFurnaceBlockEntity.DEFAULT_COOK_TIME
-			furnace.fuelTime = furnace.burnTime
-			world.setBlockState(pos, world.getBlockState(pos).with(AbstractFurnaceBlock.LIT, true))
-			furnace.markDirty()
+			furnace.litTime += AbstractFurnaceBlockEntity.BURN_TIME_STANDARD
+			furnace.litDuration = furnace.litTime
+			world.setBlockAndUpdate(pos, world.getBlockState(pos).setValue(AbstractFurnaceBlock.LIT, true))
+			furnace.setChanged()
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).isOf(Blocks.DRAGON_EGG)
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).`is`(Blocks.DRAGON_EGG)
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
-				getBlock(env, pos).onBlockBreakStart(getBlockState(env, pos), env.world, pos, null)
+				getBlockState(env, pos).attack(env.world, pos, null)
 			}
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).isOf(Blocks.SWEET_BERRY_BUSH)
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).`is`(Blocks.SWEET_BERRY_BUSH)
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
 				val state = getBlockState(env, pos)
-				val fullyGrown = state.get(SweetBerryBushBlock.AGE) == 3
-				Block.dropStack(env.world, pos, ItemStack(Items.SWEET_BERRIES, 1 + env.world.random.nextInt(2) + (if (fullyGrown) 1 else 0)))
-				env.world.playSound(null, pos, SoundEvents.BLOCK_SWEET_BERRY_BUSH_PICK_BERRIES, SoundCategory.BLOCKS, 1.0f, 0.8f + env.world.random.nextFloat() * 0.4f)
+				val fullyGrown = state.getValue(SweetBerryBushBlock.AGE) == 3
+				Block.popResource(env.world, pos, ItemStack(Items.SWEET_BERRIES, 1 + env.world.random.nextInt(2) + (if (fullyGrown) 1 else 0)))
+				env.world.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0f, 0.8f + env.world.random.nextFloat() * 0.4f)
 
-				val newState = state.with(SweetBerryBushBlock.AGE, 1)
-				env.world.setBlockState(pos, newState, Block.NOTIFY_LISTENERS)
-				env.world.emitGameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Emitter.of(env.castingEntity, newState))
+				val newState = state.setValue(SweetBerryBushBlock.AGE, 1)
+				env.world.setBlock(pos, newState, Block.UPDATE_CLIENTS)
+				env.world.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(env.castingEntity, newState))
 			}
 		})
 
 		register(object : PrestidigitationHandlerBlock() {
-			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).isOf(Blocks.JUKEBOX)
+			override fun canAffectBlock(env: CastingEnvironment, pos: BlockPos) = getBlockState(env, pos).`is`(Blocks.JUKEBOX)
 			override fun affect(env: CastingEnvironment, pos: BlockPos) {
 				val state = getBlockState(env, pos)
 				val jukebox = env.world.getBlockEntity(pos)
-				if (state.get(JukeboxBlock.HAS_RECORD) && jukebox is JukeboxBlockEntity)
-					jukebox.dropRecord()
+				if (state.getValue(JukeboxBlock.HAS_RECORD) && jukebox is JukeboxBlockEntity)
+					jukebox.popOutTheItem()
 			}
 		})
 	}

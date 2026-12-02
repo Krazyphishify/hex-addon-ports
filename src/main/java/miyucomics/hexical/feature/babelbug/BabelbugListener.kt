@@ -5,29 +5,31 @@ import at.petrak.hexcasting.api.casting.eval.vm.CastingVM
 import miyucomics.hexical.feature.item_cache.itemCache
 import miyucomics.hexical.misc.InitHook
 import miyucomics.hexpose.iotas.asActionResult
-import net.fabricmc.fabric.api.message.v1.ServerMessageDecoratorEvent
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.text.Text
-import net.minecraft.util.Hand
+import at.petrak.hexcasting.api.utils.TreeList
+import net.neoforged.neoforge.common.NeoForge
+import net.neoforged.neoforge.event.ServerChatEvent
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.network.chat.Component
+import net.minecraft.world.InteractionHand
 import java.util.concurrent.CompletableFuture
 
 object BabelbugListener : InitHook() {
 	override fun init() {
-		ServerMessageDecoratorEvent.EVENT.register(ServerMessageDecoratorEvent.CONTENT_PHASE) { sender: ServerPlayerEntity?, message: Text ->
-			if (sender == null)
-				return@register CompletableFuture.completedFuture(message)
-			val babelbugProgram = sender.itemCache().babelbugProgram ?: return@register CompletableFuture.completedFuture(message)
+		// NeoForge 1.21.1 port: Fabric's ServerMessageDecoratorEvent (content phase) becomes NeoForge's ServerChatEvent.
+		// Upstream cancelled the message by returning null when the hex left an empty stack; here the event is cancelled.
+		NeoForge.EVENT_BUS.addListener { event: ServerChatEvent ->
+			val sender = event.player
+			val babelbugProgram = sender.itemCache().babelbugProgram ?: return@addListener
 
-			val contents = message.string
-			val vm = CastingVM(CastingImage().copy(stack = Text.literal(contents).asActionResult), BabelbugCastEnv(sender, Hand.MAIN_HAND))
-			vm.queueExecuteAndWrapIotas(babelbugProgram, sender.serverWorld)
+			val contents = event.message.string
+			val vm = CastingVM(CastingImage().copy(stack = TreeList.from(Component.literal(contents).asActionResult)), BabelbugCastEnv(sender, InteractionHand.MAIN_HAND))
+			vm.queueExecuteAndWrapIotas(babelbugProgram, sender.serverLevel())
 
 			val remainingStack = vm.image.stack
 			if (remainingStack.isNotEmpty())
-				return@register CompletableFuture.completedFuture(remainingStack[remainingStack.lastIndex].display())
-
-			// this technically errors but it does our job of cancelling the message so... all is well that ends well?
-			null
+				event.message = remainingStack[remainingStack.lastIndex].display()
+			else
+				event.isCanceled = true
 		}
 	}
 }

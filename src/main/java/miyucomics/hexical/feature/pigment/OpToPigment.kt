@@ -15,10 +15,10 @@ import at.petrak.hexcasting.xplat.IXplatAbstractions
 import miyucomics.hexical.feature.dyeing.DyeIota
 import miyucomics.hexical.feature.dyeing.getColoredDye
 import miyucomics.hexpose.iotas.getItemType
-import net.minecraft.entity.ItemEntity
-import net.minecraft.entity.player.PlayerEntity
-import net.minecraft.item.DyeItem
-import net.minecraft.item.ItemStack
+import net.minecraft.world.entity.item.ItemEntity
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.DyeItem
+import net.minecraft.world.item.ItemStack
 import ram.talia.moreiotas.api.casting.iota.ItemTypeIota
 
 object OpToPigment : ConstMediaAction {
@@ -27,21 +27,21 @@ object OpToPigment : ConstMediaAction {
 		val casterUUID = env.castingEntity?.uuid ?: throw MishapBadCaster()
 
 		val pigment = when (args[0]) {
-			is DyeIota -> FrozenPigment(ItemStack(HexItems.DYE_PIGMENTS[args.getColoredDye(0, argc)]), casterUUID)
+			is DyeIota -> FrozenPigment(ItemStack(HexItems.DYE_PIGMENTS[args.getColoredDye(0, argc)]!!.get()), casterUUID)
 			is EntityIota -> {
-				when (val entity = args.getEntity(0, argc)) {
-					is PlayerEntity -> IXplatAbstractions.INSTANCE.getPigment(entity)
+				when (val entity = args.getEntity(env.world, 0, argc)) {
+					is Player -> IXplatAbstractions.INSTANCE.getPigment(entity)
 					is ItemEntity -> {
-						val item = args.getItemEntity(0, argc)
+						val item = args.getItemEntity(env.world, 0, argc)
 						env.assertEntityInRange(item)
-						val stack = item.stack
+						val stack = item.item
 						if (stack.item is PigmentItem) FrozenPigment(stack, casterUUID) else null
 					}
 					else -> null
 				}
 			}
 			is ItemTypeIota -> when (val item = args.getItemType(0, argc)) {
-				is DyeItem -> FrozenPigment(ItemStack(HexItems.DYE_PIGMENTS[item.color]), casterUUID)
+				is DyeItem -> FrozenPigment(ItemStack(HexItems.DYE_PIGMENTS[item.dyeColor]!!.get()), casterUUID)
 				is PigmentItem -> FrozenPigment(ItemStack(item), casterUUID)
 				else -> null
 			}

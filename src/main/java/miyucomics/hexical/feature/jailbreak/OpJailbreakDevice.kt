@@ -1,5 +1,6 @@
 package miyucomics.hexical.feature.jailbreak
 
+import miyucomics.hexical.neoforge.editTag
 import at.petrak.hexcasting.api.casting.RenderedSpell
 import at.petrak.hexcasting.api.casting.castables.SpellAction
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
@@ -9,7 +10,7 @@ import at.petrak.hexcasting.api.misc.MediaConstants
 import at.petrak.hexcasting.common.items.magic.ItemPackagedHex
 import miyucomics.hexical.feature.charming.CharmUtilities
 import miyucomics.hexical.feature.curio.CurioItem
-import net.minecraft.item.ItemStack
+import net.minecraft.world.item.ItemStack
 
 object OpJailbreakDevice : SpellAction {
 	override val argc = 0
@@ -27,7 +28,7 @@ object OpJailbreakDevice : SpellAction {
 
 	private data class Spell(val stack: ItemStack) : RenderedSpell {
 		override fun cast(env: CastingEnvironment) {
-			stack.orCreateNbt.putBoolean("cracked", true)
+			stack.editTag { it.putBoolean("cracked", true) }
 		}
 	}
 }
