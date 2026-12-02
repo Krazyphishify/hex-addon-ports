@@ -1,65 +1,72 @@
 package miyucomics.scryglass.visions
 
-import miyucomics.scryglass.ScryglassMain.Companion.VISION_REGISTRY
-import net.minecraft.client.MinecraftClient
-import net.minecraft.client.gui.DrawContext
-import net.minecraft.client.util.math.MatrixStack
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.network.PacketByteBuf
-import net.minecraft.util.Identifier
-import net.minecraft.util.math.RotationAxis
+import com.mojang.math.Axis
+import com.mojang.blaze3d.vertex.PoseStack
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.core.HolderLookup
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.network.RegistryFriendlyByteBuf
+import net.minecraft.resources.ResourceLocation
 
 abstract class AbstractVision(val type: VisionType<out AbstractVision>) {
 	var scale: Float = 1f
 	var rotation: Float = 0f
 
-	fun render(drawContext: DrawContext, deltaTime: Float) {
-		val matrices = drawContext.matrices
-		matrices.push()
-		matrices.translate(MinecraftClient.getInstance().window.scaledWidth / 2.0, MinecraftClient.getInstance().window.scaledHeight / 2.0, 0.0)
+	fun render(drawContext: GuiGraphics, deltaTime: Float) {
+		val matrices = drawContext.pose()
+		matrices.pushPose()
+		matrices.translate(Minecraft.getInstance().window.guiScaledWidth / 2.0, Minecraft.getInstance().window.guiScaledHeight / 2.0, 0.0)
 		matrices.scale(scale, scale, scale)
-		matrices.multiply(RotationAxis.NEGATIVE_Z.rotation(rotation * 6.283f))
+		matrices.mulPose(Axis.ZN.rotation(rotation * 6.283f))
 		renderCustom(matrices, drawContext, deltaTime)
-		matrices.pop()
+		matrices.popPose()
 	}
 
-	fun writeToCompound(compound: NbtCompound) {
+	fun writeToCompound(compound: CompoundTag, registries: HolderLookup.Provider) {
 		compound.putFloat("scale", this.scale)
 		compound.putFloat("rotation", this.rotation)
-		writeNBTCustom(compound)
+		writeNBTCustom(compound, registries)
 	}
 
-	fun writeToBuf(buf: PacketByteBuf) {
-		buf.writeIdentifier(this.type.identifier)
+	fun writeToBuf(buf: RegistryFriendlyByteBuf) {
+		buf.writeResourceLocation(this.type.identifier)
 		buf.writeFloat(this.scale)
 		buf.writeFloat(this.rotation)
 		writeBufCustom(buf)
 	}
 
-	abstract fun renderCustom(matrices: MatrixStack, drawContext: DrawContext, deltaTime: Float)
+	abstract fun renderCustom(matrices: PoseStack, drawContext: GuiGraphics, deltaTime: Float)
 
-	abstract fun writeNBTCustom(compound: NbtCompound)
-	abstract fun readNBTCustom(compound: NbtCompound)
+	abstract fun writeNBTCustom(compound: CompoundTag, registries: HolderLookup.Provider)
+	abstract fun readNBTCustom(compound: CompoundTag, registries: HolderLookup.Provider)
 
-	abstract fun writeBufCustom(buf: PacketByteBuf)
-	abstract fun readBufCustom(buf: PacketByteBuf)
+	abstract fun writeBufCustom(buf: RegistryFriendlyByteBuf)
+	abstract fun readBufCustom(buf: RegistryFriendlyByteBuf)
 
 	companion object {
-		fun createFromNbt(compound: NbtCompound) = VISION_REGISTRY.get(Identifier(compound.getString("type")))!!.create().apply {
-			this.scale = compound.getFloat("scale")
-			this.rotation = compound.getFloat("rotation")
-			this.readNBTCustom(compound)
+		/** Returns null for an unknown type instead of crashing (the original used !!). */
+		fun createFromNbt(compound: CompoundTag, registries: HolderLookup.Provider): AbstractVision? {
+			val type = Visions.get(ResourceLocation.parse(compound.getString("type"))) ?: return null
+			return type.create().apply {
+				this.scale = compound.getFloat("scale")
+				this.rotation = compound.getFloat("rotation")
+				this.readNBTCustom(compound, registries)
+			}
 		}
 
-		fun createFromBuf(buf: PacketByteBuf) = VISION_REGISTRY.get(buf.readIdentifier())!!.create().apply {
-			this.scale = buf.readFloat()
-			this.rotation = buf.readFloat()
-			this.readBufCustom(buf)
+		fun createFromBuf(buf: RegistryFriendlyByteBuf): AbstractVision {
+			val id = buf.readResourceLocation()
+			return (Visions.get(id) ?: throw IllegalStateException("Unknown Scryglass vision type $id")).create().apply {
+				this.scale = buf.readFloat()
+				this.rotation = buf.readFloat()
+				this.readBufCustom(buf)
+			}
 		}
 	}
 }
 
-fun <T> visionType(factory: (VisionType<T>) -> T, identifier: Identifier): VisionType<T> where T : AbstractVision {
+fun <T> visionType(factory: (VisionType<T>) -> T, identifier: ResourceLocation): VisionType<T> where T : AbstractVision {
 	return object : VisionType<T> {
 		override val identifier = identifier
 		override fun create() = factory(this)
@@ -67,6 +74,6 @@ fun <T> visionType(factory: (VisionType<T>) -> T, identifier: Identifier): Visio
 }
 
 interface VisionType<T : AbstractVision> {
-	val identifier: Identifier
+	val identifier: ResourceLocation
 	fun create(): T
 }
