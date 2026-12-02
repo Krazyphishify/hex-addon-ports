@@ -1,0 +1,39 @@
+modLoader = "kotlinforforge"
+loaderVersion = "[5,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/miyucomics/scryglass/issues"
+
+[[mods]]
+modId = "scryglass"
+version = "${version}"
+displayName = "Scryglass"
+displayURL = "https://github.com/miyucomics/scryglass"
+logoFile = "assets/scryglass/icon.png"
+authors = "miyucomics"
+credits = "Original Fabric 1.20.1 mod by miyucomics (MIT). Unofficial NeoForge 1.21.1 port."
+description = '''Lets hexes draw lines, shapes and text on the caster's screen.'''
+
+[[mixins]]
+config = "scryglass.mixins.json"
+
+[[dependencies.scryglass]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.scryglass]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.scryglass]]
+modId = "hexcasting"
+type = "required"
+versionRange = "[0.12.0-devel-pre-68,)"
+ordering = "AFTER"
+side = "BOTH"
+
