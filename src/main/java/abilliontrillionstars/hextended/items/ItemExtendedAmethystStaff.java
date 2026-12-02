@@ -1,35 +1,29 @@
 package abilliontrillionstars.hextended.items;
 
 import at.petrak.hexcasting.common.lib.HexAttributes;
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Multimap;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 
-import java.text.DecimalFormat;
-import java.util.UUID;
+import static abilliontrillionstars.hextended.HextendedStaves.resloc;
 
 public class ItemExtendedAmethystStaff extends ItemBatteryStaff
 {
-    public static final int CAPACITY_IN_DUST = 50;
-    private static final DecimalFormat DUST_AMOUNT = new DecimalFormat("###,###.##");
-    private static final DecimalFormat PERCENTAGE = new DecimalFormat("####");
+    public static final long CAPACITY_IN_DUST = 50;
 
     public static final AttributeModifier GRID_ZOOM = new AttributeModifier(
-            UUID.fromString("a370ec84-ea18-4de6-8730-4271516dcf9c"),
-            "Scrying Lens Zoom", 0.15, AttributeModifier.Operation.MULTIPLY_BASE);
+            resloc("extended_amethyst_staff_zoom"), 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 
-
-
-    public ItemExtendedAmethystStaff(Item.Properties properties)  { super(properties); }
-
-    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
-        var out = HashMultimap.create(super.getDefaultAttributeModifiers(slot));
-        if (slot == EquipmentSlot.HEAD || slot == EquipmentSlot.MAINHAND || slot == EquipmentSlot.OFFHAND) {
-            out.put(HexAttributes.GRID_ZOOM, GRID_ZOOM);
-        }
-        return out;
+    // upstream: HEAD, MAINHAND and OFFHAND
+    public static Item.Properties props() {
+        return new Item.Properties().stacksTo(1).attributes(ItemAttributeModifiers.builder()
+                .add(HexAttributes.GRID_ZOOM, GRID_ZOOM, EquipmentSlotGroup.HAND)
+                .add(HexAttributes.GRID_ZOOM, GRID_ZOOM, EquipmentSlotGroup.HEAD)
+                .build());
     }
+
+    // Upstream declares 50 here, but ItemBatteryStaff reads its own field, so the staff actually holds 30.
+    // The port keeps the 30 it really had; pass CAPACITY_IN_DUST to super to give it 50.
+    public ItemExtendedAmethystStaff(Item.Properties properties)  { super(properties); }
 }

@@ -25,7 +25,9 @@ public class HextendedStavesCreativeTabs
 
     public static final CreativeModeTab STAVES = register(HextendedStaves.MOD_ID, CreativeModeTab
             .builder(CreativeModeTab.Row.TOP, 7)
-            .icon(() -> new ItemStack(HextendedStavesItems.MOSS_STAFF)));
+            .icon(() -> new ItemStack(HextendedStavesItems.MOSS_STAFF))
+            // upstream filled the tab through Fabric's ItemGroupEvents.MODIFY_ENTRIES_ALL
+            .displayItems((params, output) -> HextendedStavesItems.registerItemCreativeTab(output, HextendedStavesCreativeTabs.STAVES)));
 
     private static CreativeModeTab register(String name, CreativeModeTab.Builder tabBuilder) {
         var tab = tabBuilder.title(Component.translatable("itemGroup." + name)).build();

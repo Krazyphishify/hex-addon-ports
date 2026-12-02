@@ -50,38 +50,38 @@ public class HextendedStavesItems
     public static final ItemStaff DARK_PRISMARINE_STAFF = makeStaff("dark_prismarine", new ItemStaff(new Item.Properties().stacksTo(1)));
     public static final ItemStaff OBSIDIAN_STAFF = makeStaff("obsidian", new ItemStaff(new Item.Properties().stacksTo(1)));
     public static final ItemStaff PURPUR_STAFF = makeStaff("purpur", new ItemStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_MOSS_STAFF = makeLongStaff("moss", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_FLOWERED_MOSS_STAFF = makeLongStaff("flowered_moss", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_PRISMARINE_STAFF = makeLongStaff("prismarine", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_DARK_PRISMARINE_STAFF = makeLongStaff("dark_prismarine", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_OBSIDIAN_STAFF = makeLongStaff("obsidian", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_PURPUR_STAFF = makeLongStaff("purpur", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
+    public static final ItemExtendedStaff EXTENDED_MOSS_STAFF = makeLongStaff("moss", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_FLOWERED_MOSS_STAFF = makeLongStaff("flowered_moss", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_PRISMARINE_STAFF = makeLongStaff("prismarine", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_DARK_PRISMARINE_STAFF = makeLongStaff("dark_prismarine", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_OBSIDIAN_STAFF = makeLongStaff("obsidian", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_PURPUR_STAFF = makeLongStaff("purpur", new ItemExtendedStaff(ItemExtendedStaff.props()));
 
     public static final ItemStaff LESSER_BATTERY_STAFF = makeStaff("lesser_battery", new ItemBatteryStaff(new Item.Properties().stacksTo(1)));
     public static final ItemStaff SEALED_LESSER_BATTERY_STAFF = makeStaff("sealed_lesser_battery", new ItemStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemStaff LESSER_BATTERY_EXTENDED_STAFF = makeLongStaff("lesser_battery", new ItemExtendedAmethystStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemStaff SEALED_LESSER_BATTERY_EXTENDED_STAFF = makeLongStaff("sealed_lesser_battery", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
+    public static final ItemStaff LESSER_BATTERY_EXTENDED_STAFF = makeLongStaff("lesser_battery", new ItemExtendedAmethystStaff(ItemExtendedAmethystStaff.props()));
+    public static final ItemStaff SEALED_LESSER_BATTERY_EXTENDED_STAFF = makeLongStaff("sealed_lesser_battery", new ItemExtendedStaff(ItemExtendedStaff.props()));
 
 
-    public static final ItemExtendedStaff EXTENDED_OAK_STAFF = makeLongStaff("oak", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_BIRCH_STAFF = makeLongStaff("spruce", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_SPRUCE_STAFF = makeLongStaff("birch", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_JUNGLE_STAFF = makeLongStaff("jungle", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_DARK_OAK_STAFF = makeLongStaff("dark_oak", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_ACACIA_STAFF = makeLongStaff("acacia", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_CRIMSON_STAFF = makeLongStaff("crimson", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_WARPED_STAFF = makeLongStaff("warped", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_MANGROVE_STAFF = makeLongStaff("mangrove", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_BAMBOO_STAFF = makeLongStaff("bamboo", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_CHERRY_STAFF = makeLongStaff("cherry", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_EDIFIED_STAFF = makeLongStaff("edified", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_MINDSPLICE_STAFF = makeLongStaff("mindsplice", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
+    public static final ItemExtendedStaff EXTENDED_OAK_STAFF = makeLongStaff("oak", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_BIRCH_STAFF = makeLongStaff("spruce", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_SPRUCE_STAFF = makeLongStaff("birch", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_JUNGLE_STAFF = makeLongStaff("jungle", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_DARK_OAK_STAFF = makeLongStaff("dark_oak", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_ACACIA_STAFF = makeLongStaff("acacia", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_CRIMSON_STAFF = makeLongStaff("crimson", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_WARPED_STAFF = makeLongStaff("warped", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_MANGROVE_STAFF = makeLongStaff("mangrove", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_BAMBOO_STAFF = makeLongStaff("bamboo", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_CHERRY_STAFF = makeLongStaff("cherry", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_EDIFIED_STAFF = makeLongStaff("edified", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_MINDSPLICE_STAFF = makeLongStaff("mindsplice", new ItemExtendedStaff(ItemExtendedStaff.props()));
 
-    public static final ItemStaff EXTENDED_QUENCHED_STAFF = makeLongStaff("quenched", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
+    public static final ItemStaff EXTENDED_QUENCHED_STAFF = makeLongStaff("quenched", new ItemExtendedStaff(ItemExtendedStaff.props()));
 
     public static final ItemDrawingOrb DRAWING_ORB = makeStaff("drawing_orb", new ItemDrawingOrb(new Item.Properties().stacksTo(1)));
 
-    public static final ItemSpellbookCover SPELLBOOK_COVER = make("spellbook_cover", new ItemSpellbookCover(new Item.Properties().stacksTo(Item.MAX_STACK_SIZE)));
+    public static final ItemSpellbookCover SPELLBOOK_COVER = make("spellbook_cover", new ItemSpellbookCover(new Item.Properties().stacksTo(Item.DEFAULT_MAX_STACK_SIZE)));
     public static final ItemBoundSpellbook BOUND_SPELLBOOK_TEST = make("bound_spellbook", new ItemBoundSpellbook(new Item.Properties().stacksTo(1)));
 
 
@@ -96,11 +96,11 @@ public class HextendedStavesItems
     public static final ItemStaff TERRASTEEL_STAFF = makeStaff("terrasteel", new ItemStaff(new Item.Properties().stacksTo(1)));
     public static final ItemStaff DREAMWOOD_STAFF = makeStaff("dreamwood", new ItemStaff(new Item.Properties().stacksTo(1)));
     public static final ItemStaff ELEMENTIUM_STAFF = makeStaff("elementium", new ItemStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_LIVINGWOOD_STAFF = makeLongStaff("livingwood", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_MANASTEEL_STAFF = makeLongStaff("manasteel", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_TERRASTEEL_STAFF = makeLongStaff("terrasteel", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_DREAMWOOD_STAFF = makeLongStaff("dreamwood", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
-    public static final ItemExtendedStaff EXTENDED_ELEMENTIUM_STAFF = makeLongStaff("elementium", new ItemExtendedStaff(new Item.Properties().stacksTo(1)));
+    public static final ItemExtendedStaff EXTENDED_LIVINGWOOD_STAFF = makeLongStaff("livingwood", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_MANASTEEL_STAFF = makeLongStaff("manasteel", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_TERRASTEEL_STAFF = makeLongStaff("terrasteel", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_DREAMWOOD_STAFF = makeLongStaff("dreamwood", new ItemExtendedStaff(ItemExtendedStaff.props()));
+    public static final ItemExtendedStaff EXTENDED_ELEMENTIUM_STAFF = makeLongStaff("elementium", new ItemExtendedStaff(ItemExtendedStaff.props()));
 
 
     private static void registerConditionalItems()

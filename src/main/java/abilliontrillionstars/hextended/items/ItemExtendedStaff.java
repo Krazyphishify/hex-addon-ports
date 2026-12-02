@@ -2,30 +2,24 @@ package abilliontrillionstars.hextended.items;
 
 import at.petrak.hexcasting.common.items.ItemStaff;
 import at.petrak.hexcasting.common.lib.HexAttributes;
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Multimap;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 
-import java.util.UUID;
+import static abilliontrillionstars.hextended.HextendedStaves.resloc;
 
 public class ItemExtendedStaff extends ItemStaff
 {
+    // 1.21 attribute modifiers are keyed by id instead of UUID (upstream: a370ec84-ea18-4de6-8730-4271516dcf9c)
     public static final AttributeModifier GRID_ZOOM = new AttributeModifier(
-            UUID.fromString("a370ec84-ea18-4de6-8730-4271516dcf9c"),
-            "Scrying Lens Zoom", 0.15, AttributeModifier.Operation.ADDITION);
+            resloc("extended_staff_zoom"), 0.15, AttributeModifier.Operation.ADD_VALUE);
+
+    // upstream overrode getDefaultAttributeModifiers for MAINHAND/OFFHAND; 1.21 puts them on the item's properties
+    public static Item.Properties props() {
+        return new Item.Properties().stacksTo(1).attributes(ItemAttributeModifiers.builder()
+                .add(HexAttributes.GRID_ZOOM, GRID_ZOOM, EquipmentSlotGroup.HAND).build());
+    }
 
     public ItemExtendedStaff(Properties properties)  { super(properties); }
-
-
-    @Override
-    public @NotNull Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
-        var out = HashMultimap.create(super.getDefaultAttributeModifiers(slot));
-        if (slot == EquipmentSlot.MAINHAND || slot == EquipmentSlot.OFFHAND) {
-            out.put(HexAttributes.GRID_ZOOM, GRID_ZOOM);
-        }
-        return out;
-    }
 }

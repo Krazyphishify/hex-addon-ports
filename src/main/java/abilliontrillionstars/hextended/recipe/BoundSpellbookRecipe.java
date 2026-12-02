@@ -1,34 +1,29 @@
 package abilliontrillionstars.hextended.recipe;
 
-import abilliontrillionstars.hextended.items.bookbinding.ItemBoundSpellbook;
-import abilliontrillionstars.hextended.items.bookbinding.ItemSpellbookCover;
+import abilliontrillionstars.hextended.registry.HextendedStavesComponents;
 import abilliontrillionstars.hextended.registry.HextendedStavesItems;
-import at.petrak.hexcasting.api.utils.NBTHelper;
 import at.petrak.hexcasting.common.lib.HexItems;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
-import org.jetbrains.annotations.NotNull;
-
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.Level;
-
-import java.util.List;
+import org.jetbrains.annotations.NotNull;
 
 public class BoundSpellbookRecipe extends CustomRecipe {
-
     public static final SimpleCraftingRecipeSerializer<BoundSpellbookRecipe> BOUND_SPELLBOOK_SERIALIZER =
             new SimpleCraftingRecipeSerializer<>(BoundSpellbookRecipe::new);
-    public BoundSpellbookRecipe(ResourceLocation id, CraftingBookCategory category) { super(id, category); }
 
-    public static final List<Item> BOOK_PARTS = List.of(HexItems.FOCUS, HexItems.SCROLL_LARGE, HexItems.SCROLL_MEDIUM, HexItems.SCROLL_SMOL,
-                                                        Items.BOOK);
+    public BoundSpellbookRecipe(CraftingBookCategory category) { super(category); }
+
+    private static boolean isBookPart(ItemStack stack) {
+        return stack.is(HexItems.FOCUS.get()) || stack.is(HexItems.SCROLL_LARGE.get()) || stack.is(HexItems.SCROLL_MEDIUM.get())
+                || stack.is(HexItems.SCROLL_SMOL.get()) || stack.is(Items.BOOK);
+    }
 
     @Override
     public boolean canCraftInDimensions(int width, int height) {
@@ -36,47 +31,43 @@ public class BoundSpellbookRecipe extends CustomRecipe {
     }
 
     @Override
-    public boolean matches(CraftingContainer container, Level level) {
+    public boolean matches(CraftingInput container, Level level) {
         boolean foundCover = false;
         int foundParts = 0;
-        // mutually exclusive and/or non-stackable parts
-
-        for (int i = 0; i < container.getContainerSize(); i++) {
+        for (int i = 0; i < container.size(); i++) {
             var stack = container.getItem(i);
             if (stack.is(HextendedStavesItems.SPELLBOOK_COVER)) {
                 if (foundCover) return false;
                 foundCover = true;
-            } else if(BOOK_PARTS.contains(stack.getItem())){
+            } else if (isBookPart(stack)) {
                 if (foundParts > 8) return false;
                 foundParts++;
             }
-            else if(!stack.isEmpty()) // don't eat non-part items
+            else if (!stack.isEmpty()) // don't eat non-part items
                 return false;
         }
         return foundCover && foundParts > 0;
     }
 
     @Override
-    public ItemStack assemble(CraftingContainer inv, RegistryAccess registryAccess) {
+    public ItemStack assemble(CraftingInput inv, HolderLookup.Provider registries) {
         ItemStack result = HextendedStavesItems.BOUND_SPELLBOOK_TEST.getDefaultInstance();
         int pageCount = 0;
-
-        for (int i = 0; i < inv.getContainerSize(); i++)
+        for (int i = 0; i < inv.size(); i++)
         {
             var stack = inv.getItem(i);
-
-            if (stack.is(HexItems.FOCUS))
+            if (stack.is(HexItems.FOCUS.get()))
                 pageCount += 8;
-            else if(stack.is(HexItems.SCROLL_LARGE))
+            else if (stack.is(HexItems.SCROLL_LARGE.get()))
                 pageCount += 4;
-            else if(stack.is(HexItems.SCROLL_MEDIUM))
+            else if (stack.is(HexItems.SCROLL_MEDIUM.get()))
                 pageCount += 2;
-            else if(stack.is(HexItems.SCROLL_SMOL))
+            else if (stack.is(HexItems.SCROLL_SMOL.get()))
                 pageCount += 1;
-            else if(stack.is(Items.BOOK))
-                NBTHelper.putString(result, ItemBoundSpellbook.TAG_BOOK_USE_ACTION, "hexbook");
+            else if (stack.is(Items.BOOK))
+                result.set(HextendedStavesComponents.BOOK_USE_ACTION, "hexbook");
         }
-        NBTHelper.putInt(result, ItemBoundSpellbook.TAG_MAX_PAGES, pageCount);
+        result.set(HextendedStavesComponents.MAX_PAGES, pageCount);
         return result;
     }
 
@@ -85,4 +76,3 @@ public class BoundSpellbookRecipe extends CustomRecipe {
         return BOUND_SPELLBOOK_SERIALIZER;
     }
 }
-
