@@ -34,9 +34,9 @@ public class OpSelectHotbar implements SpellAction
     public int getArgc() { return 2; }
 
     @Override
-    public @NotNull SpellAction.Result executeWithUserdata(@NotNull List<? extends Iota> args, @NotNull CastingEnvironment env, @NotNull CompoundTag tags)
+    public @NotNull SpellAction.Result execute(@NotNull List<? extends Iota> args, @NotNull CastingEnvironment env)
     {
-        ServerPlayer target = OperatorUtils.getPlayer(args, 0, getArgc());
+        ServerPlayer target = OperatorUtils.getPlayer(args, env.getWorld(), 0, getArgc());
         if(!env.isEntityInRange(target))
             JavaMishapThrower.throwMishap(new MishapEntityTooFarAway(target));
         Entity caster = env.getCastingEntity();
@@ -55,11 +55,6 @@ public class OpSelectHotbar implements SpellAction
     public boolean hasCastingSound(@NotNull CastingEnvironment castingEnvironment) { return true; }
     @Override
     public boolean awardsCastingStat(@NotNull CastingEnvironment castingEnvironment) { return true; }
-    @Override
-    public @NotNull SpellAction.Result execute(@NotNull List<? extends Iota> list, @NotNull CastingEnvironment castingEnvironment)
-    {
-        throw new IllegalStateException();
-    }
 
     private class Spell implements RenderedSpell
     {
@@ -81,12 +76,5 @@ public class OpSelectHotbar implements SpellAction
             cast(env);
             return castingImage;
         }
-    }
-
-
-    @Override
-    public @NotNull OperationResult operate(@NotNull CastingEnvironment castingEnvironment, @NotNull CastingImage castingImage, @NotNull SpellContinuation spellContinuation)
-    {
-        return SpellAction.DefaultImpls.operate(this, castingEnvironment, castingImage, spellContinuation);
     }
 }

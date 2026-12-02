@@ -1,7 +1,9 @@
 {
   "parent": "hexcasting:root",
   "criteria": {
-    "dummy": {"trigger": "minecraft:impossible"}
+    "dummy": {
+      "trigger": "minecraft:impossible"
+    }
   },
   "display": {
     "announce_to_chat": true,
@@ -11,13 +13,17 @@
     "frame": "task",
     "hidden": true,
     "icon": {
-      "item": "hexcasting:impetus/empty"
+      "id": "hexcasting:impetus/empty"
     },
     "show_toast": true,
     "title": {
       "translate": "advancement.movesthemind:try_banish_self"
     }
   },
-  "requirements": [],
+  "requirements": [
+    [
+      "dummy"
+    ]
+  ],
   "sends_telemetry_event": true
 }

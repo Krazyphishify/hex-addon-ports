@@ -27,8 +27,7 @@ public class FakeplayerUtils
 
     public static String getUsernameString(ServerPlayer player)
     {
-        String compName = player.getName().toString();
-        compName = compName.substring(compName.indexOf('{')+1, compName.length()-1);
-        return compName;
+        // upstream parsed this out of Component.toString() ("literal{name}"); the profile name is the same string
+        return player.getGameProfile().getName();
     }
 }
