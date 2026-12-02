@@ -1,0 +1,35 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "CC0-1.0"
+issueTrackerURL = "https://github.com/Real-Luxof/Lesser-Teleport/issues"
+
+[[mods]]
+modId = "lessertp"
+version = "${version}"
+displayName = "Lesser Teleport"
+displayURL = "https://github.com/Real-Luxof/Lesser-Teleport"
+logoFile = "assets/lessertp/icon.png"
+authors = "Luxof"
+credits = "Original Fabric 1.20.1 mod by Luxof (CC0). Unofficial NeoForge 1.21.1 port."
+description = '''Small, cheap teleport spells for Hex Casting.'''
+
+[[dependencies.lessertp]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.lessertp]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.lessertp]]
+modId = "hexcasting"
+type = "required"
+versionRange = "[0.12.0-devel-pre-68,)"
+ordering = "AFTER"
+side = "BOTH"
