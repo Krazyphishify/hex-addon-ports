@@ -19,11 +19,13 @@ Please report port-specific bugs to the port, not to the original author.
 - [x] Item NBT -> data components
 - [x] Hex Casting 0.11 -> 0.12 API (codecs, entity iotas by UUID, TreeList, sounds)
 - [x] Builds; dedicated server starts with no errors or pattern conflicts
-- [ ] In-game test of the patterns (not done yet)
+- [x] Client test: Hex Casting book loads; entity name and health patterns cast correctly
+- [ ] Test the remaining patterns in-game
 
 ## Behaviour differences from the Fabric 1.20.1 version
 - `env_media` is gone: Hex Casting 0.12 has the identical pattern built in as `hexcasting:get_media`.
-- The mixin extending Hex Casting's "readable" check to item stacks is gone: 0.12 removed that pattern.
+- The mixin extending Hex Casting's "readable" check to item stacks is gone: 0.12 removed that pattern
+  (its book page too; one missing pattern made Patchouli drop the whole Hex Casting book).
 - Chat log timestamps are the time the server received the message (NeoForge has no signed-message time).
 - `get_saturation` still returns the saturation *modifier*; 1.21 only stores the final value, so it is derived.
 - `is_meat` uses the `#minecraft:meat` item tag; `is_snack` means "eats faster than the default 1.6 s".
