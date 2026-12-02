@@ -1,4 +1,4 @@
-package miyucomics.efhexs
+package miyucomics.efhexs.client
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
 import miyucomics.efhexs.c2s.ParticleC2S

@@ -1,4 +1,4 @@
-package miyucomics.efhexs
+package miyucomics.efhexs.client
 
 import miyucomics.efhexs.c2s.SoundC2S
 import net.fabricmc.api.ClientModInitializer

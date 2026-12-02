@@ -1,8 +1,0 @@
-accessWidener   v2  named
-accessible field net/minecraft/client/particle/Particle x D
-accessible field net/minecraft/client/particle/Particle y D
-accessible field net/minecraft/client/particle/Particle z D
-accessible field net/minecraft/client/particle/Particle velocityX D
-accessible field net/minecraft/client/particle/Particle velocityY D
-accessible field net/minecraft/client/particle/Particle velocityZ D
-accessible field net/minecraft/client/particle/Particle age I
