@@ -1,0 +1,251 @@
+{
+  "_comment": "Single source of truth for the mods in this repository. Read by scripts/*.py. 'needs' lists deps (keys of 'deps') and other mods (their 'dir'); scripts/build.py builds in dependency order and stages those jars into each mod's libs/.",
+  "minecraft": "1.21.1",
+  "neoforge": "21.1.230",
+  "java": 21,
+  "deps": {
+    "hexcasting": "deps/hexcasting-neoforge-1.21.1-0.12.0-devel-pre-68.jar",
+    "paucal": "deps/paucal-0.7.1-pre-27+1.21.1-neoforge.jar",
+    "neoforge-carpet": "deps/neoforge-carpet-1.21.1-1.0.8+v251027.jar"
+  },
+  "mods": [
+    {
+      "dir": "moreiotas",
+      "name": "MoreIotas (c-Caelum's NeoForge port)",
+      "modId": "moreiotas",
+      "license": "MIT",
+      "authors": "Talia-12 (original), c-Caelum (NeoForge port)",
+      "upstream": {
+        "url": "https://github.com/c-Caelum/Moreiotas-neoforge-1.21.1",
+        "branch": "main",
+        "base": "e7d7634f4d499fa98f53227bd04d4597c810b27f"
+      },
+      "needs": [
+        "hexcasting",
+        "paucal"
+      ]
+    },
+    {
+      "dir": "hexpose",
+      "name": "Hexpose",
+      "modId": "hexpose",
+      "license": "MIT",
+      "authors": "miyucomics",
+      "upstream": {
+        "url": "https://github.com/miyucomics/hexpose",
+        "branch": "main",
+        "base": "9f97e8482d369de3bd2f3e2ae4a803b071521f83"
+      },
+      "needs": [
+        "hexcasting",
+        "moreiotas"
+      ]
+    },
+    {
+      "dir": "overevaluate",
+      "name": "Overevaluate",
+      "modId": "overevaluate",
+      "license": "MIT",
+      "authors": "miyucomics",
+      "upstream": {
+        "url": "https://github.com/miyucomics/overevaluate",
+        "branch": "main",
+        "base": "7a45c3f2b5ed3487f57ac609f4f6b22ad80cca6c"
+      },
+      "needs": [
+        "hexcasting",
+        "hexpose",
+        "moreiotas"
+      ]
+    },
+    {
+      "dir": "efhexs",
+      "name": "Special Efhexs",
+      "modId": "efhexs",
+      "license": "MIT",
+      "authors": "miyucomics",
+      "upstream": {
+        "url": "https://github.com/miyucomics/efhexs",
+        "branch": "main",
+        "base": "3afb882ace1f8653b4417350774ee457f7074666"
+      },
+      "needs": [
+        "hexcasting",
+        "moreiotas"
+      ]
+    },
+    {
+      "dir": "scryglass",
+      "name": "Scryglass",
+      "modId": "scryglass",
+      "license": "MIT",
+      "authors": "miyucomics",
+      "upstream": {
+        "url": "https://github.com/miyucomics/scryglass",
+        "branch": "main",
+        "base": "743739f96dda629e512b069381e6296bc16dee2c"
+      },
+      "needs": [
+        "hexcasting"
+      ]
+    },
+    {
+      "dir": "hexcellular",
+      "name": "Hexcellular",
+      "modId": "hexcellular",
+      "license": "MIT",
+      "authors": "miyucomics",
+      "upstream": {
+        "url": "https://github.com/miyucomics/hexcellular",
+        "branch": "main",
+        "base": "1a578e60ba822213e19dcbdc7184cdb35f773b19"
+      },
+      "needs": [
+        "hexcasting"
+      ]
+    },
+    {
+      "dir": "hexical",
+      "name": "Hexical",
+      "modId": "hexical",
+      "license": "MIT",
+      "authors": "miyucomics",
+      "upstream": {
+        "url": "https://github.com/miyucomics/hexical",
+        "branch": "main",
+        "base": "75642dfc6ac64626877e447d6dc9a081e477c9a8"
+      },
+      "needs": [
+        "hexcasting",
+        "moreiotas",
+        "hexpose"
+      ]
+    },
+    {
+      "dir": "hexdebug",
+      "name": "HexDebug",
+      "modId": "hexdebug",
+      "license": "MIT",
+      "authors": "object-Object",
+      "upstream": {
+        "url": "https://github.com/object-Object/HexDebug",
+        "branch": "main",
+        "base": "0b6aaf59177812db34335ddf11c4137bf8131e61"
+      },
+      "needs": [
+        "hexcasting",
+        "hexical"
+      ]
+    },
+    {
+      "dir": "hexintent",
+      "name": "HexIntent (Manifestation)",
+      "modId": "manifestation",
+      "license": "MIT (declared in mod metadata; upstream has no LICENSE file)",
+      "authors": "withgallantry",
+      "upstream": {
+        "url": "https://github.com/withgallantry/HexIntent",
+        "branch": "main",
+        "base": "f736489dbb28bdcfb8e21e8017e2f1d852c93cb1"
+      },
+      "needs": [
+        "hexcasting",
+        "moreiotas",
+        "hexical"
+      ]
+    },
+    {
+      "dir": "hexportation",
+      "name": "Hexportation",
+      "modId": "hexportation",
+      "license": "MIT (declared in mod metadata; upstream has no LICENSE file)",
+      "authors": "kineticneticat",
+      "upstream": {
+        "url": "https://github.com/kineticneticat/hexportation",
+        "branch": "main",
+        "base": "7c983e5e99102aae75a40d8d018b69abececd589"
+      },
+      "needs": [
+        "hexcasting",
+        "moreiotas"
+      ]
+    },
+    {
+      "dir": "hexstruction",
+      "name": "Hexstruction",
+      "modId": "hexstruction",
+      "license": "MIT",
+      "authors": "PetersonE1",
+      "upstream": {
+        "url": "https://github.com/PetersonE1/hexstruction",
+        "branch": "main",
+        "base": "1501b2936c4ea83047284a022ecd2433d4b3a16c"
+      },
+      "needs": [
+        "hexcasting",
+        "moreiotas"
+      ]
+    },
+    {
+      "dir": "hextended-staves",
+      "name": "Hextended Staves",
+      "modId": "hextended",
+      "license": "CC0-1.0",
+      "authors": "abilliontrillionstars",
+      "upstream": {
+        "url": "https://github.com/abilliontrillionstars/hextended-staves",
+        "branch": "main",
+        "base": "bc271e825e8b1c6c9c22d67ae7ee525f92a4c790"
+      },
+      "needs": [
+        "hexcasting"
+      ]
+    },
+    {
+      "dir": "moves-the-mind",
+      "name": "Moves the Mind",
+      "modId": "movesthemind",
+      "license": "MIT",
+      "authors": "abilliontrillionstars",
+      "upstream": {
+        "url": "https://github.com/abilliontrillionstars/hex-movesthemind",
+        "branch": "main",
+        "base": "480f78fc5ba93bf779adc711e2e14a1a20c7ed53"
+      },
+      "needs": [
+        "hexcasting",
+        "neoforge-carpet"
+      ]
+    },
+    {
+      "dir": "lesser-teleport",
+      "name": "Lesser Teleport",
+      "modId": "lessertp",
+      "license": "CC0-1.0",
+      "authors": "Real-Luxof",
+      "upstream": {
+        "url": "https://github.com/Real-Luxof/Lesser-Teleport",
+        "branch": "main",
+        "base": "f9a4cd70889cb849a8f75b319d359c486e12260d"
+      },
+      "needs": [
+        "hexcasting"
+      ]
+    },
+    {
+      "dir": "hexcessible",
+      "name": "Hexcessible",
+      "modId": "hexcessible",
+      "license": "JSON License",
+      "authors": "tizu69",
+      "upstream": {
+        "url": "https://github.com/tizu69/hexcessible",
+        "branch": "mc/1.21.1",
+        "base": "da486464312d21ee766287550d1c13e55b9ca1ef"
+      },
+      "needs": [
+        "hexcasting"
+      ]
+    }
+  ]
+}
