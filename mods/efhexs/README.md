@@ -1,0 +1,2 @@
+# Special Efhexs
+A Hexcasting addon dedicated to producing and observing particles and sounds. If you have seen or heard a sound before, you can use a pattern to pluck its identifier out of your own memories and replay it.
