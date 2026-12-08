@@ -1,0 +1,35 @@
+modLoader = "kotlinforforge"
+loaderVersion = "[5,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/miyucomics/hexcellular/issues"
+
+[[mods]]
+modId = "hexcellular"
+version = "${version}"
+displayName = "Hexcellular"
+displayURL = "https://github.com/miyucomics/hexcellular"
+logoFile = "assets/hexcellular/icon.png"
+authors = "miyucomics"
+credits = "Original Fabric 1.20.1 mod by miyucomics (MIT). Unofficial NeoForge 1.21.1 port."
+description = '''Adds a fairly unbalanced form of iota storage called property iotas. These are essentially focuses inscribed into the fabric of the universe itself; they can be written to for very cheap and read from freely.'''
+
+[[dependencies.hexcellular]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.hexcellular]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.hexcellular]]
+modId = "hexcasting"
+type = "required"
+versionRange = "[0.12.0-devel-pre-68,)"
+ordering = "AFTER"
+side = "BOTH"
