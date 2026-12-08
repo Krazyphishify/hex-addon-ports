@@ -1,0 +1,19 @@
+{
+  "type": "hexcasting:brainsweep",
+  "blockIn": {
+    "type": "hexcasting:block",
+    "block": "hexcasting:slate_block"
+  },
+  "cost": 1000000,
+  "entityIn": {
+    "type": "hexcasting:villager",
+    "minLevel": 1
+  },
+  "result": {
+    "Name": "manifestation:splinter_caster",
+    "Properties": {
+      "active": "false",
+      "energized": "false"
+    }
+  }
+}
