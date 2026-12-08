@@ -1,0 +1,6 @@
+{
+  "type": "hexdebug:item",
+  "item_path": "itemstack.id",
+  "count_path": "itemstack.count",
+  "tag_path": "itemstack.components"
+}
