@@ -85,7 +85,7 @@ dependencies {
 
 	// MoreIotas (c-Caelum's NeoForge port, rebuilt for Hex #68): string iotas for particle/sound ids and
 	// item stack iotas. Upstream used Hexpose 1.x for these; Hexpose 3 gets them from MoreIotas.
-	implementation files("libs/moreiotas-0.1.1-1.21.1-devel-pre-4-hex68.jar")
+	implementation fileTree(dir: 'libs', include: 'moreiotas-*.jar')
 
 
 	// Hex Casting's own required deps (same coordinates as its 1.21 branch Neoforge/build.gradle)

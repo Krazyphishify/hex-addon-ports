@@ -82,7 +82,7 @@ dependencies {
 	// Hex Casting 1.21 dev build #68 from ci.blamejared.com (not Modrinth)
 	implementation files("libs/hexcasting-neoforge-${minecraft_version}-${hexcasting_version}.jar")
 	// optional: Hexical NeoForge port, for the splicing table telepathy interop (only used when Hexical is installed)
-	compileOnly files("libs/hexical-neoforge-1.21.1-2.0.0+neoforge-1.21.1.jar")
+	compileOnly fileTree(dir: 'libs', include: 'hexical-*.jar')
 
 
 

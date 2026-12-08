@@ -81,9 +81,9 @@ dependencies {
 	implementation files("libs/hexcasting-neoforge-${minecraft_version}-${hexcasting_version}.jar")
 
 	// MoreIotas (c-Caelum's NeoForge port, rebuilt for Hex #68), required by HexIntent like upstream
-	implementation files("libs/moreiotas-0.1.1-1.21.1-devel-pre-4-hex68.jar")
+	implementation fileTree(dir: 'libs', include: 'moreiotas-*.jar')
 	// optional: Hexical NeoForge port, for the charm cast sound mixins (only applied when Hexical is installed)
-	compileOnly files("libs/hexical-neoforge-1.21.1-2.0.0+neoforge-1.21.1.jar")
+	compileOnly fileTree(dir: 'libs', include: 'hexical-*.jar')
 
 
 	// Hex Casting's own required deps (same coordinates as its 1.21 branch Neoforge/build.gradle)
