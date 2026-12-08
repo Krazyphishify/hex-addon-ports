@@ -1,0 +1,59 @@
+modLoader = "kotlinforforge"
+loaderVersion = "[5,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/miyucomics/hexical/issues"
+
+[[mods]]
+modId = "hexical"
+version = "${version}"
+displayName = "Hexical"
+authors = "miyucomics (original); unofficial NeoForge 1.21.1 port"
+description = '''
+The largest Hexcasting addon in existence!
+Unofficial NeoForge 1.21.1 port of the Fabric 1.20.1 mod. All credit to the original author.
+'''
+logoFile = "assets/hexical/icon.png"
+
+[[accessTransformers]]
+file = "META-INF/accesstransformer.cfg"
+
+[[mixins]]
+config = "hexical.mixins.json"
+
+[[mixins]]
+config = "hexical.client.mixins.json"
+
+[[dependencies.hexical]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.230,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.hexical]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.hexical]]
+modId = "hexcasting"
+type = "required"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.hexical]]
+modId = "hexpose"
+type = "required"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.hexical]]
+modId = "moreiotas"
+type = "required"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"

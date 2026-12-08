@@ -1,0 +1,31 @@
+{
+	"required": true,
+	"package": "miyucomics.hexical.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"minVersion": "0.8",
+	"mixins": [
+		"BlockAkashicBookshelfMixin",
+		"CastingEnvironmentMixin",
+		"CastingVMMixin",
+		"CatSitOnBlockGoalMixin",
+		"CircleCastEnvMixin",
+		"DispenserBlockInvoker",
+		"EntityMixin",
+		"IotaMixin",
+		"ItemEntityMixin",
+		"LivingEntityMixin",
+		"MediaHelperMixin",
+		"OpEraseSpellMixin",
+		"OpReadMixin",
+		"PatternIotaMixin",
+		"PistonBlockMixin",
+		"PlayerEntityMixin",
+		"RedstoneViewMixin",
+		"SnifferBrainMixin",
+		"SnifferEntityMixin",
+		"WanderingTraderEntityMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -1,0 +1,21 @@
+{
+	"required": true,
+	"package": "miyucomics.hexical.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"ClientBookRegistryMixin",
+		"ClientWorldMixin",
+		"DrawContextMixin",
+		"EntityRendererMixin",
+		"GameRendererMixin",
+		"GuiSpellcastingMixin",
+		"HeldItemRendererMixin",
+		"InGameHudMixin",
+		"ItemEntityRendererMixin",
+		"ItemRendererMixin",
+		"MouseMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

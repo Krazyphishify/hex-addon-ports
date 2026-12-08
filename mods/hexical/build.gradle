@@ -1,0 +1,135 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+	id 'java-library'
+	id 'maven-publish'
+	id 'net.neoforged.moddev' version "${moddevgradle_version}"
+	id 'org.jetbrains.kotlin.jvm' version "${kotlin_version}"
+}
+
+version = mod_version
+group = maven_group
+
+base {
+	archivesName = archives_base_name
+}
+
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(21)
+	withSourcesJar()
+}
+
+kotlin {
+	jvmToolchain(21)
+	compilerOptions.jvmTarget = JvmTarget.JVM_21
+}
+
+// Original Fabric source lives in src/main/java (Kotlin + Java mixed), keep that layout
+sourceSets.main.kotlin.srcDirs += 'src/main/java'
+
+neoForge {
+	version = neoforge_version
+	accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
+
+
+	runs {
+		client {
+			client()
+		}
+		server {
+			server()
+		}
+		configureEach {
+			systemProperty 'forge.logging.markers', 'REGISTRIES'
+			logLevel = org.slf4j.event.Level.DEBUG
+		}
+	}
+
+	mods {
+		"${mod_id}" {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+repositories {
+	mavenCentral()
+	maven { url = 'https://maven.neoforged.net/releases' }
+	// PAUCAL, Patchouli, Inline
+	maven { url = 'https://maven.blamejared.com' }
+	// Caelus
+	maven { url = 'https://maven.theillusivec4.top/' }
+	// Player Animator
+	maven { url = 'https://maven.kosmx.dev/' }
+	// Cloth Config, Architectury
+	maven { url = 'https://maven.shedaniel.me/' }
+	maven { url = 'https://maven.architectury.dev/' }
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Kotlin for Forge'
+				url = 'https://thedarkcolour.github.io/KotlinForForge/'
+			}
+		}
+		filter { includeGroup 'thedarkcolour' }
+	}
+	// Jars that aren't on any maven (Jenkins dev builds, our own ports)
+	flatDir { dirs 'libs' }
+}
+
+dependencies {
+	implementation "thedarkcolour:kotlinforforge-neoforge:${kotlinforforge_version}"
+
+	// Hex Casting 1.21 dev build #68 from ci.blamejared.com (not Modrinth)
+	implementation files("libs/hexcasting-neoforge-${minecraft_version}-${hexcasting_version}.jar")
+
+	// MoreIotas (c-Caelum's NeoForge port, rebuilt for Hex #68) and Hexpose (our NeoForge port), required like upstream
+	implementation files("libs/moreiotas-0.1.1-1.21.1-devel-pre-4-hex68.jar")
+	implementation files("libs/hexpose-neoforge-1.21.1-3.0.0+neoforge-1.21.1.jar")
+
+	// Player Animator: upstream bundled the Fabric build with include; the NeoForge build is bundled with jarJar
+	implementation "dev.kosmx.player-anim:player-animation-lib-forge:${player_animator_version}"
+	jarJar("dev.kosmx.player-anim:player-animation-lib-forge") {
+		version { strictly "[${player_animator_version},)"; prefer player_animator_version }
+	}
+
+
+	// Hex Casting's own required deps (same coordinates as its 1.21 branch Neoforge/build.gradle)
+	implementation "at.petra-k:paucal:${paucal_version}+${minecraft_version}-neoforge"
+	implementation "vazkii.patchouli:Patchouli:${minecraft_version}-${patchouli_version}-NEOFORGE-SNAPSHOT"
+	implementation "com.illusivesoulworks.caelus:caelus-neoforge:${caelus_version}"
+	implementation "com.samsthenerd.inline:inline-neoforge:${minecraft_version}-${inline_version}"
+
+	// Needed at runtime by Inline
+	runtimeOnly "me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}"
+	runtimeOnly "dev.architectury:architectury-neoforge:${architectury_version}"
+}
+
+processResources {
+	def props = [version: version, minecraft_version: minecraft_version, neoforge_version: neoforge_version,
+	             hexcasting_version: hexcasting_version, kotlinforforge_version: kotlinforforge_version]
+	inputs.properties props
+	filesMatching('META-INF/neoforge.mods.toml') {
+		expand props
+	}
+}
+
+publishing {
+	publications {
+		register('mavenJava', MavenPublication) {
+			artifactId base.archivesName.get()
+			from components.java
+		}
+	}
+	repositories {
+		maven { url = "file://${project.projectDir}/repo" }
+	}
+}
+
+// MIT: ship the original license with the jar
+jar {
+	from('LICENSE') { rename { 'LICENSE_hexical' } }
+}
+
+// Upstream's unit tests target the Fabric 1.20.1 APIs and aren't ported
+tasks.matching { it.name in ['compileTestKotlin', 'compileTestJava', 'test'] }.configureEach { enabled = false }
