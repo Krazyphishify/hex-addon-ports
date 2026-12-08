@@ -1,0 +1,52 @@
+modLoader = "kotlinforforge"
+loaderVersion = "[5,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/miyucomics/hexpose/issues"
+
+[[mods]]
+modId = "hexpose"
+version = "${version}"
+displayName = "Hexpose"
+displayURL = "https://github.com/miyucomics/hexpose"
+logoFile = "assets/hexpose/icon.png"
+authors = "miyucomics"
+credits = "Original Fabric 1.20.1 mod by miyucomics (MIT). Unofficial NeoForge 1.21.1 port."
+description = '''A Hexcasting addon all about getting information about the world!'''
+
+[[mixins]]
+config = "hexpose.mixins.json"
+
+[[dependencies.hexpose]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.hexpose]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.hexpose]]
+modId = "hexcasting"
+type = "required"
+versionRange = "[0.12.0-devel-pre-68,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.hexpose]]
+modId = "moreiotas"
+type = "required"
+versionRange = "[0.1.1,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.hexpose]]
+modId = "inline"
+type = "required"
+versionRange = "[1.21.1-1.2.2,)"
+ordering = "NONE"
+side = "BOTH"

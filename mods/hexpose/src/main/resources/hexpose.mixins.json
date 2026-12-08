@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "miyucomics.hexpose.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"minVersion": "0.8",
+	"mixins": [
+		"ItemStackIotaMixin",
+		"OpTheCoolerReadMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

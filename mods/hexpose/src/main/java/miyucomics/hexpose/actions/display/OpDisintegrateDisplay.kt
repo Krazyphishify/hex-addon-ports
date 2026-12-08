@@ -1,0 +1,20 @@
+package miyucomics.hexpose.actions.display
+
+import at.petrak.hexcasting.api.casting.asActionResult
+import at.petrak.hexcasting.api.casting.castables.ConstMediaAction
+import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
+import at.petrak.hexcasting.api.casting.iota.Iota
+import miyucomics.hexpose.iotas.DisplayIota
+import miyucomics.hexpose.iotas.getDisplay
+import miyucomics.hexpose.utils.TextUtils
+import net.minecraft.network.chat.Style
+import net.minecraft.network.chat.Component
+
+object OpDisintegrateDisplay : ConstMediaAction {
+	override val argc = 1
+	override fun execute(args: List<Iota>, env: CastingEnvironment): List<Iota> {
+		val output = mutableListOf<Component>()
+		TextUtils.disintegrateText(args.getDisplay(0, argc), Style.EMPTY, output)
+		return output.map(::DisplayIota).asActionResult
+	}
+}
