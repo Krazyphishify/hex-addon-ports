@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "abilliontrillionstars.hextended.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"minVersion": "0.8",
+	"mixins": [
+		"MsgShiftScrollMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
