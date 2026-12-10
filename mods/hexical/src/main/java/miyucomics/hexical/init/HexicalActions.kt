@@ -15,6 +15,8 @@ import at.petrak.hexcasting.api.utils.vecFromNBT
 import at.petrak.hexcasting.common.lib.hex.HexActions
 import at.petrak.hexcasting.common.lib.hex.HexArithmetics
 import miyucomics.hexical.HexicalMain
+import miyucomics.hexical.feature.hopper.OpHopper
+import miyucomics.hexical.feature.hopper.OpIndexHopper
 import miyucomics.hexical.feature.animated_scrolls.OpAlterScroll
 import miyucomics.hexical.feature.animated_scrolls.OpColorScroll
 import miyucomics.hexical.feature.akashic_shelf.OpClearAkashicShelf
@@ -131,6 +133,9 @@ object HexicalActions {
 		register("vanish_scroll", "wqwawqwqaqqa", HexDir.SOUTH_WEST, OpAlterScroll { it.setState(2) })
 		register("color_scroll", "wqwawqwqawawaedd", HexDir.SOUTH_WEST, OpColorScroll)
 		register("glow_scroll", "wqwawqwqawawaewdwdw", HexDir.SOUTH_WEST, OpAlterScroll { it.toggleGlow() })
+
+		register("hopper", "qwawqwaeqqq", HexDir.SOUTH_EAST, OpHopper)
+		register("index_hopper", "qqqeawqwawq", HexDir.SOUTH_WEST, OpIndexHopper)
 
 		register("program_driver", "aqqqqaw", HexDir.NORTH_WEST, OpProgramDriver)
 
