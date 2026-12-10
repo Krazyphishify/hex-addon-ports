@@ -28,6 +28,7 @@ object HexicalHooksServer {
 		register(ServerShaderManager)
 		register(RespawnPersistHook)
 		register(SentinelBedAmbitHook)
+		register(miyucomics.hexical.feature.media_log.ServerSpyingHooks)
 		register(PrestidigitationHandlers)
 		register(TransmutingHelper)
 		register(SentinelBedPoi)

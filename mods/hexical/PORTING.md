@@ -98,6 +98,7 @@ pattern names and signatures (tracked in issue #1).
 | Mage blocks (Mage Block, 4 modifiers, DIY Conjuring advancement) | `6975c3afa^` | `conjure_mage_block` `dee`, `reset_mage_block` `deeeaw`, `modify_block_bouncy` `deeqa`, `modify_block_ephemeral` `deewwaawd`, `modify_block_energized` `deewad`, `modify_block_volatile` `deewedeeeee` (all NW) |
 | Animated scrolls (3 sizes, transmuted from Hex scrolls for 10000 media) | `740795122^` | `normalize_scroll` `wqwawqwqawawa`, `age_scroll` `wqwawqwqawwddwwa`, `vanish_scroll` `wqwawqwqaqqa`, `color_scroll` `wqwawqwqawawaedd`, `glow_scroll` `wqwawqwqawawaewdwdw` (all SW) |
 | Hopper and Hopper Purification | `b8e535362^` (upstream moved them to FedHex, which has no NeoForge 1.21.1 build) | `hopper` `qwawqwaeqqq` SE, `index_hopper` `qqqeawqwawq` SW |
+| Media Log (item, recipe, overlay) | `1a6ab8b5b^` | none |
 
 Port notes: the hallucinated sounds are sent with `ClientboundSoundPacket` to the caster only.
 Simulate Firework reads the star's `firework_explosion` component (upstream read the same fields
@@ -125,6 +126,21 @@ Purification shows empty slots as Null: upstream used the Fabric MoreIotas' `cre
 the NeoForge MoreIotas lacks, and Null for empty slots is my reading of what it did, not something I
 could check. One small fix: a simulated deposit into an empty wristpocket is now capped at the stack
 size, as the real deposit already was.
+Media Log: the overlay never appeared in upstream builds after `cb1b75579` (Aug 2025, before the
+`e0d7ef9` build this port's users had). Splitting the client sources dropped the code that started
+the fade-in. The port starts it from the client tick whenever the player is using a Media Log.
+Other changes:
+- The item has a 72000-tick use duration, like a bow, so holding it keeps the overlay open.
+- The placeholder dot for an empty pattern slot is drawn at radius 2 instead of 0.2; upstream's dot
+  was too small to see.
+- The overlay uses NeoForge's `RenderGuiEvent.Post` and Hex 0.12's `PatternRenderer`.
+- The mishap stack is saved at the start of `CastingVM.performSideEffects` (upstream hooked the
+  mishap's `performEffect` call; the image is the same at both points).
+- The mishap message comes from a new `PlayerBasedCastEnvMixin` on `sendMishapMsgToPlayer`, as
+  upstream.
+- The recipe uses 1.21's `result.id`.
+- The texture is upstream's `media_log.png`; upstream later renamed it `mept_log.png`, and that
+  file is unused here.
 
 Deliberately **not** restored:
 - **Tchotchke:** by Sept 2025 it was only a stub that turned old Fabric-world Tchotchkes into charmed
@@ -160,11 +176,16 @@ into the world 5 blocks away dropped the diamonds there; wristpocket (-1) to cas
 to wristpocket both moved their stacks (and nothing moved while the wristpocket held a different
 item); slot 90 gave the "does not fit" mishap; coal into a furnace through a raycast went into its
 input slot. No pattern clashes logged.
+Media Log: a trinket that mishapped recorded its 5 patterns, the stack (3 iotas) and the mishap
+message in the caster's saved data. Holding the Media Log shows all three in the overlay, with
+placeholder dots for the empty slots; the log was still there after the client reconnected. The
+recipe loads.
 
 ## Not tested
 
 - Export Media inside a real spell circle (only the "requires a spell circle" mishap outside one was tested).
 - Animated scrolls: copying a pattern from an akashic bookshelf by using the scroll on it, the transmuting recipes in an actual media jar, and the small and medium sizes on a wall (only the medium's tooltip and the large on a wall were checked).
+- Media Log: mishaps from a staff (only a trinket was used); the crafting recipe in a crafting table.
 - Hopper: armor stands, item frames, dropped items as a source, chest boats and minecarts, the ender chest (Null), and face-specific access to a sided block such as a furnace's fuel slot.
 Lamps and wishes, grimoires, charms and charmed-item input, driver dots, telepathy keybinds, evocation, magic
 missile, spikes, strands and meshes, conjured flora / dyeing (data loads, spells not cast), spell circle "absorb
