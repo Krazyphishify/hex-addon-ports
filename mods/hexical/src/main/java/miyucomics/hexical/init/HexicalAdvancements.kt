@@ -16,6 +16,7 @@ object HexicalAdvancements {
 	val AR = trigger("specklike")
 	val CONJURE_CAKE = trigger("conjure_cake")
 	val HALLUCINATE = trigger("hallucinate") // restored (removed upstream in bcb199f72)
+	val DIY = trigger("diy_conjuring") // restored (removed upstream in 6975c3afa)
 	val HEXTITO_QUINE = trigger("hextito_quine")
 	val TRANSITION_SHEEP = trigger("transition_sheep")
 	val WISH = trigger("wish")

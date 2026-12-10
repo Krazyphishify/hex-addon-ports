@@ -32,6 +32,10 @@ object HexicalBlocksClient {
 		@Suppress("DEPRECATION")
 		net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(PERIWINKLE_FLOWER, RenderType.cutout())
 
+		// Mage blocks (restored): each modifier adds its own line, e.g. "Energized: 7".
+		ScryingLensOverlayRegistry.addDisplayer(HexicalBlocks.MAGE_BLOCK) { lines, _, pos, _, world, _ ->
+			(world.getBlockEntity(pos) as? miyucomics.hexical.feature.mage_blocks.MageBlockEntity)?.addScryingLensLines(lines)
+		}
 		ScryingLensOverlayRegistry.addDisplayer(MEDIA_JAR_BLOCK) { lines, _, pos, _, world, _ ->
 			val jar = world.getBlockEntity(pos) as MediaJarBlockEntity
 			lines.add(Pair(ItemStack(HexItems.AMETHYST_DUST.get()), Component.translatable("hexcasting.tooltip.media", TextUtilities.DUST_AMOUNT.format(jar.getMedia().toFloat() / MediaConstants.DUST_UNIT.toFloat()))))

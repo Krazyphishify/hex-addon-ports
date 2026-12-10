@@ -95,10 +95,17 @@ pattern names and signatures (tracked in issue #1).
 | Hallucinate Pling / Click, plus the "Only In My Head" advancement | `bcb199f72^` | `pling` `eqqqada` NE, `click` `eqqadaq` NE |
 | Export Media | `95945018c^` | `create_dust` `eaqwedqdqddqqwae` SW |
 | Simulate Firework | `81bb43460^` | `simulate_firework` `dedwaqwqqwqa` SW |
+| Mage blocks (Mage Block, 4 modifiers, DIY Conjuring advancement) | `6975c3afa^` | `conjure_mage_block` `dee`, `reset_mage_block` `deeeaw`, `modify_block_bouncy` `deeqa`, `modify_block_ephemeral` `deewwaawd`, `modify_block_energized` `deewad`, `modify_block_volatile` `deewedeeeee` (all NW) |
 
 Port notes: the hallucinated sounds are sent with `ClientboundSoundPacket` to the caster only.
 Simulate Firework reads the star's `firework_explosion` component (upstream read the same fields
 from NBT).
+Mage blocks: the modifier types are kept in a plain map instead of upstream's custom Fabric
+registry (it was only used to look a type up by ID when loading). Upstream's
+`ScryingLensOverlaysMixin` is not needed: Hex 0.12 already shows its generic redstone line on
+mage blocks. Breaking and cascading moved from `onBreak` to `playerWillDestroy` plus a shared
+`MageBlock.shatter`, because 1.21's break hook needs a player and ephemeral blocks break by
+themselves.
 
 Deliberately **not** restored:
 - **Tchotchke:** by Sept 2025 it was only a stub that turned old Fabric-world Tchotchkes into charmed
@@ -117,6 +124,10 @@ hex candle / sentinel bed / pedestal / jar block rendering.
 Restored features: Hallucinate Pling and Click (cast from a trinket; both grant "Only In My Head"),
 Simulate Firework (rocket carries the star's explosion and flight duration; mishap without a star),
 Export Media (mishap when cast outside a spell circle). No pattern clashes logged on either side.
+Mage blocks: conjured two from trinkets; Energized 7 stored and lit an adjacent redstone lamp; Reset
+cleared it (lamp off); Volatile + Ephemeral 200 ticks broke the block when the timer ran out and took
+its neighbour with it; Bouncy bounced the player repeatedly; Scrying Lens shows "Energized: 7"; DIY
+Conjuring granted. No pattern clashes logged.
 
 ## Not tested
 

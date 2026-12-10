@@ -1,5 +1,8 @@
 package miyucomics.hexical.init
 
+import miyucomics.hexical.feature.mage_blocks.MageBlock
+import miyucomics.hexical.feature.mage_blocks.MageBlockEntity
+
 import miyucomics.hexical.HexicalMain
 import miyucomics.hexical.feature.hex_candle.HexCandleBlock
 import miyucomics.hexical.feature.hex_candle.HexCandleBlockEntity
@@ -50,6 +53,11 @@ object HexicalBlocks {
 	val HEX_CANDLE_CAKE_BLOCK_ENTITY: BlockEntityType<HexCandleCakeBlockEntity> = BlockEntityType.Builder.of(::HexCandleCakeBlockEntity, HEX_CANDLE_CAKE_BLOCK).build(null)
 	val MEDIA_JAR_BLOCK_ENTITY: BlockEntityType<MediaJarBlockEntity> = BlockEntityType.Builder.of(::MediaJarBlockEntity, MEDIA_JAR_BLOCK).build(null)
 
+	// Restored (removed upstream in 6975c3afa)
+	@JvmField val MAGE_BLOCK: MageBlock = MageBlock()
+	val MAGE_BLOCK_ITEM = BlockItem(MAGE_BLOCK, Item.Properties())
+	@JvmField val MAGE_BLOCK_ENTITY: BlockEntityType<MageBlockEntity> = BlockEntityType.Builder.of(::MageBlockEntity, MAGE_BLOCK).build(null)
+
 	val PEDESTAL_BLOCK = PedestalBlock()
 	val PEDESTAL_ITEM = BlockItem(PEDESTAL_BLOCK, Item.Properties())
 	val PEDESTAL_BLOCK_ENTITY: BlockEntityType<PedestalBlockEntity> = BlockEntityType.Builder.of({ pos, state -> PedestalBlockEntity(PEDESTAL_BLOCK_ENTITY, pos, state) }, PEDESTAL_BLOCK).build(null)
@@ -75,6 +83,10 @@ object HexicalBlocks {
 		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, HexicalMain.id("hex_candle"), HEX_CANDLE_BLOCK_ENTITY)
 		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, HexicalMain.id("hex_candle_cake"), HEX_CANDLE_CAKE_BLOCK_ENTITY)
 		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, HexicalMain.id("media_jar"), MEDIA_JAR_BLOCK_ENTITY)
+
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK, HexicalMain.id("mage_block"), MAGE_BLOCK)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.ITEM, HexicalMain.id("mage_block"), MAGE_BLOCK_ITEM)
+		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, HexicalMain.id("mage_block"), MAGE_BLOCK_ENTITY)
 
 		PEDESTAL_BLOCKS.add(Pair("pedestal", PEDESTAL_BLOCK))
 		miyucomics.hexical.neoforge.HexicalRegistrar.register(BuiltInRegistries.BLOCK, HexicalMain.id("pedestal"), PEDESTAL_BLOCK)
