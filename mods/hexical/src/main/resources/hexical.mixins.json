@@ -7,6 +7,7 @@
 		"BlockAkashicBookshelfMixin",
 		"CastingEnvironmentMixin",
 		"CastingVMMixin",
+		"HexImageRegistryOpsMixin",
 		"CatSitOnBlockGoalMixin",
 		"CircleCastEnvMixin",
 		"PlayerBasedCastEnvMixin",
