@@ -200,6 +200,9 @@ killed the player. With Wooleyed, or with a Lei worn, the same Hextito only gave
 media" mishap and health stayed at 20. Strong Wooleyed made a great spell (Summon Lightning) fail
 with the enlightenment mishap; with plain Wooleyed it cast without a mishap. The HUD shows amethyst
 hearts and the effect icon while Wooleyed is active.
+Release check (2.1.0): none of the 17 restored signatures appears in any other jar of the Test Pack
+(33 jars scanned), and the server and client logged no "same signature" warnings. HexDebug and
+HexIntent were rebuilt against the 2.1.0 jar and loaded with it.
 
 ## Not tested
 

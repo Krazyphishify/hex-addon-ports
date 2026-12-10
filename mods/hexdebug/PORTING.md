@@ -25,7 +25,7 @@ Removed: Fabric/Forge entry points, datagen (generated files are committed inste
 
 ### Hexical interop
 The splicing table's Hexical telepathy forwarding is back, rewritten against the Hexical NeoForge port
-(`interop/HexDebugHexicalInterop.kt`, compiled against `libs/hexical-neoforge-1.21.1-2.0.0+neoforge-1.21.1.jar`,
+(`interop/HexDebugHexicalInterop.kt`, compiled against `libs/hexical-neoforge-1.21.1-2.1.0+neoforge-1.21.1.jar`,
 `compileOnly`). It only runs when Hexical is installed; if a different Hexical build is installed whose classes don't
 match, it logs one error and turns itself off. Upstream's "open the hex book" keybind handling is left out because
 the Hexical version that was ported has no such keybind. Tested: loads with and without Hexical; the key forwarding
