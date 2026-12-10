@@ -84,6 +84,29 @@ Small behaviour notes (choices I made where the old API had no direct equivalent
 - A speck saved or summoned without text keeps its empty default instead of failing to load.
 - Added the missing English name for the strand entity ("Strand", the port's wording).
 
+## Restored features (removed upstream after 2.0.0-e0d7ef9)
+
+Upstream removed several features between `e0d7ef9` (Sept 2025) and the `75642dfc6` base of this
+port. They are being restored from the last upstream commit that had them, keeping their original
+pattern names and signatures (tracked in issue #1).
+
+| Feature | Restored from | Patterns |
+|---|---|---|
+| Hallucinate Pling / Click, plus the "Only In My Head" advancement | `bcb199f72^` | `pling` `eqqqada` NE, `click` `eqqadaq` NE |
+| Export Media | `95945018c^` | `create_dust` `eaqwedqdqddqqwae` SW |
+| Simulate Firework | `81bb43460^` | `simulate_firework` `dedwaqwqqwqa` SW |
+
+Port notes: the hallucinated sounds are sent with `ClientboundSoundPacket` to the caster only.
+Simulate Firework reads the star's `firework_explosion` component (upstream read the same fields
+from NBT).
+
+Deliberately **not** restored:
+- **Tchotchke:** by Sept 2025 it was only a stub that turned old Fabric-world Tchotchkes into charmed
+  sticks (Tchotchkes became charms in May 2025). It had no texture, recipe or creative-tab entry, so
+  on 1.21.1 there is nothing for it to convert.
+- **Name Item / Describe Item:** upstream moved them to Hexpose (`96c684b9b`), which registers the
+  same patterns.
+
 ## Tested (dedicated server + client, 1.21.1 NeoForge)
 Mod loads on both sides. No mixin errors at startup or when opening the casting GUI, summoning a sniffer,
 wandering trader and cat, and casting Erase (the spell circle and akashic shelf mixins were not exercised).
@@ -91,8 +114,13 @@ Specks (with text), confetti, sparkle, lesser sentinels (render + resync on join
 (saved to player data), mute / is-mute, prestidigitation on a hex candle, media jar (insert media, transmute
 obsidian via recipe, break → item keeps its media), pedestal holding and rendering an item, recipes loading,
 hex candle / sentinel bed / pedestal / jar block rendering.
+Restored features: Hallucinate Pling and Click (cast from a trinket; both grant "Only In My Head"),
+Simulate Firework (rocket carries the star's explosion and flight duration; mishap without a star),
+Export Media (mishap when cast outside a spell circle). No pattern clashes logged on either side.
 
 ## Not tested
+
+- Export Media inside a real spell circle (only the "requires a spell circle" mishap outside one was tested).
 Lamps and wishes, grimoires, charms and charmed-item input, driver dots, telepathy keybinds, evocation, magic
 missile, spikes, strands and meshes, conjured flora / dyeing (data loads, spells not cast), spell circle "absorb
 arm" (blocked by the clash above), patchouli pages added by Hexical, curio models and handbell animation, toasts,
