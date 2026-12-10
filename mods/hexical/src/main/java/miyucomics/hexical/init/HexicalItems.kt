@@ -3,6 +3,7 @@ package miyucomics.hexical.init
 import at.petrak.hexcasting.api.utils.putCompound
 import at.petrak.hexcasting.common.items.ItemStaff
 import miyucomics.hexical.HexicalMain
+import miyucomics.hexical.feature.animated_scrolls.AnimatedScrollItem
 import miyucomics.hexical.feature.babelbug.BabelbugItem
 import miyucomics.hexical.feature.confection.HexburstItem
 import miyucomics.hexical.feature.confection.HextitoItem
@@ -47,6 +48,10 @@ object HexicalItems {
 
 	val BABELBUG_ITEM = registerItem("babelbug", BabelbugItem)
 
+	val SMALL_ANIMATED_SCROLL_ITEM = registerItem("animated_scroll_small", AnimatedScrollItem(1))
+	val MEDIUM_ANIMATED_SCROLL_ITEM = registerItem("animated_scroll_medium", AnimatedScrollItem(2))
+	val LARGE_ANIMATED_SCROLL_ITEM = registerItem("animated_scroll_large", AnimatedScrollItem(3))
+
 	val HEX_GUMMY = registerItem("hex_gummy", Item(Properties().food(FoodProperties.Builder().nutrition(2).saturationModifier(0.5f).alwaysEdible().fast().build())))
 	@JvmField val HEXBURST_ITEM = registerItem("hexburst", HexburstItem)
 	val HEXTITO_ITEM = registerItem("hextito", HextitoItem)
@@ -84,6 +89,9 @@ object HexicalItems {
 			entries.accept(ItemStack(NETHERITE_DRIVER_DOT_ITEM))
 
 			entries.accept(ItemStack(BABELBUG_ITEM))
+			entries.accept(ItemStack(SMALL_ANIMATED_SCROLL_ITEM))
+			entries.accept(ItemStack(MEDIUM_ANIMATED_SCROLL_ITEM))
+			entries.accept(ItemStack(LARGE_ANIMATED_SCROLL_ITEM))
 
 			entries.accept(ItemStack(LEI))
 			entries.accept(ItemStack(GAUNTLET_STAFF))

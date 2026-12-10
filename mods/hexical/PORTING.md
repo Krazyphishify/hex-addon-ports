@@ -96,6 +96,7 @@ pattern names and signatures (tracked in issue #1).
 | Export Media | `95945018c^` | `create_dust` `eaqwedqdqddqqwae` SW |
 | Simulate Firework | `81bb43460^` | `simulate_firework` `dedwaqwqqwqa` SW |
 | Mage blocks (Mage Block, 4 modifiers, DIY Conjuring advancement) | `6975c3afa^` | `conjure_mage_block` `dee`, `reset_mage_block` `deeeaw`, `modify_block_bouncy` `deeqa`, `modify_block_ephemeral` `deewwaawd`, `modify_block_energized` `deewad`, `modify_block_volatile` `deewedeeeee` (all NW) |
+| Animated scrolls (3 sizes, transmuted from Hex scrolls for 10000 media) | `740795122^` | `normalize_scroll` `wqwawqwqawawa`, `age_scroll` `wqwawqwqawwddwwa`, `vanish_scroll` `wqwawqwqaqqa`, `color_scroll` `wqwawqwqawawaedd`, `glow_scroll` `wqwawqwqawawaewdwdw` (all SW) |
 
 Port notes: the hallucinated sounds are sent with `ClientboundSoundPacket` to the caster only.
 Simulate Firework reads the star's `firework_explosion` component (upstream read the same fields
@@ -106,6 +107,13 @@ registry (it was only used to look a type up by ID when loading). Upstream's
 mage blocks. Breaking and cascading moved from `onBreak` to `playerWillDestroy` plus a shared
 `MageBlock.shatter`, because 1.21's break hook needs a player and ephemeral blocks break by
 themselves.
+Animated scrolls: the entity is rebuilt on Hex 0.12's `EntityWallScroll` (a `HangingEntity`) and its
+frame renderer; the pattern is drawn with Hex's worldly pattern renderer using its wobbly settings
+instead of upstream's 1.20 zappy-line code. Size, state, color, glow and pattern are synced entity
+data, so no custom spawn packet is needed. The item keeps upstream's custom-data keys (`pattern`,
+`state`, `color`, `glow`); the pattern is now stored with Hex's `HexPattern` codec. One behaviour
+change: writing a pattern to a placed scroll with Chronicler's Gambit now also updates the scroll it
+drops when broken (upstream only changed the placed entity, so the dropped item kept the old pattern).
 
 Deliberately **not** restored:
 - **Tchotchke:** by Sept 2025 it was only a stub that turned old Fabric-world Tchotchkes into charmed
@@ -128,10 +136,18 @@ Mage blocks: conjured two from trinkets; Energized 7 stored and lit an adjacent 
 cleared it (lamp off); Volatile + Ephemeral 200 ticks broke the block when the timer ran out and took
 its neighbour with it; Bouncy bounced the player repeatedly; Scrying Lens shows "Energized: 7"; DIY
 Conjuring granted. No pattern clashes logged.
+Animated scrolls: placed a large scroll holding a pattern on a wall; the pattern animates. Age,
+Vanish, Dye Ink (red) and Illuminate Ink (bright at night) each changed it as expected; Chronicler's
+Gambit wrote a new pattern. Everything survived a server restart. Breaking it in survival dropped a
+scroll with the pattern, state, color and glow, and placing that again restored them. The item
+tooltip shows the pattern in its color on the ancient background. All three transmuting recipes
+load. Casting Age Scroll on the player gives the "needs an animated scroll" mishap. No pattern
+clashes logged.
 
 ## Not tested
 
 - Export Media inside a real spell circle (only the "requires a spell circle" mishap outside one was tested).
+- Animated scrolls: copying a pattern from an akashic bookshelf by using the scroll on it, the transmuting recipes in an actual media jar, and the small and medium sizes on a wall (only the medium's tooltip and the large on a wall were checked).
 Lamps and wishes, grimoires, charms and charmed-item input, driver dots, telepathy keybinds, evocation, magic
 missile, spikes, strands and meshes, conjured flora / dyeing (data loads, spells not cast), spell circle "absorb
 arm" (blocked by the clash above), patchouli pages added by Hexical, curio models and handbell animation, toasts,
