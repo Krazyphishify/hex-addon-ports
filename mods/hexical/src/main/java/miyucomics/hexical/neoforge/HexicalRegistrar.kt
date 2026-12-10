@@ -26,6 +26,18 @@ object HexicalRegistrar {
 		return value
 	}
 
+	/**
+	 * Like [register], but builds the value inside the registry's RegisterEvent, for values that need something
+	 * registered earlier (a potion needs its effect's holder bound). Returns the value's holder.
+	 */
+	@JvmStatic
+	fun <V : Any> registerLater(registry: Registry<V>, id: ResourceLocation, factory: () -> V): Holder<V> {
+		@Suppress("UNCHECKED_CAST")
+		val key = registry.key() as ResourceKey<Registry<V>>
+		queued.getOrPut(key) { mutableListOf() }.add { event -> event.register(key, id) { factory() } }
+		return net.neoforged.neoforge.registries.DeferredHolder.create(key, id)
+	}
+
 	@JvmStatic
 	fun <V : Any, T : V> register(registry: Registry<V>, key: ResourceKey<V>, value: T): T = register(registry, key.location(), value)
 
