@@ -58,6 +58,13 @@ import miyucomics.hexical.feature.grok.OpGrokSetStack
 import miyucomics.hexical.feature.itemmind.OpReadItemmind
 import miyucomics.hexical.feature.itemmind.OpWriteItemmind
 import miyucomics.hexical.feature.jailbreak.OpJailbreakDevice
+import miyucomics.hexical.feature.mage_blocks.OpConfigureMageBlock
+import miyucomics.hexical.feature.mage_blocks.OpConjureMageBlock
+import miyucomics.hexical.feature.mage_blocks.OpResetMageBlock
+import miyucomics.hexical.feature.mage_blocks.modifiers.BouncyModifier
+import miyucomics.hexical.feature.mage_blocks.modifiers.LifespanModifier
+import miyucomics.hexical.feature.mage_blocks.modifiers.RedstoneModifier
+import miyucomics.hexical.feature.mage_blocks.modifiers.VolatileModifier
 import miyucomics.hexical.feature.lesser_sentinel.OpLesserSentinelGet
 import miyucomics.hexical.feature.lesser_sentinel.OpLesserSentinelSet
 import miyucomics.hexical.feature.mage_hand.OpMageHand
@@ -213,6 +220,13 @@ object HexicalActions {
 		register("sleight", "aaqqaded", HexDir.WEST, OpSleight)
 
 		register("conjure_flora", "weqqqqqwaeaeaeaeaea", HexDir.NORTH_EAST, OpConjureFlora)
+		// Mage blocks, restored (removed upstream in 6975c3afa)
+		register("conjure_mage_block", "dee", HexDir.NORTH_WEST, OpConjureMageBlock)
+		register("reset_mage_block", "deeeaw", HexDir.NORTH_WEST, OpResetMageBlock)
+		register("modify_block_bouncy", "deeqa", HexDir.NORTH_WEST, OpConfigureMageBlock(BouncyModifier.TYPE))
+		register("modify_block_ephemeral", "deewwaawd", HexDir.NORTH_WEST, OpConfigureMageBlock(LifespanModifier.TYPE))
+		register("modify_block_energized", "deewad", HexDir.NORTH_WEST, OpConfigureMageBlock(RedstoneModifier.TYPE))
+		register("modify_block_volatile", "deewedeeeee", HexDir.NORTH_WEST, OpConfigureMageBlock(VolatileModifier.TYPE))
 
 		register("confetti", "awddeqaedd", HexDir.EAST, OpConfetti)
 		register("vibration", "wwawawwd", HexDir.EAST, OpVibrate)
