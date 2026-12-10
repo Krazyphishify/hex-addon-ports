@@ -1,5 +1,8 @@
 package miyucomics.hexical.mixin;
 
+import miyucomics.hexical.feature.periwinkle.WooleyedEffectRegister;
+import net.minecraft.world.effect.MobEffectInstance;
+
 import at.petrak.hexcasting.api.casting.eval.CastingEnvironment;
 import miyucomics.hexical.init.HexicalItems;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,5 +24,9 @@ public abstract class CastingEnvironmentMixin {
 			return;
 		if (this.getCastingEntity() instanceof Player player && player.getInventory().armor.get(3).is(HexicalItems.LEI))
 			cir.setReturnValue(true);
+		// Restored with Wooleyed (removed upstream in 5eec07080): a strong dose forbids great spells, a weak one allows them.
+		MobEffectInstance wooleye = this.getCastingEntity().getEffect(WooleyedEffectRegister.WOOLEYED);
+		if (wooleye != null)
+			cir.setReturnValue(wooleye.getAmplifier() < 1);
 	}
 }

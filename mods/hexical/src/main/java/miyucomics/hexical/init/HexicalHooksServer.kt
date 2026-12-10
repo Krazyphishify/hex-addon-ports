@@ -29,6 +29,7 @@ object HexicalHooksServer {
 		register(RespawnPersistHook)
 		register(SentinelBedAmbitHook)
 		register(miyucomics.hexical.feature.media_log.ServerSpyingHooks)
+		register(miyucomics.hexical.feature.periwinkle.WooleyedEffectRegister)
 		register(PrestidigitationHandlers)
 		register(TransmutingHelper)
 		register(SentinelBedPoi)

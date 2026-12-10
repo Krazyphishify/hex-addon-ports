@@ -1,5 +1,7 @@
 package miyucomics.hexical.mixin;
 
+import miyucomics.hexical.feature.periwinkle.WooleyedEffectRegister;
+
 import miyucomics.hexical.HexicalMain;
 import miyucomics.hexical.init.HexicalItems;
 import net.minecraft.client.Minecraft;
@@ -24,7 +26,8 @@ public abstract class InGameHudMixin {
 	private void amethystHearts(GuiGraphics context, Gui.HeartType type, int x, int y, boolean hardcore, boolean blinking, boolean halfHeart, CallbackInfo ci) {
 		int v = hardcore ? 45 : 0;
 		LocalPlayer player = Minecraft.getInstance().player;
-		if (player == null || !player.getItemBySlot(EquipmentSlot.HEAD).is(HexicalItems.LEI))
+		// Wooleyed (restored) shows amethyst hearts too, as before upstream moved them to the Lei.
+		if (player == null || !(player.getItemBySlot(EquipmentSlot.HEAD).is(HexicalItems.LEI) || player.hasEffect(WooleyedEffectRegister.WOOLEYED)))
 			return;
 		if (type == Gui.HeartType.NORMAL) {
 			context.blit(HEXICAL_UI, x, y, halfHeart ? 9 : 0, v, 9, 9);

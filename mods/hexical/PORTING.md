@@ -99,6 +99,7 @@ pattern names and signatures (tracked in issue #1).
 | Animated scrolls (3 sizes, transmuted from Hex scrolls for 10000 media) | `740795122^` | `normalize_scroll` `wqwawqwqawawa`, `age_scroll` `wqwawqwqawwddwwa`, `vanish_scroll` `wqwawqwqaqqa`, `color_scroll` `wqwawqwqawawaedd`, `glow_scroll` `wqwawqwqawawaewdwdw` (all SW) |
 | Hopper and Hopper Purification | `b8e535362^` (upstream moved them to FedHex, which has no NeoForge 1.21.1 build) | `hopper` `qwawqwaeqqq` SE, `index_hopper` `qqqeawqwawq` SW |
 | Media Log (item, recipe, overlay) | `1a6ab8b5b^` | none |
+| Wooleyed effect and Potions of Wooleyeing (plain, long, strong) | `5eec07080^` | none |
 
 Port notes: the hallucinated sounds are sent with `ClientboundSoundPacket` to the caster only.
 Simulate Firework reads the star's `firework_explosion` component (upstream read the same fields
@@ -141,6 +142,19 @@ Other changes:
 - The recipe uses 1.21's `result.id`.
 - The texture is upstream's `media_log.png`; upstream later renamed it `mept_log.png`, and that
   file is unused here.
+Wooleyed: the effect is registered normally and the three potions are built inside the potion
+`RegisterEvent` (new `HexicalRegistrar.registerLater`), because 1.21's `MobEffectInstance` needs the
+effect's holder already bound. Brewing moved from Fabric's `BrewingRecipeRegistry` to NeoForge's
+`RegisterBrewingRecipesEvent`. The book entry's potion icon uses 1.21 component syntax.
+The effect's hooks are as upstream:
+- Wooleyed stops overcasting.
+- A strong dose forbids great spells; a plain dose allows them.
+- It shows the amethyst hearts.
+Upstream later moved the amethyst hearts to the Lei, so here either one shows them.
+Restored together with it: the same upstream commit also removed the Lei's protection from
+overcasting, though the Lei's book page still says it prevents it. The restored `canOvercast` hook
+checks the Lei as well as Wooleyed, as it did before that commit. The Analyzing enchantment, removed
+in the same commit, is not part of this work.
 
 Deliberately **not** restored:
 - **Tchotchke:** by Sept 2025 it was only a stub that turned old Fabric-world Tchotchkes into charmed
@@ -180,11 +194,18 @@ Media Log: a trinket that mishapped recorded its 5 patterns, the stack (3 iotas)
 message in the caster's saved data. Holding the Media Log shows all three in the overlay, with
 placeholder dots for the empty slots; the log was still there after the client reconnected. The
 recipe loads.
+Wooleyed: an Awkward Potion with a Periwinkle brewed into a Potion of Wooleyeing, and glowstone
+turned that into the strong one. With the overcast advancement granted, an overcosting Hextito
+killed the player. With Wooleyed, or with a Lei worn, the same Hextito only gave the "needed more
+media" mishap and health stayed at 20. Strong Wooleyed made a great spell (Summon Lightning) fail
+with the enlightenment mishap; with plain Wooleyed it cast without a mishap. The HUD shows amethyst
+hearts and the effect icon while Wooleyed is active.
 
 ## Not tested
 
 - Export Media inside a real spell circle (only the "requires a spell circle" mishap outside one was tested).
 - Animated scrolls: copying a pattern from an akashic bookshelf by using the scroll on it, the transmuting recipes in an actual media jar, and the small and medium sizes on a wall (only the medium's tooltip and the large on a wall were checked).
+- Wooleyed: the long (redstone) potion, splash/lingering/tipped-arrow variants, and staff casting.
 - Media Log: mishaps from a staff (only a trinket was used); the crafting recipe in a crafting table.
 - Hopper: armor stands, item frames, dropped items as a source, chest boats and minecarts, the ender chest (Null), and face-specific access to a sided block such as a furnace's fuel slot.
 Lamps and wishes, grimoires, charms and charmed-item input, driver dots, telepathy keybinds, evocation, magic
