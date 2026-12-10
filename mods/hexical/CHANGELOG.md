@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.0+neoforge-1.21.1 (this port)
+- restored features that upstream removed after 2.0.0-e0d7ef9 (issue #1; details in PORTING.md)
+  - Hallucinate Pling and Click, with the "Only In My Head" advancement
+  - Export Media
+  - Simulate Firework
+  - mage blocks and their four modifiers, with the DIY Conjuring advancement
+  - animated scrolls and their five spells
+  - Hopper and Hopper Purification
+  - the Media Log, with its overlay working again
+  - the Wooleyed effect and Potions of Wooleyeing; the Lei protects from overcasting again
+
 ## 2.0.0
 - major version bump due to breaking changes
 - added driver dots

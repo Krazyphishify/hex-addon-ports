@@ -23,7 +23,7 @@ Ported from upstream commit f736489 (version 2.2.2).
 ## Hexical interop
 The four Hexical mixins (charm cast sound overrides for curios, the compass curio, charmed-item mouse casts and the
 server charm receiver) are restored and rewritten against the Hexical NeoForge port (`miyucomics.hexical.feature.*`,
-compiled against `libs/hexical-neoforge-1.21.1-2.0.0+neoforge-1.21.1.jar`, `compileOnly`). `ManifestationMixinPlugin`
+compiled against `libs/hexical-neoforge-1.21.1-2.1.0+neoforge-1.21.1.jar`, `compileOnly`). `ManifestationMixinPlugin`
 applies them only when Hexical is installed (upstream also checked for Hexical >= 2.0.0 through Fabric Loader).
 Changes from upstream: the server receiver lambda is now `init$lambda$0$0` (how Kotlin 2.2 names it in the
 Hexical port), and the mouse mixin moved to the `client` list because `MouseHandler` does not exist on a dedicated
