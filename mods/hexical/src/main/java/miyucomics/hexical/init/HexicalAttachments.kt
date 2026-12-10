@@ -48,6 +48,7 @@ object HexicalAttachments {
 		event.registerEntity(HexCapabilities.Entity.IOTA, HexicalEntities.SPECK_ENTITY) { e, _ -> SpeckChronicler(e) }
 		event.registerEntity(HexCapabilities.Entity.IOTA, HexicalEntities.STRAND_ENTITY) { e, _ -> StrandChronicler(e) }
 		event.registerEntity(HexCapabilities.Entity.IOTA, HexicalEntities.MESH_ENTITY) { e, _ -> MeshChronicler(e) }
+		event.registerEntity(HexCapabilities.Entity.IOTA, HexicalEntities.ANIMATED_SCROLL_ENTITY) { e, _ -> miyucomics.hexical.feature.animated_scrolls.AnimatedScrollChronicler(e) }
 		event.registerItem(HexCapabilities.Item.MEDIA, { stack, _ -> CapStaticMediaHolder({ MediaConstants.DUST_UNIT / 10 }, ADMediaHolder.AMETHYST_DUST_PRIORITY, stack) }, HexicalItems.HEX_GUMMY)
 		event.registerItem(HexCapabilities.Item.IOTA, { stack, _ -> HexburstIotaHolder(stack) }, HexicalItems.HEXBURST_ITEM)
 	}

@@ -15,6 +15,8 @@ import at.petrak.hexcasting.api.utils.vecFromNBT
 import at.petrak.hexcasting.common.lib.hex.HexActions
 import at.petrak.hexcasting.common.lib.hex.HexArithmetics
 import miyucomics.hexical.HexicalMain
+import miyucomics.hexical.feature.animated_scrolls.OpAlterScroll
+import miyucomics.hexical.feature.animated_scrolls.OpColorScroll
 import miyucomics.hexical.feature.akashic_shelf.OpClearAkashicShelf
 import miyucomics.hexical.feature.akashic_shelf.OpKeyAkashicShelf
 import miyucomics.hexical.feature.akashic_shelf.OpReadAkashicShelf
@@ -123,6 +125,12 @@ import net.minecraft.core.Registry
 object HexicalActions {
 	fun init() {
 		miyucomics.hexical.neoforge.HexicalRegistrar.register(HexArithmetics.REGISTRY, HexicalMain.id("patterns"), PatternArithmetic)
+
+		register("normalize_scroll", "wqwawqwqawawa", HexDir.SOUTH_WEST, OpAlterScroll { it.setState(0) })
+		register("age_scroll", "wqwawqwqawwddwwa", HexDir.SOUTH_WEST, OpAlterScroll { it.setState(1) })
+		register("vanish_scroll", "wqwawqwqaqqa", HexDir.SOUTH_WEST, OpAlterScroll { it.setState(2) })
+		register("color_scroll", "wqwawqwqawawaedd", HexDir.SOUTH_WEST, OpColorScroll)
+		register("glow_scroll", "wqwawqwqawawaewdwdw", HexDir.SOUTH_WEST, OpAlterScroll { it.toggleGlow() })
 
 		register("program_driver", "aqqqqaw", HexDir.NORTH_WEST, OpProgramDriver)
 

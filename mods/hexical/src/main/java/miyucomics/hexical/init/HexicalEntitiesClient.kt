@@ -1,5 +1,8 @@
 package miyucomics.hexical.init
 
+import miyucomics.hexical.feature.animated_scrolls.AnimatedPatternTooltip
+import miyucomics.hexical.feature.animated_scrolls.AnimatedPatternTooltipComponent
+import miyucomics.hexical.feature.animated_scrolls.AnimatedScrollRenderer
 import miyucomics.hexical.feature.magic_missile.MagicMissileRenderer
 import miyucomics.hexical.feature.specklike.MeshRenderer
 import miyucomics.hexical.feature.specklike.SpeckRenderer
@@ -19,8 +22,12 @@ object HexicalEntitiesClient {
 			event.registerEntityRenderer(SPECK_ENTITY, ::SpeckRenderer)
 			event.registerEntityRenderer(STRAND_ENTITY, ::StrandRenderer)
 			event.registerEntityRenderer(MESH_ENTITY, ::MeshRenderer)
+			event.registerEntityRenderer(HexicalEntities.ANIMATED_SCROLL_ENTITY, ::AnimatedScrollRenderer)
 			HexicalBlocksClient.registerRenderers(event)
 		}
 		modBus.addListener(HexicalRenderLayers::registerShaders)
+		modBus.addListener { event: net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent ->
+			event.register(AnimatedPatternTooltip::class.java, ::AnimatedPatternTooltipComponent)
+		}
 	}
 }
