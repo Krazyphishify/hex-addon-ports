@@ -55,15 +55,20 @@ To run a single mod in a dev client: `cd mods/<mod> && ./gradlew runClient` (run
 CI builds every mod on each push and pull request; the jars are attached to the workflow run as
 an artifact (Actions → the run → "mod-jars").
 
-To publish a GitHub Release with all jars, tag a commit on `main`:
+To publish a GitHub Release with all jars, either:
 
-```sh
-git tag v2026.12.08
-git push origin v2026.12.08
-```
+- **From the website:** Actions → Build → Run workflow. Leave the branch as `main`, enter a tag
+  such as `v2026.12.10` in "Publish a release with this tag", and run it. Or
+- **From git:** tag a commit on `main` and push the tag:
 
-The `Build` workflow builds everything and creates a release for that tag with every jar and
-`SHA256SUMS`. The tag is a snapshot of the whole set; individual mod versions come from their
+  ```sh
+  git tag v2026.12.10
+  git push origin v2026.12.10
+  ```
+
+Either way the `Build` workflow builds everything and creates a release for that tag with every
+jar and `SHA256SUMS` (tags must start with `v`). If a release for that tag was already made on the
+website, the workflow attaches the jars to it instead. The tag is a snapshot of the whole set; individual mod versions come from their
 `gradle.properties`.
 
 ## Pulling in upstream changes

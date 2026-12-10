@@ -6,6 +6,11 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Publish a release with this tag (e.g. v2026.12.10). Leave empty to only build."
+        required: false
+        default: ""
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -43,7 +48,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && github.ref == 'refs/heads/main')
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -57,8 +62,18 @@ jobs:
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.jar dist/SHA256SUMS \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "$GITHUB_REF_NAME" \
-            --notes "All mods built from ${GITHUB_SHA::9}. Checksums in SHA256SUMS. See MAINTAINING.md for runtime dependencies."
+          case "$TAG" in v*) ;; *) echo "Release tags must start with v (got '$TAG')"; exit 1;; esac
+          notes="All mods built from ${GITHUB_SHA::9}. Checksums in SHA256SUMS. See MAINTAINING.md for runtime dependencies."
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # A release made on the website already exists for this tag: attach the jars to it.
+            gh release upload "$TAG" dist/*.jar dist/SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            # --target makes GitHub create the tag on the commit that was built.
+            gh release create "$TAG" dist/*.jar dist/SHA256SUMS \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "$TAG" \
+              --notes "$notes"
+          fi
