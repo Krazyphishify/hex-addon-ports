@@ -97,6 +97,7 @@ pattern names and signatures (tracked in issue #1).
 | Simulate Firework | `81bb43460^` | `simulate_firework` `dedwaqwqqwqa` SW |
 | Mage blocks (Mage Block, 4 modifiers, DIY Conjuring advancement) | `6975c3afa^` | `conjure_mage_block` `dee`, `reset_mage_block` `deeeaw`, `modify_block_bouncy` `deeqa`, `modify_block_ephemeral` `deewwaawd`, `modify_block_energized` `deewad`, `modify_block_volatile` `deewedeeeee` (all NW) |
 | Animated scrolls (3 sizes, transmuted from Hex scrolls for 10000 media) | `740795122^` | `normalize_scroll` `wqwawqwqawawa`, `age_scroll` `wqwawqwqawwddwwa`, `vanish_scroll` `wqwawqwqaqqa`, `color_scroll` `wqwawqwqawawaedd`, `glow_scroll` `wqwawqwqawawaewdwdw` (all SW) |
+| Hopper and Hopper Purification | `b8e535362^` (upstream moved them to FedHex, which has no NeoForge 1.21.1 build) | `hopper` `qwawqwaeqqq` SE, `index_hopper` `qqqeawqwawq` SW |
 
 Port notes: the hallucinated sounds are sent with `ClientboundSoundPacket` to the caster only.
 Simulate Firework reads the star's `firework_explosion` component (upstream read the same fields
@@ -114,6 +115,16 @@ data, so no custom spawn packet is needed. The item keeps upstream's custom-data
 `state`, `color`, `glow`); the pattern is now stored with Hex's `HexPattern` codec. One behaviour
 change: writing a pattern to a placed scroll with Chronicler's Gambit now also updates the scroll it
 drops when broken (upstream only changed the placed entity, so the dropped item kept the old pattern).
+Hopper: the endpoints are a straight port to Mojang names (`Container`, `WorldlyContainer`). Chest
+boats and chest/hopper minecarts are vanilla `Container`s on 1.21.1, so upstream's
+`ListBackedInventory` is gone; armor stands go through their equipment slots because 1.21.1 keeps
+their item lists private. Block inventories are found through the vanilla `Container` interface, as
+upstream did, so modded blocks that only offer NeoForge's item-handler capability are not sources
+or destinations. Dropped items are updated with `setItem` so the change reaches clients. Hopper
+Purification shows empty slots as Null: upstream used the Fabric MoreIotas' `createOptimized`, which
+the NeoForge MoreIotas lacks, and Null for empty slots is my reading of what it did, not something I
+could check. One small fix: a simulated deposit into an empty wristpocket is now capped at the stack
+size, as the real deposit already was.
 
 Deliberately **not** restored:
 - **Tchotchke:** by Sept 2025 it was only a stub that turned old Fabric-world Tchotchkes into charmed
@@ -143,11 +154,18 @@ scroll with the pattern, state, color and glow, and placing that again restored 
 tooltip shows the pattern in its color on the ancient background. All three transmuting recipes
 load. Casting Age Scroll on the player gives the "needs an animated scroll" mishap. No pattern
 clashes logged.
+Hopper: chest to caster moved both stacks; caster slot 1 to chest slot 7 put the stack in slot 7;
+Hopper Purification on that chest listed 27 entries with the cobblestone at index 7; caster slot 2
+into the world 5 blocks away dropped the diamonds there; wristpocket (-1) to caster and caster slot
+to wristpocket both moved their stacks (and nothing moved while the wristpocket held a different
+item); slot 90 gave the "does not fit" mishap; coal into a furnace through a raycast went into its
+input slot. No pattern clashes logged.
 
 ## Not tested
 
 - Export Media inside a real spell circle (only the "requires a spell circle" mishap outside one was tested).
 - Animated scrolls: copying a pattern from an akashic bookshelf by using the scroll on it, the transmuting recipes in an actual media jar, and the small and medium sizes on a wall (only the medium's tooltip and the large on a wall were checked).
+- Hopper: armor stands, item frames, dropped items as a source, chest boats and minecarts, the ender chest (Null), and face-specific access to a sided block such as a furnace's fuel slot.
 Lamps and wishes, grimoires, charms and charmed-item input, driver dots, telepathy keybinds, evocation, magic
 missile, spikes, strands and meshes, conjured flora / dyeing (data loads, spells not cast), spell circle "absorb
 arm" (blocked by the clash above), patchouli pages added by Hexical, curio models and handbell animation, toasts,
