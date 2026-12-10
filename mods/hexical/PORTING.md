@@ -204,6 +204,23 @@ Release check (2.1.0): none of the 17 restored signatures appears in any other j
 (32 jars scanned), and the server and client logged no "same signature" warnings. HexDebug and
 HexIntent were rebuilt against the 2.1.0 jar and loaded with it.
 
+## Hex Casting workaround: item iotas with enchantments (issue #9)
+
+Hex Casting 0.12.0-devel-pre-68 saves the staff's stack (`ForgeXplatImpl.setStaffcastImage` /
+`getStaffcastVM`) and spell circles' images (`CircleExecutionState.save` / `load`) with plain
+`NbtOps`, without registry access. An item iota whose stack holds registry-backed data, such as an
+enchanted tool, then fails with "Can't access registry ... minecraft:enchantment". The server never
+answers the staff and the pattern stays grey. Hopper Purification on an inventory holding an
+enchanted tool triggered it, but any item iota of such a stack does.
+
+`HexImageRegistryOpsMixin` swaps in registry-aware ops for those four calls only. No newer Hex
+build or branch fixed this as of 10 December 2026 (build #68 is still the latest). Remove the
+mixin once Hex serialises these with registry access itself.
+
+Tested: with a staff, Hopper Purification on an inventory holding an Efficiency V / Unbreaking III
+diamond pickaxe now returns the list. Drawing another pattern afterwards (which reloads the saved
+stack) works and the server logs no error. Not tested: spell circles.
+
 ## Not tested
 
 - Export Media inside a real spell circle (only the "requires a spell circle" mishap outside one was tested).
