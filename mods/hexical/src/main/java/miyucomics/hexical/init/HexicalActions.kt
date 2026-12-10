@@ -90,11 +90,14 @@ import miyucomics.hexical.feature.specklike.speck.OpConjureSpeck
 import miyucomics.hexical.feature.specklike.strand.OpConjureStrand
 import miyucomics.hexical.feature.specklike.strand.OpDrawPattern
 import miyucomics.hexical.feature.spell_circle.OpAbsorbArm
+import miyucomics.hexical.feature.spell_circle.OpCreateDust
 import miyucomics.hexical.feature.spell_circle.OpDisplace
 import miyucomics.hexical.feature.spike.OpConjureSpike
 import miyucomics.hexical.feature.telepathy.OpGetKeybindOther
 import miyucomics.hexical.feature.telepathy.OpGetKeybindSelf
 import miyucomics.hexical.feature.telepathy.OpGetScroll
+import miyucomics.hexical.feature.telepathy.OpHallucinateSound
+import net.minecraft.sounds.SoundEvents
 import miyucomics.hexical.feature.toasting.OpSendTelepathy
 import miyucomics.hexical.feature.toasting.OpShoutTelepathy
 import miyucomics.hexical.feature.toasting.OpToast
@@ -174,6 +177,9 @@ object HexicalActions {
 		register("toast", "ewqqqwqqaee", HexDir.NORTH_EAST, OpToast)
 		register("send_telepathy", "qqqqwaqa", HexDir.EAST, OpSendTelepathy)
 		register("shout_telepathy", "daqqqqwa", HexDir.EAST, OpShoutTelepathy)
+		// Restored (removed upstream in bcb199f72)
+		register("pling", "eqqqada", HexDir.NORTH_EAST, OpHallucinateSound(SoundEvents.PLAYER_LEVELUP))
+		register("click", "eqqadaq", HexDir.NORTH_EAST, OpHallucinateSound(SoundEvents.UI_BUTTON_CLICK.value()))
 
 		register("key_shelf", "qaqqadaq", HexDir.EAST, OpKeyAkashicShelf)
 		register("read_shelf", "qaqqqada", HexDir.EAST, OpReadAkashicShelf)
@@ -251,6 +257,7 @@ object HexicalActions {
 
 		register("displace", "qaqqqqeedaqqqa", HexDir.NORTH_EAST, OpDisplace)
 		register("absorb_arm", "aaqqadaqwqa", HexDir.WEST, OpAbsorbArm)
+		register("create_dust", "eaqwedqdqddqqwae", HexDir.SOUTH_WEST, OpCreateDust) // restored (removed upstream in 95945018c)
 
 		register("get_evocation", "wwdeeeeeqeaqawwewewwaqawwewew", HexDir.EAST, OpGetEvocation)
 		register("set_evocation", "wwaqqqqqeqdedwwqwqwwdedwwqwqw", HexDir.EAST, OpSetEvocation)
@@ -264,6 +271,7 @@ object HexicalActions {
 		register("absorb_item", "qqadawaawd", HexDir.EAST, OpAbsorbItem)
 		register("expel_item", "eedadwddwa", HexDir.EAST, OpExpelItem)
 
+		register("simulate_firework", "dedwaqwqqwqa", HexDir.SOUTH_WEST, OpSimulateFirework) // restored (removed upstream in 81bb43460)
 		register("conjure_firework", "dedwaqwwawwqa", HexDir.SOUTH_WEST, OpConjureFirework)
 
 		register("hunt_sentinel", "dwqwaeawaeqqqwqwqqw", HexDir.NORTH_EAST, OpHuntSentinel)
