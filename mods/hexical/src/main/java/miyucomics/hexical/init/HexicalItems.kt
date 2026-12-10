@@ -48,6 +48,8 @@ object HexicalItems {
 
 	val BABELBUG_ITEM = registerItem("babelbug", BabelbugItem)
 
+	val MEDIA_LOG_ITEM = registerItem("media_log", miyucomics.hexical.feature.media_log.MediaLogItem)
+
 	val SMALL_ANIMATED_SCROLL_ITEM = registerItem("animated_scroll_small", AnimatedScrollItem(1))
 	val MEDIUM_ANIMATED_SCROLL_ITEM = registerItem("animated_scroll_medium", AnimatedScrollItem(2))
 	val LARGE_ANIMATED_SCROLL_ITEM = registerItem("animated_scroll_large", AnimatedScrollItem(3))
@@ -89,6 +91,7 @@ object HexicalItems {
 			entries.accept(ItemStack(NETHERITE_DRIVER_DOT_ITEM))
 
 			entries.accept(ItemStack(BABELBUG_ITEM))
+			entries.accept(ItemStack(MEDIA_LOG_ITEM))
 			entries.accept(ItemStack(SMALL_ANIMATED_SCROLL_ITEM))
 			entries.accept(ItemStack(MEDIUM_ANIMATED_SCROLL_ITEM))
 			entries.accept(ItemStack(LARGE_ANIMATED_SCROLL_ITEM))

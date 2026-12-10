@@ -27,6 +27,7 @@ class HexicalPlayerState {
 		registerField(EvocationField())
 		registerField(KeybindField())
 		registerField(LesserSentinelField())
+		registerField(miyucomics.hexical.feature.media_log.MediaLogField())
 		registerField(PlayerItemCacheField())
 		registerField(WristpocketField())
 		registerTicker(EvocationTicker())

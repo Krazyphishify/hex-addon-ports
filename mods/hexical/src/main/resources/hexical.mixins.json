@@ -9,6 +9,7 @@
 		"CastingVMMixin",
 		"CatSitOnBlockGoalMixin",
 		"CircleCastEnvMixin",
+		"PlayerBasedCastEnvMixin",
 		"DispenserBlockInvoker",
 		"EntityMixin",
 		"IotaMixin",

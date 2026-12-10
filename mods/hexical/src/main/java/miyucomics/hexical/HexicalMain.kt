@@ -36,7 +36,7 @@ class HexicalMain(modBus: IEventBus) {
 
 	// NeoForge needs every payload type up front, on both sides
 	private fun declareChannels() {
-		for (s2c in listOf("lesser_sentinels", "confetti", "shader", "handbell", "toast", "start_evoking", "end_evoking"))
+		for (s2c in listOf("lesser_sentinels", "confetti", "shader", "handbell", "toast", "start_evoking", "end_evoking", "media_log"))
 			Net.declareS2C(id(s2c))
 		for (c2s in listOf("charmed_item", "press_key", "release_key", "scroll"))
 			Net.declareC2S(id(c2s))

@@ -44,6 +44,8 @@ object HexicalHooksClient {
 		register(HandbellCurioItemModel)
 		register(PlayerAnimatorHook)
 		register(ToastReceiver)
+		register(miyucomics.hexical.feature.media_log.ClientMediaLogReceiver)
+		register(miyucomics.hexical.feature.media_log.MediaLogRenderer)
 		register(ZapShaderHook)
 
 		for (hook in hooks)
