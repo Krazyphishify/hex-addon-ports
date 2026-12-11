@@ -15,9 +15,9 @@ import miyucomics.overevaluate.actions.math.OpBetween
 import miyucomics.overevaluate.actions.math.OpHadamard
 import miyucomics.overevaluate.actions.metaevals.*
 import miyucomics.overevaluate.actions.modifiers.OpKeepArguments
-import miyucomics.overevaluate.actions.soroban.OpSorobanPop
-import miyucomics.overevaluate.actions.soroban.OpSorobanPush
-import miyucomics.overevaluate.actions.soroban.OpSorobanRetrieve
+import miyucomics.overevaluate.actions.soroban.OpSorobanIncrement
+import miyucomics.overevaluate.actions.soroban.OpSorobanReset
+import miyucomics.overevaluate.actions.soroban.OpSorobanSet
 import miyucomics.overevaluate.handlers.*
 import net.minecraft.resources.ResourceLocation
 
@@ -38,9 +38,9 @@ object OverevaluateActions {
 		register("create_jumble", "deaqd", HexDir.WEST, OpCreateJumble)
 		register("dissolve_jumble", "aedqa", HexDir.SOUTH_WEST, OpDissolveJumble)
 
-		register("soroban_retrieve", "waqdee", HexDir.SOUTH_EAST, OpSorobanRetrieve)
-		register("soroban_push", "wdeaqq", HexDir.NORTH_EAST, OpSorobanPush)
-		register("soroban_pop", "qdeeaae", HexDir.NORTH_EAST, OpSorobanPop)
+		register("soroban_increment", "wdeaqq", HexDir.NORTH_EAST, OpSorobanIncrement)
+		register("soroban_reset", "qdeeaae", HexDir.NORTH_EAST, OpSorobanReset)
+		register("soroban_set", "waqdee", HexDir.SOUTH_EAST, OpSorobanSet)
 
 		register("rotate_list", "wwaadaqadae", HexDir.EAST, OpRotateList)
 		register("snap_list", "eawdq", HexDir.EAST, OpSnapList)

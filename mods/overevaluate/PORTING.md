@@ -30,5 +30,10 @@ Please report port-specific bugs to the port, not to the original author.
 - Athena treats Hex Casting 0.12's new SIMULATED result as a success, like EVALUATED.
 - Athena's log returns a Hexpose `DisplayIota` (Hexpose renamed `TextIota` to `DisplayIota` upstream, so the
   original would have crashed with current Hexpose).
-- Unchanged on purpose: Soroban push leaves the pushed number on the stack (it is popped from a copy only).
-  This looks like an upstream bug but is kept as-is.
+- Soroban is the single counter from Overevaluate 1.0.0 (issue #12), not upstream's January 2026 rework
+  into a stack of counters (`0f8005c`, `f36b19c`). Same patterns, names and behaviour as 1.0.0:
+  - Soroban Reflection, `wdeaqq` NE (`soroban_increment`): push the counter, then add 1. It starts at 0.
+  - Soroban Gambit, `qdeeaae` NE (`soroban_reset`): reset the counter to 0.
+  - Soroban Gambit II, `waqdee` SE (`soroban_set`): pop a number and set the counter to it.
+  The book page and the en_us/zh_cn lang lines are the 1.0.0 ones. Tested with a trinket: Reflection twice
+  gave 0 and 1, Gambit II with 5 then Reflection gave 5, and Gambit then Reflection gave 0.
