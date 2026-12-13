@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+    # Docs-only merges don't build or release. (Path filters don't apply to tag pushes.)
+    paths-ignore: ["**.md", "LICENSE*"]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -48,7 +50,11 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && github.ref == 'refs/heads/main')
+    # Every merge (push) to main releases automatically; tags and the Run workflow button still work.
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && github.ref == 'refs/heads/main')
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -62,8 +68,17 @@ jobs:
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || (github.ref_type == 'tag' && github.ref_name || '') }}
         run: |
+          if [ -z "$TAG" ]; then
+            # Push to main: name it vYYYY.MM.DD (UTC), adding .2, .3 ... if that day already has one.
+            base="v$(date -u +%Y.%m.%d)"; TAG="$base"; n=1
+            while gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+               || git ls-remote --exit-code --tags "https://github.com/$GITHUB_REPOSITORY" "refs/tags/$TAG" >/dev/null 2>&1; do
+              n=$((n+1)); TAG="$base.$n"
+            done
+            echo "Auto release tag: $TAG"
+          fi
           case "$TAG" in v*) ;; *) echo "Release tags must start with v (got '$TAG')"; exit 1;; esac
           notes="All mods built from ${GITHUB_SHA::9}. Checksums in SHA256SUMS. See MAINTAINING.md for runtime dependencies."
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
