@@ -55,7 +55,11 @@ To run a single mod in a dev client: `cd mods/<mod> && ./gradlew runClient` (run
 CI builds every mod on each push and pull request; the jars are attached to the workflow run as
 an artifact (Actions → the run → "mod-jars").
 
-To publish a GitHub Release with all jars, either:
+**Every merge to `main` publishes a release automatically**, named after the date (`v2026.12.14`;
+a second merge the same day becomes `v2026.12.14.2`, and so on). Merges that only touch `*.md` files
+don't build or release. So the normal flow is: open a pull request, wait for CI to go green, merge.
+
+To publish a release with a name of your choice instead, either:
 
 - **From the website:** Actions → Build → Run workflow. Leave the branch as `main`, enter a tag
   such as `v2026.12.10` in "Publish a release with this tag", and run it. Or
