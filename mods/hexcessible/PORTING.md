@@ -27,3 +27,9 @@ Please report port-specific bugs to the port, not to the original author.
   refused valid strokes, e.g. the `a` in `edeaqq...`, and could allow overlapping ones.
 - Fixed a crash that is also in the original: drawing a shape that looks like Bookkeeper's Gambit passed a
   StringBuilder as a translation argument, which Minecraft 1.21 rejects.
+
+## Experimental-build chat message
+
+Upstream always shows "This is an experimental build of Hexcessible…" in chat on joining a world.
+The port adds `showExperimentalWarning` (default `true`, so behaviour is unchanged) to the config
+screen (Mods → Hexcessible → Config) so players can turn it off.

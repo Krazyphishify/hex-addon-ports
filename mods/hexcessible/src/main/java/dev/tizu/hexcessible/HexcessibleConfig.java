@@ -56,6 +56,9 @@ public class HexcessibleConfig implements ConfigData {
     @ConfigEntry.Gui.CollapsibleObject
     public AutoComplete autoComplete = new AutoComplete();
 
+    @ConfigEntry.Gui.Tooltip
+    public boolean showExperimentalWarning = true;
+
     @ConfigEntry.Gui.NoTooltip
     public boolean debug = false;
 

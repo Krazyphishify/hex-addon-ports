@@ -30,6 +30,8 @@
     "hexcessible.hint.undo": "撤销",
 
     "text.autoconfig.hexcessible.title": "Hexcessible配置",
+    "text.autoconfig.hexcessible.option.showExperimentalWarning": "显示实验版本提示",
+    "text.autoconfig.hexcessible.option.showExperimentalWarning.@Tooltip": "进入世界时在聊天栏显示“实验版本”提示",
     "text.autoconfig.hexcessible.option.debug": "调试模式",
     "text.autoconfig.hexcessible.option.dimmed": "调暗UI",
     "text.autoconfig.hexcessible.option.dimmed.@Tooltip": "调暗咒术网格界面的背景",
