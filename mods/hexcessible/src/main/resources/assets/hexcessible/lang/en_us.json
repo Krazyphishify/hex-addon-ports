@@ -30,6 +30,8 @@
     "hexcessible.hint.undo": "undo",
 
     "text.autoconfig.hexcessible.title": "Hexcessible Config",
+    "text.autoconfig.hexcessible.option.showExperimentalWarning": "Show Experimental Warning",
+    "text.autoconfig.hexcessible.option.showExperimentalWarning.@Tooltip": "Show the \"experimental build\" message in chat when joining a world",
     "text.autoconfig.hexcessible.option.debug": "Debug Mode",
     "text.autoconfig.hexcessible.option.dimmed": "Dim UI",
     "text.autoconfig.hexcessible.option.dimmed.@Tooltip": "Dim the background of the spellcasting interface",

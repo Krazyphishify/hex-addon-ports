@@ -24,6 +24,8 @@ public class HexcessibleClient {
 		});
 
 		NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> {
+			// Port addition: lets players turn the join message off in the config.
+			if (!Hexcessible.cfg().showExperimentalWarning) return;
 			var url = "https://g.tizu.dev/hexcessible/@issues";
 			event.getPlayer().displayClientMessage(
 				Component.empty()
