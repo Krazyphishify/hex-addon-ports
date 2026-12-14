@@ -232,3 +232,16 @@ Lamps and wishes, grimoires, charms and charmed-item input, driver dots, telepat
 missile, spikes, strands and meshes, conjured flora / dyeing (data loads, spells not cast), spell circle "absorb
 arm" (blocked by the clash above), patchouli pages added by Hexical, curio models and handbell animation, toasts,
 redstone pins, sniffer compelling, block mimicry ops.
+
+## Mage Hand restored to 2.0.0 (issue #16)
+
+Upstream later rewrote Mage Hand as a 4-argument fake-player spell (item entity or null, position,
+rotation, sneak; pattern `dqq` NW). Players asked for the 2.0.0 behaviour back, so the port uses
+the `e0d7ef9` version: pattern `aaqqaeea` WEST, one argument (an entity or a vector), uses the item
+in the caster's wristpocket (or a bare hand if it is empty), player casters only, about one Amethyst
+Dust. The book entry and en_us/zh_cn text are the 2.0.0 ones. 1.20's `Block.onUse` is split in
+1.21.1 into `BlockState.useItemOn` and `useWithoutItem`; the port calls both in that order before
+falling back to the item's own `useOn`, which is what 1.20 did in one call. Upstream's
+`FakeInteractionUtils` was only used by the new Mage Hand and is removed.
+Tested in game: an empty wristpocket flips a lever at the given position, and a bucket in the
+wristpocket milks a cow given as an entity (the wristpocket then holds a milk bucket).

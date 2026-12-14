@@ -573,9 +573,9 @@
 	"hexical.page.take_on_pigment.summary": "Internalizes a pigment iota.",
 
 	"hexical.page.mage_hand.title": "Mage Hand",
-	"hexical.page.mage_hand.description": "An immensely useful spell that can interact with the world as though a person were there, even able to use items and be cast by mechanisms without a bound person. It can even take in a boolean to determine whether that person is sneaking, which may change how certain items behave.$(br2)$(o)A spectral, floating hand appears at a point you choose within range.$()",
+	"hexical.page.mage_hand.description": "If given an entity, it interacts with the entity using the wristpocketed item. If given a vector, it interacts with the block or $(o)space$() with the item.$(br2)Because it only brings forth a mind's hand, it is still tied to me and will not work for casting methods not attached to a player. I can however use it to open $(item)Chests$().$(br2)$(o)A spectral, floating hand appears at a point you choose within range.$()",
 	"hexcasting.action.hexical:mage_hand": "Mage Hand",
-	"hexical.page.mage_hand.summary": "Takes an optional item entity and magically uses it while standing at a given position and rotation. Also takes in whether it should be sneaking. Costs about one $(l:items/amethyst)$(item)Amethyst Dust$().",
+	"hexical.page.mage_hand.summary": "Projects my mind's hand forward to use my wristpocketed item and interact with the world. If my wristpocket is empty, acts as though a plain hand had reached out. Costs about one $(l:items/amethyst)$(item)Amethyst Dust$().",
 
 	"hexical.page.mage_mouth.title": "Mage Mouth",
 	"hexical.page.mage_mouth.description": "A bizzare counterpart to the $(l:patterns/spells/mage_hand)$(action)Mage Hand$() spell. It makes me eat a given item entity instantly, regardless of the time required to normally consume it, any cooldowns on it, my own dietary restrictions, or if I am full.$(br2)$(o)Let food be thy medicine and medicine be thy food.$()",

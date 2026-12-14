@@ -222,7 +222,7 @@ object HexicalActions {
 		register("to_pigment", "aqwedeweeeewweeew", HexDir.NORTH_WEST, OpToPigment)
 		register("take_on_pigment", "weeeweeqeeeewqaqweeee", HexDir.EAST, OpTakeOnPigment)
 
-		register("mage_hand", "dqq", HexDir.NORTH_WEST, OpMageHand)
+		register("mage_hand", "aaqqaeea", HexDir.WEST, OpMageHand)
 
 		register("mage_mouth", "eeede", HexDir.EAST, OpMageMouth)
 
