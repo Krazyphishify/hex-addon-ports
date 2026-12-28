@@ -8,6 +8,10 @@ import net.minecraft.network.chat.contents.TranslatableContents
 import net.minecraft.ChatFormatting
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.locale.Language
+import net.minecraft.network.chat.ComponentContents
+import net.minecraft.network.chat.FormattedText
+import java.util.IllegalFormatException
+import java.util.Optional
 
 object TextUtils {
 	fun disintegrateText(text: Component, parentStyle: Style, out: MutableList<Component>) {
@@ -49,16 +53,24 @@ fun Component.sanitize(): Component {
 	val sanitizedRoot: MutableComponent = when (val content = this.contents) {
 		is PlainTextContents.LiteralContents -> Component.literal(content.text())
 		is TranslatableContents -> {
-			val pattern = Language.getInstance().getOrDefault(content.key)
+			val pattern = Language.getInstance().getOrDefault(content.key, content.fallback ?: content.key)
 			val args = content.args.map { arg ->
 				when (arg) {
 					is Component -> arg.sanitize().string
 					else -> arg.toString()
 				}
 			}.toTypedArray()
-			Component.literal(String.format(pattern, *args))
+			// A translation whose placeholders don't match its arguments made String.format throw,
+			// which surfaced as "this is a bug in the mod". Fall back to Minecraft's own rendering.
+			try {
+				Component.literal(String.format(pattern, *args))
+			} catch (e: IllegalFormatException) {
+				Component.literal(plainText(content))
+			}
 		}
-		else -> Component.literal("arimfexendrapuse")
+		// Upstream turned every other kind of text (keybinds, scores, selectors, NBT, other mods' own
+		// kinds) into the placeholder word "arimfexendrapuse". Keep the text they actually show instead.
+		else -> Component.literal(plainText(content))
 	}
 
 	sanitizedRoot.setStyle(this.style
@@ -70,4 +82,14 @@ fun Component.sanitize(): Component {
 		sanitizedRoot.append(child.sanitize())
 
 	return sanitizedRoot
+}
+
+// the plain text a single piece of text content shows, without its children
+private fun plainText(content: ComponentContents): String {
+	val out = StringBuilder()
+	content.visit(FormattedText.ContentConsumer<Unit> { part ->
+		out.append(part)
+		Optional.empty()
+	})
+	return out.toString()
 }
