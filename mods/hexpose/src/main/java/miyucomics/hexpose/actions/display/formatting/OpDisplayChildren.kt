@@ -28,6 +28,8 @@ object OpDisplayChildren : Action {
 			throw MishapInvalidIota.of(top, 0, "display_list")
 		if (!top.list.all { it is DisplayIota })
 			throw MishapInvalidIota.of(top, 0, "display_list")
+		if (stack.isEmpty())
+			throw MishapNotEnoughArgs(2, 1)
 
 		val display = stack.removeAt(stack.lastIndex)
 		if (display !is DisplayIota)
