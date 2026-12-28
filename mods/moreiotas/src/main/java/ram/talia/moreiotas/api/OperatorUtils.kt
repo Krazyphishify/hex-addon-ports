@@ -124,8 +124,12 @@ fun List<Iota>.getEntityType(idx: Int, argc: Int = 0, level : ServerLevel): Enti
     val x = this.getOrElse(idx) { throw MishapNotEnoughArgs(idx + 1, this.size) }
     if (x is EntityTypeIota)
         return x.entityType
-    if (x is EntityIota)
-        return x.getEntity(level).type;
+    if (x is EntityIota) {
+        // the entity can be gone (killed, broken, or in an unloaded chunk); mishap like Hex Casting does instead of crashing
+        val entity = x.getEntity(level)
+            ?: throw MishapInvalidIota.ofType(x, if (argc == 0) idx else argc - (idx + 1), "type.entity")
+        return entity.type
+    }
     throw MishapInvalidIota.ofType(x, if (argc == 0) idx else argc - (idx + 1), "type.entity")
 }
 
