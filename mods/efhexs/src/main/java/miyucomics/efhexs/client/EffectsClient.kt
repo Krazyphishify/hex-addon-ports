@@ -6,6 +6,7 @@ import miyucomics.efhexs.network.SoundEffectPayload
 import net.minecraft.client.Minecraft
 import net.minecraft.client.particle.ItemPickupParticle
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.entity.item.ItemEntity
 
@@ -20,7 +21,8 @@ object EffectsClient {
 
 	fun sound(p: SoundEffectPayload) {
 		val level = Minecraft.getInstance().level ?: return
-		val event = BuiltInRegistries.SOUND_EVENT.get(p.sound) ?: return
+		// sounds outside the registry (like ExtraSounds' generated ones) still play by their ID
+		val event = BuiltInRegistries.SOUND_EVENT.get(p.sound) ?: SoundEvent.createVariableRangeEvent(p.sound)
 		level.playLocalSound(p.position.x, p.position.y, p.position.z, event, SoundSource.MASTER, p.volume, p.pitch, false)
 	}
 
