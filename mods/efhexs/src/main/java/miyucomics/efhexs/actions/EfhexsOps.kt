@@ -11,6 +11,7 @@ import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.mishaps.MishapBadCaster
 import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
 import at.petrak.hexcasting.api.misc.MediaConstants
+import miyucomics.efhexs.iotas.SoundIota
 import miyucomics.efhexs.misc.PlayerEntityMinterface
 import miyucomics.efhexs.network.ItemPickupPayload
 import miyucomics.efhexs.network.SoundEffectPayload
@@ -32,7 +33,10 @@ object OpPlaySound : SpellAction {
 	override val argc = 4
 	override fun execute(args: List<Iota>, env: CastingEnvironment): SpellAction.Result {
 		val id = args.getResourceLocation(0, argc, "sound_id")
-		if (!BuiltInRegistries.SOUND_EVENT.containsKey(id))
+		// A sound iota from Audio Reflection is a sound a client really played, even when it isn't in the
+		// sound registry (ExtraSounds makes its sounds on the fly, e.g. extrasounds:item.select...).
+		// Only check the registry for typed-in names.
+		if (args[0] !is SoundIota && !BuiltInRegistries.SOUND_EVENT.containsKey(id))
 			throw MishapInvalidIota.of(args[0], 3, "sound_id")
 		val pos = args.getVec3(1, argc)
 		env.assertVecInRange(pos)
