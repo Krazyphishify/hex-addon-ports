@@ -26,6 +26,7 @@ authors.
 | [`mods/hextended-staves`](mods/hextended-staves) | Hextended Staves | abilliontrillionstars | CC0-1.0 | [abilliontrillionstars/hextended-staves](https://github.com/abilliontrillionstars/hextended-staves) |
 | [`mods/moves-the-mind`](mods/moves-the-mind) | Moves the Mind | abilliontrillionstars | MIT | [abilliontrillionstars/hex-movesthemind](https://github.com/abilliontrillionstars/hex-movesthemind) |
 | [`mods/lesser-teleport`](mods/lesser-teleport) | Lesser Teleport | Real-Luxof | CC0-1.0 | [Real-Luxof/Lesser-Teleport](https://github.com/Real-Luxof/Lesser-Teleport) |
+| [`mods/lanis-gambit`](mods/lanis-gambit) | Lani's Gambit (just this pattern, from Hexic) | poollovernathan | LGPL-3.0-or-later | [Hexic](https://modrinth.com/mod/hexic) ([source](https://codeberg.org/poollovernathan/hexic)) |
 | [`mods/hexcessible`](mods/hexcessible) | Hexcessible | tizu69 | JSON License | [tizu69/hexcessible](https://github.com/tizu69/hexcessible) |
 | [`mods/moreiotas`](mods/moreiotas) | MoreIotas (library) | Talia-12; NeoForge port by c-Caelum | MIT | [c-Caelum/Moreiotas-neoforge-1.21.1](https://github.com/c-Caelum/Moreiotas-neoforge-1.21.1) |
 

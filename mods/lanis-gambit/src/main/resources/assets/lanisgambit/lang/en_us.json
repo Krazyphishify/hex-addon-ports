@@ -1,0 +1,6 @@
+{
+	"hexcasting.action.lanisgambit:staffcast": "Lani's Gambit",
+	"lanisgambit.entry.staffcast": "Staffcasting Patterns",
+	"lanisgambit.page.staffcast.intro": "This pattern immediately forces my staff to cast an arbitrary Hex. Strangely, though this subcast pulls most of its information (such as the stack) from my staff, certain circumstances such as my Ravenmind are preserved across the boundary.",
+	"lanisgambit.page.staffcast": "Casts the given $(l:patterns/meta#hexcasting:eval)_Hex/$ as if from my staff, using its stack, etc. The Ravenmind (and perhaps other information) is carried across the boundary."
+}

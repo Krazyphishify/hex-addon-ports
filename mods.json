@@ -246,6 +246,21 @@
       "needs": [
         "hexcasting"
       ]
+    },
+    {
+      "dir": "lanis-gambit",
+      "name": "Lani's Gambit (from Hexic)",
+      "modId": "lanisgambit",
+      "license": "LGPL-3.0-or-later",
+      "authors": "poollovernathan (Hexic)",
+      "upstream": {
+        "url": "https://codeberg.org/poollovernathan/hexic",
+        "branch": "main",
+        "base": "91cff48"
+      },
+      "needs": [
+        "hexcasting"
+      ]
     }
   ]
 }
