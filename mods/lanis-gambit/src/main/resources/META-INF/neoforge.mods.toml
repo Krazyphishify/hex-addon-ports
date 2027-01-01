@@ -1,0 +1,34 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "LGPL-3.0-or-later"
+issueTrackerURL = "https://github.com/Krazyphishify/hex-addon-ports/issues"
+
+[[mods]]
+modId = "lanisgambit"
+version = "${version}"
+displayName = "Lani's Gambit"
+displayURL = "https://modrinth.com/mod/hexic"
+authors = "poollovernathan (Hexic)"
+credits = "Lani's Gambit is from Hexic by poollovernathan (LGPL-3.0-or-later). Unofficial NeoForge 1.21.1 port of just this pattern."
+description = '''Lani's Gambit from Hexic on its own: cast a hex as if from your staff, using your staff's stack.'''
+
+[[dependencies.lanisgambit]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.lanisgambit]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.lanisgambit]]
+modId = "hexcasting"
+type = "required"
+versionRange = "[0.12.0-devel-pre-68,)"
+ordering = "AFTER"
+side = "BOTH"
